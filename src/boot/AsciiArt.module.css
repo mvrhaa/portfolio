@@ -11,3 +11,15 @@
 .red {
   color: var(--accent);
 }
+
+.reveal .line {
+  opacity: 0;
+  animation: line-in 120ms ease-out forwards;
+  animation-delay: calc(var(--row) * var(--reveal-step));
+}
+
+@keyframes line-in {
+  to {
+    opacity: 1;
+  }
+}

@@ -42,4 +42,18 @@ describe('AsciiArt', () => {
     expect(red).toHaveLength(1)
     expect(red[0]).toHaveTextContent('-')
   })
+
+  it('numbers the rows for the reveal animation', () => {
+    const { container } = render(
+      <AsciiArt lines={['a', 'b']} revealMs={1200} />,
+    )
+
+    const pre = container.querySelector('pre')
+    expect(pre?.style.getPropertyValue('--reveal-step')).toBe('600ms')
+    expect(
+      (
+        container.querySelectorAll('pre > span')[1] as HTMLElement
+      ).style.getPropertyValue('--row'),
+    ).toBe('1')
+  })
 })

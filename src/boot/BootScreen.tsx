@@ -6,11 +6,14 @@ import { useBootSequence } from './useBootSequence'
 import { wordmarkLines, wordmarkRedRuns } from './wordmark'
 import styles from './BootScreen.module.css'
 
+const EMBLEM_REVEAL_MS = 1200
 const LOG_STEP_MS = 350
-const steps = strings.boot.log.map(() => LOG_STEP_MS)
+const steps = [EMBLEM_REVEAL_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
 
 export function BootScreen() {
   const { state } = useBootSequence(steps)
+  const revealing = state.phase === 'idle' || state.phase === 'booting'
+  const logShown = Math.max(0, state.step - 1)
 
   return (
     <main className={styles.screen}>
@@ -20,6 +23,7 @@ export function BootScreen() {
           redRuns={emblemRedRuns}
           label="Three sharks circling"
           className={styles.art}
+          revealMs={revealing ? EMBLEM_REVEAL_MS : undefined}
         />
       </div>
       <div className={styles.text}>
@@ -34,7 +38,7 @@ export function BootScreen() {
           </h1>
           <p className={styles.tagline}>{strings.boot.tagline}</p>
         </header>
-        <BootLog entries={strings.boot.log} shown={state.step} />
+        <BootLog entries={strings.boot.log} shown={logShown} />
       </div>
     </main>
   )
