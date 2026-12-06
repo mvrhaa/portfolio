@@ -3,6 +3,7 @@
   min-width: 1.75em;
   padding: 0 var(--space-1);
   border: 1px solid var(--fg);
+  color: var(--fg);
   font-family: inherit;
   font-size: var(--text-xs);
   font-weight: 700;
