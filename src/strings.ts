@@ -1,7 +1,7 @@
 export const strings = {
   boot: {
-    name: 'name.surname',
-    tagline: 'Portfolio · Role / Title · City, Country',
+    name: 'ruslan.murha',
+    tagline: 'Portfolio · Warsaw, Poland',
     booting: 'booting…',
     ready: 'ready',
     progressLabel: 'boot progress',

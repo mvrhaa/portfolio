@@ -15,7 +15,7 @@ describe('App', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'name.surname' }),
+      screen.getByRole('heading', { level: 1, name: 'ruslan.murha' }),
     ).toBeInTheDocument()
   })
 
