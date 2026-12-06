@@ -123,7 +123,7 @@ export const EMBLEM_LINES: readonly string[] = [
   '                                                                                                                                                                        ',
   '                                                                                                                                                                        ',
   '                                                                                                                                                                        ',
-  '                                                                                                                                                                        '
+  '                                                                                                                                                                        ',
 ]
 
 export const EMBLEM_MASK: readonly string[] = [
@@ -242,7 +242,7 @@ export const EMBLEM_MASK: readonly string[] = [
   '                                                                                                                                                                        ',
   '                                                                                                                                                                        ',
   '                                                                                                                                                                        ',
-  '                                                                                                                                                                        '
+  '                                                                                                                                                                        ',
 ]
 
 export type EmblemRun = {
