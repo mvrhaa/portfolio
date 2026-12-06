@@ -22,3 +22,13 @@
   font-size: var(--text-xs);
   letter-spacing: 0.05em;
 }
+
+@media (max-width: 900px) {
+  .track {
+    width: 100%;
+  }
+
+  .caption {
+    text-align: center;
+  }
+}

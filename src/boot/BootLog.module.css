@@ -8,3 +8,9 @@
 .line[data-shown='false'] {
   visibility: hidden;
 }
+
+@media (max-width: 900px) {
+  .log {
+    font-size: min(var(--text-md), 2.9vw);
+  }
+}

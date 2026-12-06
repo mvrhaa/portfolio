@@ -109,3 +109,43 @@
   outline: 1px solid var(--accent);
   outline-offset: 4px;
 }
+
+@media (max-width: 900px) {
+  .screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .topbar {
+    padding: var(--space-4) var(--space-5) 0;
+    font-size: var(--text-xs);
+  }
+
+  .art {
+    font-size: min(1.2vw, 0.55vh);
+  }
+
+  .text {
+    gap: var(--space-5);
+    padding: 0 var(--space-5);
+  }
+
+  .wordmark {
+    font-size: 1.85vw;
+  }
+
+  .tagline {
+    font-size: var(--text-xs);
+    letter-spacing: 0.15em;
+  }
+
+  .prompt {
+    font-size: var(--text-md);
+  }
+
+  .footer {
+    padding: 0 var(--space-5) var(--space-5);
+  }
+}
