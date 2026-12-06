@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #0a0a0a;
+  --fg: #ece9e2;
+  /* readable muted text, 5.5:1 on --bg */
+  --dim: #8a8780;
+  /* borders, dividers, hatching only: 2.9:1 is too low for text */
+  --decor: #5a5a5a;
+  /* highlights and large text: 3.8:1 is too low for small text */
+  --accent: #c8362c;
+}
