@@ -1,0 +1,21 @@
+.screen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.emblem {
+  display: flex;
+  justify-content: center;
+}
+
+.art {
+  color: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  font-size: min(0.48vw, 0.76vh);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-5);
+}

@@ -1,0 +1,13 @@
+.art {
+  font-family: var(--font-ascii);
+  line-height: 1;
+  white-space: pre;
+}
+
+.line {
+  display: block;
+}
+
+.red {
+  color: var(--accent);
+}

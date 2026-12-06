@@ -1,5 +1,7 @@
+import { BootScreen } from '@/boot/BootScreen'
+
 function App() {
-  return null
+  return <BootScreen />
 }
 
 export default App
