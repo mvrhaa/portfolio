@@ -8,8 +8,16 @@
   display: block;
 }
 
+.fg {
+  color: var(--fg);
+}
+
 .red {
   color: var(--accent);
+}
+
+.dim {
+  color: var(--dim);
 }
 
 .reveal .line {

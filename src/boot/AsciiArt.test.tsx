@@ -1,19 +1,23 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { AsciiArt } from './AsciiArt'
-import { splitLine } from './splitLine'
+import { maskRuns } from './maskRuns'
 
-describe('splitLine', () => {
-  it('cuts a line into plain and red segments', () => {
-    expect(splitLine('ab-cd-ef', [[0, 2, 3]])).toEqual([
-      { text: 'ab', red: false },
-      { text: '-', red: true },
-      { text: 'cd-ef', red: false },
+describe('maskRuns', () => {
+  it('groups characters by their mask color', () => {
+    expect(maskRuns('ab-cd', '..rr ')).toEqual([
+      { text: 'ab', tone: 'fg' },
+      { text: '-c', tone: 'red' },
+      { text: 'd', tone: undefined },
     ])
   })
 
-  it('keeps a line without runs whole', () => {
-    expect(splitLine('abc', [])).toEqual([{ text: 'abc', red: false }])
+  it('leaves a line without a mask uncolored', () => {
+    expect(maskRuns('abc')).toEqual([{ text: 'abc', tone: undefined }])
+  })
+
+  it('knows the dim color', () => {
+    expect(maskRuns('v', 'd')).toEqual([{ text: 'v', tone: 'dim' }])
   })
 })
 
@@ -33,9 +37,9 @@ describe('AsciiArt', () => {
     )
   })
 
-  it('wraps red runs in their own spans', () => {
+  it('wraps colored runs in their own spans', () => {
     const { container } = render(
-      <AsciiArt lines={['ab-cd']} redRuns={[[0, 2, 3]]} />,
+      <AsciiArt lines={['ab-cd']} mask={['  r  ']} />,
     )
 
     const red = container.querySelectorAll('pre span span')

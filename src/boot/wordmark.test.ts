@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { wordmarkLines, wordmarkRedRuns } from './wordmark'
+import { wordmarkLines, wordmarkMask } from './wordmark'
 
 describe('wordmark data', () => {
   it('paints the dot between name and surname red', () => {
-    const red = wordmarkRedRuns.map(([row, start, end]) =>
-      wordmarkLines[row].slice(start, end),
+    const red = wordmarkMask.flatMap((mask, row) =>
+      [...mask].flatMap((key, column) =>
+        key === 'r' ? [wordmarkLines[row][column]] : [],
+      ),
     )
 
-    expect(red).toEqual(['_', '(_)'])
+    expect(red.join('')).toBe('_(_)')
   })
 })

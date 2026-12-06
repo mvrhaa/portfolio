@@ -5,7 +5,9 @@ export const wordmarkLines: string[] = [
   '|_| |_|\\__,_|_| |_| |_|\\___(_)___/\\__,_|_|  |_| |_|\\__,_|_| |_| |_|\\___|',
 ]
 
-export const wordmarkRedRuns: [row: number, start: number, end: number][] = [
-  [2, 28, 29],
-  [3, 27, 30],
+export const wordmarkMask: string[] = [
+  '',
+  '',
+  '                            r',
+  '                           rrr',
 ]

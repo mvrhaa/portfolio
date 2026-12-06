@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react'
 import styles from './AsciiArt.module.css'
-import { splitLine, type RedRun } from './splitLine'
+import { maskRuns } from './maskRuns'
 
 type AsciiArtProps = {
-  lines: string[]
-  redRuns?: RedRun[]
+  lines: readonly string[]
+  mask?: readonly string[]
   label?: string
   className?: string
   revealMs?: number
@@ -12,7 +12,7 @@ type AsciiArtProps = {
 
 export function AsciiArt({
   lines,
-  redRuns = [],
+  mask = [],
   label,
   className,
   revealMs,
@@ -37,12 +37,9 @@ export function AsciiArt({
         >
           {line === ''
             ? ' '
-            : splitLine(
-                line,
-                redRuns.filter((run) => run[0] === row),
-              ).map((segment, index) =>
-                segment.red ? (
-                  <span key={index} className={styles.red}>
+            : maskRuns(line, mask[row]).map((segment, index) =>
+                segment.tone ? (
+                  <span key={index} className={styles[segment.tone]}>
                     {segment.text}
                   </span>
                 ) : (

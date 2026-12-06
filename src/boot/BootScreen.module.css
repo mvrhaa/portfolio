@@ -27,8 +27,7 @@
 }
 
 .art {
-  color: color-mix(in srgb, var(--fg) 70%, var(--bg));
-  font-size: min(0.48vw, 0.76vh);
+  font-size: min(0.45vw, 0.7vh);
 }
 
 .text {
@@ -124,7 +123,7 @@
   }
 
   .art {
-    font-size: min(1.2vw, 0.55vh);
+    font-size: min(1.15vw, 0.5vh);
   }
 
   .text {
