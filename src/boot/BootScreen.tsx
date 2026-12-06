@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { CV_URL } from '@/apps/cv'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { routes } from '@/routes'
 import { strings } from '@/strings'
 import { Keycap } from '@/ui/Keycap'
@@ -25,8 +26,10 @@ type BootScreenProps = {
 }
 
 export function BootScreen({ onExit, onList, onCv }: BootScreenProps) {
-  const { state, dispatch } = useBootSequence(steps)
-  const revealing = state.phase === 'idle' || state.phase === 'booting'
+  const reducedMotion = usePrefersReducedMotion()
+  const { state, dispatch } = useBootSequence(steps, reducedMotion)
+  const revealing =
+    !reducedMotion && (state.phase === 'idle' || state.phase === 'booting')
   const logShown = Math.max(0, state.step - 1)
 
   const proceed = useCallback(() => {
@@ -61,6 +64,13 @@ export function BootScreen({ onExit, onList, onCv }: BootScreenProps) {
 
   return (
     <main className={styles.screen} onClick={proceed}>
+      <div className={styles.topbar}>
+        <span>{strings.boot.version}</span>
+        <span>
+          {strings.boot.reducedMotion}:{' '}
+          {reducedMotion ? strings.boot.on : strings.boot.auto}
+        </span>
+      </div>
       <div className={styles.emblem}>
         <AsciiArt
           lines={emblemLines}

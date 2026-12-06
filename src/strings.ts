@@ -1,5 +1,9 @@
 export const strings = {
   boot: {
+    version: 'name-os v20XX.1',
+    reducedMotion: 'reduced motion',
+    auto: 'auto',
+    on: 'on',
     name: 'name.surname',
     tagline: 'Portfolio · Role / Title · City, Country',
     booting: 'booting…',

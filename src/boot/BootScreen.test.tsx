@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BootScreen } from './BootScreen'
 
 function renderBoot() {
@@ -53,5 +53,31 @@ describe('BootScreen hotkeys', () => {
       'href',
       '/cv.pdf',
     )
+  })
+})
+
+describe('BootScreen with reduced motion', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'matchMedia')
+  })
+
+  it('shows the final frame right away', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        addEventListener() {},
+        removeEventListener() {},
+      }),
+    })
+
+    renderBoot()
+
+    expect(screen.getByText(/^ready ·/)).toBeInTheDocument()
+    expect(screen.getByText(/^loading stack/)).toHaveAttribute(
+      'data-shown',
+      'true',
+    )
+    expect(screen.getByText('reduced motion: on')).toBeInTheDocument()
   })
 })

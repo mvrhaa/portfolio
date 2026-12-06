@@ -1,7 +1,7 @@
 import { useEffect, useReducer } from 'react'
 import { bootReducer, createBootState } from './sequence'
 
-export function useBootSequence(durations: number[]) {
+export function useBootSequence(durations: number[], instant = false) {
   const [state, dispatch] = useReducer(
     bootReducer,
     durations.length,
@@ -9,8 +9,8 @@ export function useBootSequence(durations: number[]) {
   )
 
   useEffect(() => {
-    dispatch({ type: 'start' })
-  }, [])
+    dispatch({ type: instant ? 'finish' : 'start' })
+  }, [instant])
 
   useEffect(() => {
     if (state.phase !== 'booting') return
