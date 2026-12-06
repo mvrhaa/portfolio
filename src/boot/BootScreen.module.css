@@ -1,8 +1,14 @@
 .screen {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
   align-items: center;
   min-height: 100vh;
+}
+
+.footer {
+  grid-column: 1 / -1;
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .emblem {

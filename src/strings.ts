@@ -2,6 +2,10 @@ export const strings = {
   boot: {
     name: 'name.surname',
     tagline: 'Portfolio · Role / Title · City, Country',
+    booting: 'booting…',
+    ready: 'ready',
+    progressLabel: 'boot progress',
+    playsOnce: 'plays once, next visits open straight to projects',
     log: [
       { label: 'profile', status: 'OK' },
       { label: 'role: Role / Title', status: 'OK' },
