@@ -1,0 +1,20 @@
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.2) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+@media (prefers-reduced-motion: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  body::after {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+.button {
+  display: inline-flex;
+  gap: 1ch;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--fg);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.secondary:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.primary:hover {
+  border-color: var(--fg);
+}

@@ -1,0 +1,50 @@
+import { useId, type ReactNode } from 'react'
+import styles from './WindowChrome.module.css'
+
+type Control = 'minimize' | 'maximize' | 'close'
+
+const symbols: Record<Control, string> = {
+  minimize: '_',
+  maximize: '□',
+  close: '×',
+}
+
+type WindowChromeProps = {
+  title: string
+  controls?: Control[]
+  className?: string
+  children: ReactNode
+}
+
+export function WindowChrome({
+  title,
+  controls = ['minimize', 'maximize', 'close'],
+  className,
+  children,
+}: WindowChromeProps) {
+  const titleId = useId()
+  const classes = [styles.window, className].filter(Boolean).join(' ')
+
+  return (
+    <section className={classes} aria-labelledby={titleId}>
+      <header className={styles.titlebar}>
+        <h2 id={titleId} className={styles.title}>
+          {title}
+        </h2>
+        <div className={styles.controls}>
+          {controls.map((control) => (
+            <button
+              key={control}
+              type="button"
+              className={styles.control}
+              aria-label={control}
+            >
+              <span aria-hidden="true">{symbols[control]}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className={styles.body}>{children}</div>
+    </section>
+  )
+}
