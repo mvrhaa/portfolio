@@ -1,0 +1,83 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 960px;
+  padding: var(--space-6);
+}
+
+.heading {
+  font-size: var(--text-xl);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--dim);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.swatch {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.chip {
+  width: 96px;
+  height: 48px;
+  border: 1px solid var(--decor);
+}
+
+.ascii {
+  font-family: var(--font-ascii);
+}
+
+.spaceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spaceName {
+  width: 10ch;
+  font-size: var(--text-xs);
+}
+
+.spaceBar {
+  height: var(--space-3);
+  background: var(--accent);
+}
+
+.windows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}

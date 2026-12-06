@@ -7,8 +7,20 @@ import './index.css'
 import '@/theme/scanlines.css'
 import App from '@/App'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+if (import.meta.env.DEV && window.location.pathname === '/dev/ui') {
+  import('@/dev/UiPlayground').then(({ UiPlayground }) => {
+    root.render(
+      <StrictMode>
+        <UiPlayground />
+      </StrictMode>,
+    )
+  })
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
