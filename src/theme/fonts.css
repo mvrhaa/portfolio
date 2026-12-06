@@ -1,0 +1,8 @@
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/dejavu-mono/400.css';
+
+:root {
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-ascii: 'DejaVu Mono', 'DejaVu Sans Mono', monospace;
+}
