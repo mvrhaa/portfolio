@@ -1,10 +1,10 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
 import { BootLog } from './BootLog'
 import { BootProgress } from './BootProgress'
-import { EMBLEM_LINES, EMBLEM_MASK } from './emblem'
+import { EMBLEM_COLS, EMBLEM_LINES, EMBLEM_MASK, EMBLEM_ROWS } from './emblem'
 import { bootProgress } from './sequence'
 import { useBootSequence } from './useBootSequence'
 import { wordmarkLines, wordmarkMask } from './wordmark'
@@ -13,6 +13,11 @@ import styles from './BootScreen.module.css'
 const EMBLEM_REVEAL_MS = 1200
 const LOG_STEP_MS = 350
 const steps = [EMBLEM_REVEAL_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
+
+const emblemSize = {
+  '--cols': EMBLEM_COLS,
+  '--rows': EMBLEM_ROWS,
+} as CSSProperties
 
 const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab'])
 
@@ -49,7 +54,7 @@ export function BootScreen({ onExit }: BootScreenProps) {
 
   return (
     <main className={styles.screen} onClick={proceed}>
-      <div className={styles.emblem}>
+      <div className={styles.emblem} style={emblemSize}>
         <AsciiArt
           lines={EMBLEM_LINES}
           mask={EMBLEM_MASK}

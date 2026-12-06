@@ -17,7 +17,7 @@
 }
 
 .art {
-  font-size: min(0.45vw, 0.7vh);
+  font-size: min(calc(30vw / (var(--cols) * 0.602)), calc(53vh / var(--rows)));
 }
 
 .text {
@@ -80,7 +80,10 @@
   }
 
   .art {
-    font-size: min(1.15vw, 0.5vh);
+    font-size: min(
+      calc(77vw / (var(--cols) * 0.602)),
+      calc(37vh / var(--rows))
+    );
   }
 
   .text {
