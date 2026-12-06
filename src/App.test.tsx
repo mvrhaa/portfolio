@@ -46,4 +46,21 @@ describe('App', () => {
 
     expect(screen.getByText(/^booting…/)).toBeInTheDocument()
   })
+
+  it('opens straight on the desktop on the second visit', () => {
+    render(<App />).unmount()
+    render(<App />)
+
+    expect(screen.getByRole('main', { name: 'desktop' })).toBeInTheDocument()
+  })
+
+  it('plays the boot again with ?boot=1', () => {
+    render(<App />).unmount()
+    window.history.replaceState(null, '', '/?boot=1')
+    render(<App />)
+
+    expect(
+      screen.getByRole('img', { name: 'Three sharks circling' }),
+    ).toBeInTheDocument()
+  })
 })

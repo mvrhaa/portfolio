@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { downloadCv } from '@/apps/cv'
 import { BootScreen } from '@/boot/BootScreen'
+import { getStorage, markBooted, shouldShowBoot } from '@/boot/bootOnce'
 import { Desktop } from '@/desktop/Desktop'
 import { routes } from '@/routes'
 
@@ -10,9 +11,19 @@ function openList() {
   window.location.assign(routes.list)
 }
 
+function firstScreen(): Screen {
+  return shouldShowBoot(window.location.search, getStorage())
+    ? 'boot'
+    : 'desktop'
+}
+
 function App() {
-  const [screen, setScreen] = useState<Screen>('boot')
+  const [screen, setScreen] = useState<Screen>(firstScreen)
   const openDesktop = useCallback(() => setScreen('desktop'), [])
+
+  useEffect(() => {
+    if (screen === 'boot') markBooted(getStorage())
+  }, [screen])
 
   if (screen === 'boot') {
     return (
