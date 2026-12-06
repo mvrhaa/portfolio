@@ -1,0 +1,16 @@
+.log {
+  padding: 0;
+  font-size: var(--text-md);
+  list-style: none;
+  white-space: pre;
+}
+
+.line[data-shown='false'] {
+  visibility: hidden;
+}
+
+@media (max-width: 900px) {
+  .log {
+    font-size: min(var(--text-md), 2.9vw);
+  }
+}

@@ -1,0 +1,34 @@
+.progress {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.track {
+  width: min(42vw, 100%);
+  height: 3px;
+  background: color-mix(in srgb, var(--decor) 50%, var(--bg));
+}
+
+.fill {
+  width: calc(var(--progress) * 100%);
+  height: 100%;
+  background: var(--accent);
+  transition: width 300ms ease-out;
+}
+
+.caption {
+  color: var(--dim);
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 900px) {
+  .track {
+    width: 100%;
+  }
+
+  .caption {
+    text-align: center;
+  }
+}
