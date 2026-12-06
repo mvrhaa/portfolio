@@ -1,5 +1,7 @@
+import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
 import { emblemLines, emblemRedRuns } from './emblem'
+import { wordmarkLines, wordmarkRedRuns } from './wordmark'
 import styles from './BootScreen.module.css'
 
 export function BootScreen() {
@@ -13,7 +15,19 @@ export function BootScreen() {
           className={styles.art}
         />
       </div>
-      <div className={styles.text} />
+      <div className={styles.text}>
+        <header className={styles.head}>
+          <h1>
+            <AsciiArt
+              lines={wordmarkLines}
+              redRuns={wordmarkRedRuns}
+              label={strings.boot.name}
+              className={styles.wordmark}
+            />
+          </h1>
+          <p className={styles.tagline}>{strings.boot.tagline}</p>
+        </header>
+      </div>
     </main>
   )
 }

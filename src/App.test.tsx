@@ -10,4 +10,12 @@ describe('App', () => {
       screen.getByRole('img', { name: 'Three sharks circling' }),
     ).toBeInTheDocument()
   })
+
+  it('names the page with the wordmark heading', () => {
+    render(<App />)
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'name.surname' }),
+    ).toBeInTheDocument()
+  })
 })
