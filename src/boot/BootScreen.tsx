@@ -1,10 +1,17 @@
 import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
+import { BootLog } from './BootLog'
 import { emblemLines, emblemRedRuns } from './emblem'
+import { useBootSequence } from './useBootSequence'
 import { wordmarkLines, wordmarkRedRuns } from './wordmark'
 import styles from './BootScreen.module.css'
 
+const LOG_STEP_MS = 350
+const steps = strings.boot.log.map(() => LOG_STEP_MS)
+
 export function BootScreen() {
+  const { state } = useBootSequence(steps)
+
   return (
     <main className={styles.screen}>
       <div className={styles.emblem}>
@@ -27,6 +34,7 @@ export function BootScreen() {
           </h1>
           <p className={styles.tagline}>{strings.boot.tagline}</p>
         </header>
+        <BootLog entries={strings.boot.log} shown={state.step} />
       </div>
     </main>
   )

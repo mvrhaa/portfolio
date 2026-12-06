@@ -1,0 +1,10 @@
+.log {
+  padding: 0;
+  font-size: var(--text-md);
+  list-style: none;
+  white-space: pre;
+}
+
+.line[data-shown='false'] {
+  visibility: hidden;
+}
