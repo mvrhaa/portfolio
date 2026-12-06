@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
@@ -17,5 +17,33 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'name.surname' }),
     ).toBeInTheDocument()
+  })
+
+  it('finishes the boot on the first key and opens the desktop on the next', () => {
+    render(<App />)
+
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(screen.getByText(/^ready ·/)).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(screen.getByRole('main', { name: 'desktop' })).toBeInTheDocument()
+  })
+
+  it('boots on a click or tap too', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('main'))
+    fireEvent.click(screen.getByRole('main'))
+
+    expect(screen.getByRole('main', { name: 'desktop' })).toBeInTheDocument()
+  })
+
+  it('ignores modifier keys and shortcuts', () => {
+    render(<App />)
+
+    fireEvent.keyDown(window, { key: 'Shift' })
+    fireEvent.keyDown(window, { key: 'r', metaKey: true })
+
+    expect(screen.getByText(/^booting…/)).toBeInTheDocument()
   })
 })

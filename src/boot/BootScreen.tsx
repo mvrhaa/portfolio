@@ -1,3 +1,4 @@
+import { useCallback, useEffect } from 'react'
 import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
 import { BootLog } from './BootLog'
@@ -12,13 +13,39 @@ const EMBLEM_REVEAL_MS = 1200
 const LOG_STEP_MS = 350
 const steps = [EMBLEM_REVEAL_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
 
-export function BootScreen() {
-  const { state } = useBootSequence(steps)
+const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab'])
+
+type BootScreenProps = {
+  onExit: () => void
+}
+
+export function BootScreen({ onExit }: BootScreenProps) {
+  const { state, dispatch } = useBootSequence(steps)
   const revealing = state.phase === 'idle' || state.phase === 'booting'
   const logShown = Math.max(0, state.step - 1)
 
+  const proceed = useCallback(() => {
+    dispatch({ type: state.phase === 'ready' ? 'exit' : 'finish' })
+  }, [dispatch, state.phase])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (IGNORED_KEYS.has(event.key)) return
+      if (event.target instanceof HTMLButtonElement) return
+      proceed()
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [proceed])
+
+  useEffect(() => {
+    if (state.phase === 'exit') onExit()
+  }, [state.phase, onExit])
+
   return (
-    <main className={styles.screen}>
+    <main className={styles.screen} onClick={proceed}>
       <div className={styles.emblem}>
         <AsciiArt
           lines={emblemLines}
@@ -41,6 +68,10 @@ export function BootScreen() {
           <p className={styles.tagline}>{strings.boot.tagline}</p>
         </header>
         <BootLog entries={strings.boot.log} shown={logShown} />
+        <button type="button" className={styles.prompt}>
+          {strings.boot.pressAnyKey}
+          <span className={styles.cursor} aria-hidden="true" />
+        </button>
       </div>
       <footer className={styles.footer}>
         <BootProgress value={bootProgress(state)} />

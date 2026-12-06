@@ -6,6 +6,7 @@ export const strings = {
     ready: 'ready',
     progressLabel: 'boot progress',
     playsOnce: 'plays once, next visits open straight to projects',
+    pressAnyKey: 'Press any key to boot',
     log: [
       { label: 'profile', status: 'OK' },
       { label: 'role: Role / Title', status: 'OK' },
