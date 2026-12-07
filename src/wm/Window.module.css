@@ -1,9 +1,5 @@
 .window {
   position: absolute;
-  top: 8vh;
-  left: 8vw;
-  width: min(560px, calc(100vw - 16vw));
-  height: min(360px, calc(100vh - 16vh));
   filter: brightness(0.72);
 }
 

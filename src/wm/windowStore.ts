@@ -11,7 +11,32 @@ export type DesktopWindow = {
   maximized: boolean
   x: number
   y: number
+  width: number
+  height: number
   zIndex: number
+}
+
+export type WindowLayout = {
+  width: number
+  height: number
+  x: number
+  y: number
+}
+
+export const windowLayouts: Record<string, WindowLayout> = {
+  projects: { width: 720, height: 480, x: 72, y: 56 },
+  experience: { width: 680, height: 440, x: 112, y: 88 },
+  'about.txt': { width: 600, height: 420, x: 152, y: 120 },
+  terminal: { width: 760, height: 480, x: 96, y: 72 },
+  contact: { width: 520, height: 360, x: 180, y: 140 },
+  'cv.pdf': { width: 620, height: 480, x: 132, y: 96 },
+}
+
+const defaultLayout: WindowLayout = {
+  width: 560,
+  height: 360,
+  x: 64,
+  y: 64,
 }
 
 type WindowStore = {
@@ -48,6 +73,8 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     }
 
     const id = `${app}-${crypto.randomUUID()}`
+    const layout = windowLayouts[app] ?? defaultLayout
+    const cascadeOffset = 28 * get().windows.length
     set((state) => ({
       windows: [
         ...state.windows,
@@ -58,8 +85,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           props,
           minimized: false,
           maximized: false,
-          x: 64,
-          y: 64,
+          x: layout.x + cascadeOffset,
+          y: layout.y + cascadeOffset,
+          width: layout.width,
+          height: layout.height,
           zIndex: state.nextZIndex,
         },
       ],

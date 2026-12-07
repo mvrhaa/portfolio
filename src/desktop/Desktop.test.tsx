@@ -34,7 +34,7 @@ describe('Desktop', () => {
     render(<Desktop />)
 
     const title = screen.getByRole('heading', { name: 'projects' })
-    fireEvent.pointerDown(title, { pointerId: 1, clientX: 64, clientY: 64 })
+    fireEvent.pointerDown(title, { pointerId: 1, clientX: 72, clientY: 56 })
     fireEvent.pointerMove(title, { pointerId: 1, clientX: 200, clientY: 180 })
     fireEvent.pointerUp(title, { pointerId: 1, clientX: 200, clientY: 180 })
 

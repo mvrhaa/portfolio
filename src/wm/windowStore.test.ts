@@ -77,4 +77,27 @@ describe('window store', () => {
       expect.objectContaining({ x: 120, y: 80 }),
     )
   })
+
+  it('uses the default layout for apps and cascades positions', () => {
+    useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().openWindow('terminal')
+
+    const state = useWindowStore.getState()
+    expect(state.windows[0]).toEqual(
+      expect.objectContaining({
+        width: 720,
+        height: 480,
+        x: 72,
+        y: 56,
+      }),
+    )
+    expect(state.windows[1]).toEqual(
+      expect.objectContaining({
+        width: 760,
+        height: 480,
+        x: 124,
+        y: 100,
+      }),
+    )
+  })
 })

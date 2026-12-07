@@ -26,7 +26,13 @@ export function Window({ window, active }: WindowProps) {
   const position = (
     window.maximized
       ? { zIndex: window.zIndex }
-      : { zIndex: window.zIndex, left: window.x, top: window.y }
+      : {
+          zIndex: window.zIndex,
+          left: window.x,
+          top: window.y,
+          width: window.width,
+          height: window.height,
+        }
   ) as CSSProperties
 
   function handleControl(control: 'minimize' | 'maximize' | 'close') {
