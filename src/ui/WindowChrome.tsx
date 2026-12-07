@@ -1,8 +1,15 @@
-import { useId, type ReactNode } from 'react'
+import {
+  useId,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
 import styles from './WindowChrome.module.css'
 
 type Control = 'minimize' | 'maximize' | 'close'
 type ControlHandler = (control: Control) => void
+type TitlePointerHandler = (
+  event: ReactPointerEvent<HTMLHeadingElement>,
+) => void
 
 const symbols: Record<Control, string> = {
   minimize: '_',
@@ -15,6 +22,9 @@ type WindowChromeProps = {
   controls?: Control[]
   className?: string
   onControl?: ControlHandler
+  onTitlePointerDown?: TitlePointerHandler
+  onTitlePointerMove?: TitlePointerHandler
+  onTitlePointerUp?: TitlePointerHandler
   children: ReactNode
 }
 
@@ -23,6 +33,9 @@ export function WindowChrome({
   controls = ['minimize', 'maximize', 'close'],
   className,
   onControl,
+  onTitlePointerDown,
+  onTitlePointerMove,
+  onTitlePointerUp,
   children,
 }: WindowChromeProps) {
   const titleId = useId()
@@ -31,7 +44,13 @@ export function WindowChrome({
   return (
     <section className={classes} aria-labelledby={titleId}>
       <header className={styles.titlebar}>
-        <h2 id={titleId} className={styles.title}>
+        <h2
+          id={titleId}
+          className={styles.title}
+          onPointerDown={onTitlePointerDown}
+          onPointerMove={onTitlePointerMove}
+          onPointerUp={onTitlePointerUp}
+        >
           {title}
         </h2>
         <div className={styles.controls}>

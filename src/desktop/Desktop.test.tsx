@@ -28,4 +28,18 @@ describe('Desktop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'close' }))
     expect(useWindowStore.getState().windows).toHaveLength(0)
   })
+
+  it('drags a window by its title bar', () => {
+    useWindowStore.getState().openWindow('projects')
+    render(<Desktop />)
+
+    const title = screen.getByRole('heading', { name: 'projects' })
+    fireEvent.pointerDown(title, { pointerId: 1, clientX: 64, clientY: 64 })
+    fireEvent.pointerMove(title, { pointerId: 1, clientX: 200, clientY: 180 })
+    fireEvent.pointerUp(title, { pointerId: 1, clientX: 200, clientY: 180 })
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({ x: 200, y: 180 }),
+    )
+  })
 })

@@ -67,4 +67,14 @@ describe('window store', () => {
     useWindowStore.getState().toggleMaximizeWindow(id)
     expect(useWindowStore.getState().windows[0].maximized).toBe(false)
   })
+
+  it('updates window position', () => {
+    const id = useWindowStore.getState().openWindow('project')
+
+    useWindowStore.getState().setWindowPosition(id, 120, 80)
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({ x: 120, y: 80 }),
+    )
+  })
 })
