@@ -48,6 +48,23 @@ describe('window store', () => {
     expect(state.activeWindowId).toBe(firstId)
   })
 
+  it('closes the active window and selects the top remaining window', () => {
+    useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().openWindow('terminal')
+    const contactId = useWindowStore.getState().openWindow('contact')
+
+    useWindowStore.getState().closeWindow(contactId)
+
+    const state = useWindowStore.getState()
+    expect(state.windows.map((window) => window.app)).toEqual([
+      'projects',
+      'terminal',
+    ])
+    expect(state.activeWindowId).toBe(
+      state.windows.find((window) => window.app === 'terminal')?.id,
+    )
+  })
+
   it('minimizes and restores windows', () => {
     const id = useWindowStore.getState().openWindow('about')
 
@@ -56,6 +73,23 @@ describe('window store', () => {
 
     useWindowStore.getState().focusWindow(id)
     expect(useWindowStore.getState().windows[0].minimized).toBe(false)
+  })
+
+  it('reopening a minimized app restores and focuses it', () => {
+    const id = useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().minimizeWindow(id)
+
+    useWindowStore.getState().openWindow('projects')
+
+    const state = useWindowStore.getState()
+    expect(state.windows).toHaveLength(1)
+    expect(state.windows[0]).toEqual(
+      expect.objectContaining({
+        id,
+        minimized: false,
+      }),
+    )
+    expect(state.activeWindowId).toBe(id)
   })
 
   it('toggles maximized state', () => {
