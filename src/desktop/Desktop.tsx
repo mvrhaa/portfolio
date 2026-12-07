@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import styles from './Desktop.module.css'
@@ -12,6 +17,7 @@ export function Desktop() {
   const focusWindow = useWindowStore((state) => state.focusWindow)
   const [clock, setClock] = useState(() => formatClock(new Date()))
   const [startOpen, setStartOpen] = useState(false)
+  const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
   const apps = [
     ['projects/', 'projects'],
     ['experience/', 'experience'],
@@ -39,18 +45,42 @@ export function Desktop() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeWindowId, closeWindow])
 
+  function handleIconKeyDown(
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    if (event.key === 'Enter') {
+      openWindow(apps[index][1])
+      return
+    }
+
+    let nextIndex = index
+    if (event.key === 'ArrowLeft')
+      nextIndex = index % 2 === 0 ? index : index - 1
+    if (event.key === 'ArrowRight')
+      nextIndex = index % 2 === 1 ? index : index + 1
+    if (event.key === 'ArrowUp') nextIndex = Math.max(0, index - 2)
+    if (event.key === 'ArrowDown')
+      nextIndex = Math.min(apps.length - 1, index + 2)
+
+    if (nextIndex === index) return
+    event.preventDefault()
+    iconRefs.current[nextIndex]?.focus()
+  }
+
   return (
     <main className={styles.desktop} aria-label="desktop">
       <nav className={styles.icons} aria-label="Desktop applications">
-        {apps.map(([label, app]) => (
+        {apps.map(([label, app], index) => (
           <button
             key={app}
+            ref={(element) => {
+              iconRefs.current[index] = element
+            }}
             type="button"
             className={styles.icon}
             onDoubleClick={() => openWindow(app)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') openWindow(app)
-            }}
+            onKeyDown={(event) => handleIconKeyDown(event, index)}
             onClick={(event) => {
               if (event.detail === 1) event.currentTarget.focus()
             }}

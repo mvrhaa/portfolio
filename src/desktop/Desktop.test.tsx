@@ -93,4 +93,22 @@ describe('Desktop', () => {
       expect.objectContaining({ app: 'projects' }),
     ])
   })
+
+  it('moves desktop icon focus with arrow keys', () => {
+    render(<Desktop />)
+
+    const projects = screen.getByRole('button', { name: 'Open projects/' })
+    projects.focus()
+    fireEvent.keyDown(projects, { key: 'ArrowRight' })
+
+    expect(
+      screen.getByRole('button', { name: 'Open experience/' }),
+    ).toHaveFocus()
+
+    fireEvent.keyDown(
+      screen.getByRole('button', { name: 'Open experience/' }),
+      { key: 'ArrowDown' },
+    )
+    expect(screen.getByRole('button', { name: 'Open terminal' })).toHaveFocus()
+  })
 })
