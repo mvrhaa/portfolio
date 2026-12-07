@@ -66,4 +66,17 @@ describe('Desktop', () => {
       expect.objectContaining({ app: 'projects' }),
     ])
   })
+
+  it('shows taskbar controls and focuses open windows', () => {
+    useWindowStore.getState().openWindow('projects')
+    render(<Desktop />)
+
+    expect(
+      screen.getByRole('contentinfo', { name: 'Taskbar' }),
+    ).toBeInTheDocument()
+    const projectButton = screen.getByRole('button', { name: 'projects' })
+    fireEvent.click(projectButton)
+
+    expect(projectButton).toHaveAttribute('aria-pressed', 'true')
+  })
 })

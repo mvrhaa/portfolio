@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import styles from './Desktop.module.css'
@@ -9,6 +9,16 @@ export function Desktop() {
   const closeWindow = useWindowStore((state) => state.closeWindow)
   const resetLayout = useWindowStore((state) => state.resetLayout)
   const openWindow = useWindowStore((state) => state.openWindow)
+  const focusWindow = useWindowStore((state) => state.focusWindow)
+  const [clock, setClock] = useState(() => formatClock(new Date()))
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setClock(formatClock(new Date())),
+      30_000,
+    )
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -67,6 +77,36 @@ export function Desktop() {
           />
         ))}
       </div>
+      <footer className={styles.taskbar} aria-label="Taskbar">
+        <button type="button" className={styles.startButton}>
+          START
+        </button>
+        <div className={styles.openWindows} aria-label="Open windows">
+          {windows.map((window) => (
+            <button
+              key={window.id}
+              type="button"
+              className={styles.taskButton}
+              data-active={window.id === activeWindowId}
+              aria-pressed={window.id === activeWindowId}
+              onClick={() => focusWindow(window.id)}
+            >
+              {window.title}
+            </button>
+          ))}
+        </div>
+        <time className={styles.clock} dateTime={clock}>
+          {clock}
+        </time>
+      </footer>
     </main>
   )
+}
+
+function formatClock(date: Date) {
+  return date.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
 }
