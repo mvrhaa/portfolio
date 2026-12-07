@@ -7,6 +7,7 @@ export function Desktop() {
   const windows = useWindowStore((state) => state.windows)
   const activeWindowId = useWindowStore((state) => state.activeWindowId)
   const closeWindow = useWindowStore((state) => state.closeWindow)
+  const resetLayout = useWindowStore((state) => state.resetLayout)
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -20,6 +21,13 @@ export function Desktop() {
 
   return (
     <main className={styles.desktop} aria-label="desktop">
+      <button
+        type="button"
+        className={styles.resetLayout}
+        onClick={resetLayout}
+      >
+        Reset layout
+      </button>
       <div className={styles.workspace}>
         {windows.map((window) => (
           <Window

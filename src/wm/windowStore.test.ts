@@ -100,4 +100,24 @@ describe('window store', () => {
       }),
     )
   })
+
+  it('reset layout restores app layout and visibility', () => {
+    const id = useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().setWindowPosition(id, 200, 160)
+    useWindowStore.getState().toggleMaximizeWindow(id)
+    useWindowStore.getState().minimizeWindow(id)
+
+    useWindowStore.getState().resetLayout()
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({
+        x: 72,
+        y: 56,
+        width: 720,
+        height: 480,
+        maximized: false,
+        minimized: false,
+      }),
+    )
+  })
 })
