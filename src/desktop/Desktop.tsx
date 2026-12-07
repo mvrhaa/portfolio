@@ -11,6 +11,15 @@ export function Desktop() {
   const openWindow = useWindowStore((state) => state.openWindow)
   const focusWindow = useWindowStore((state) => state.focusWindow)
   const [clock, setClock] = useState(() => formatClock(new Date()))
+  const [startOpen, setStartOpen] = useState(false)
+  const apps = [
+    ['projects/', 'projects'],
+    ['experience/', 'experience'],
+    ['about.txt', 'about.txt'],
+    ['terminal', 'terminal'],
+    ['contact', 'contact'],
+    ['cv.pdf', 'cv.pdf'],
+  ]
 
   useEffect(() => {
     const timer = window.setInterval(
@@ -33,14 +42,7 @@ export function Desktop() {
   return (
     <main className={styles.desktop} aria-label="desktop">
       <nav className={styles.icons} aria-label="Desktop applications">
-        {[
-          ['projects/', 'projects'],
-          ['experience/', 'experience'],
-          ['about.txt', 'about.txt'],
-          ['terminal', 'terminal'],
-          ['contact', 'contact'],
-          ['cv.pdf', 'cv.pdf'],
-        ].map(([label, app]) => (
+        {apps.map(([label, app]) => (
           <button
             key={app}
             type="button"
@@ -78,7 +80,41 @@ export function Desktop() {
         ))}
       </div>
       <footer className={styles.taskbar} aria-label="Taskbar">
-        <button type="button" className={styles.startButton}>
+        {startOpen && (
+          <nav className={styles.startMenu} aria-label="Start menu">
+            <div className={styles.startMenuTitle}>APPLICATIONS</div>
+            {apps.map(([label, app]) => (
+              <button
+                key={app}
+                type="button"
+                className={styles.startMenuItem}
+                onClick={() => {
+                  openWindow(app)
+                  setStartOpen(false)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={styles.startMenuItem}
+              onClick={() => {
+                const url = new URL(window.location.href)
+                url.searchParams.set('boot', '1')
+                window.location.assign(url)
+              }}
+            >
+              Restart boot
+            </button>
+          </nav>
+        )}
+        <button
+          type="button"
+          className={styles.startButton}
+          aria-expanded={startOpen}
+          onClick={() => setStartOpen((open) => !open)}
+        >
           START
         </button>
         <div className={styles.openWindows} aria-label="Open windows">

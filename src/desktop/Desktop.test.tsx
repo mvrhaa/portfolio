@@ -79,4 +79,18 @@ describe('Desktop', () => {
 
     expect(projectButton).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('opens the start menu and an application', () => {
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'START' }))
+    expect(
+      screen.getByRole('navigation', { name: 'Start menu' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'projects/' }))
+    expect(useWindowStore.getState().windows).toEqual([
+      expect.objectContaining({ app: 'projects' }),
+    ])
+  })
 })
