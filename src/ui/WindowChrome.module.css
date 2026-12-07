@@ -28,6 +28,8 @@
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
+  cursor: move;
+  touch-action: none;
 }
 
 .controls {
