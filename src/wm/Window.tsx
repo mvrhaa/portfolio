@@ -73,6 +73,7 @@ export function Window({ window, active }: WindowProps) {
       className={classes}
       style={position}
       data-active={active}
+      aria-current={active ? 'true' : undefined}
       onPointerDown={() => focusWindow(window.id)}
     >
       <WindowChrome

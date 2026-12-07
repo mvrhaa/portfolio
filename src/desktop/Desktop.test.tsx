@@ -42,4 +42,16 @@ describe('Desktop', () => {
       expect.objectContaining({ x: 200, y: 180 }),
     )
   })
+
+  it('closes the active window with Escape', () => {
+    useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().openWindow('terminal')
+    render(<Desktop />)
+
+    const activeId = useWindowStore.getState().activeWindowId
+    fireEvent.keyDown(window, { key: 'Escape' })
+
+    expect(useWindowStore.getState().windows).toHaveLength(1)
+    expect(useWindowStore.getState().windows[0].id).not.toBe(activeId)
+  })
 })
