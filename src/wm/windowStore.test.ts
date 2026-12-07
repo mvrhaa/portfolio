@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useWindowStore } from './windowStore'
+
+describe('window store', () => {
+  beforeEach(() => {
+    useWindowStore.getState().resetWindows()
+  })
+
+  it('opens one window per app and focuses it on repeat', () => {
+    const firstId = useWindowStore
+      .getState()
+      .openWindow('projects', { project: 'one' })
+    useWindowStore.getState().openWindow('about')
+    useWindowStore.getState().openWindow('projects', { project: 'two' })
+
+    const state = useWindowStore.getState()
+    expect(state.windows).toHaveLength(2)
+    expect(state.windows.find((window) => window.app === 'projects')).toEqual(
+      expect.objectContaining({
+        id: firstId,
+        props: { project: 'two' },
+        minimized: false,
+      }),
+    )
+    expect(state.activeWindowId).toBe(firstId)
+  })
+
+  it('maintains z-order when windows are focused', () => {
+    const firstId = useWindowStore.getState().openWindow('projects')
+    const secondId = useWindowStore.getState().openWindow('terminal')
+    useWindowStore.getState().focusWindow(firstId)
+
+    const state = useWindowStore.getState()
+    const first = state.windows.find((window) => window.id === firstId)
+    const second = state.windows.find((window) => window.id === secondId)
+
+    expect(first?.zIndex).toBeGreaterThan(second?.zIndex ?? 0)
+    expect(state.activeWindowId).toBe(firstId)
+  })
+
+  it('closes windows and activates the next top window', () => {
+    const firstId = useWindowStore.getState().openWindow('projects')
+    const secondId = useWindowStore.getState().openWindow('terminal')
+    useWindowStore.getState().closeWindow(secondId)
+
+    const state = useWindowStore.getState()
+    expect(state.windows.map((window) => window.id)).toEqual([firstId])
+    expect(state.activeWindowId).toBe(firstId)
+  })
+
+  it('minimizes and restores windows', () => {
+    const id = useWindowStore.getState().openWindow('about')
+
+    useWindowStore.getState().minimizeWindow(id)
+    expect(useWindowStore.getState().windows[0].minimized).toBe(true)
+
+    useWindowStore.getState().focusWindow(id)
+    expect(useWindowStore.getState().windows[0].minimized).toBe(false)
+  })
+})
