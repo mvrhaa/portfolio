@@ -8,6 +8,7 @@ export type DesktopWindow = {
   title: string
   props?: Record<string, unknown>
   minimized: boolean
+  maximized: boolean
   zIndex: number
 }
 
@@ -19,6 +20,7 @@ type WindowStore = {
   closeWindow: (id: WindowId) => void
   focusWindow: (id: WindowId) => void
   minimizeWindow: (id: WindowId) => void
+  toggleMaximizeWindow: (id: WindowId) => void
   resetWindows: () => void
 }
 
@@ -52,6 +54,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           title: app,
           props,
           minimized: false,
+          maximized: false,
           zIndex: state.nextZIndex,
         },
       ],
@@ -110,6 +113,15 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           : state.activeWindowId,
       }
     })
+  },
+
+  toggleMaximizeWindow: (id) => {
+    set((state) => ({
+      windows: state.windows.map((window) =>
+        window.id === id ? { ...window, maximized: !window.maximized } : window,
+      ),
+      activeWindowId: id,
+    }))
   },
 
   resetWindows: () =>

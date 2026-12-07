@@ -57,4 +57,14 @@ describe('window store', () => {
     useWindowStore.getState().focusWindow(id)
     expect(useWindowStore.getState().windows[0].minimized).toBe(false)
   })
+
+  it('toggles maximized state', () => {
+    const id = useWindowStore.getState().openWindow('project')
+
+    useWindowStore.getState().toggleMaximizeWindow(id)
+    expect(useWindowStore.getState().windows[0].maximized).toBe(true)
+
+    useWindowStore.getState().toggleMaximizeWindow(id)
+    expect(useWindowStore.getState().windows[0].maximized).toBe(false)
+  })
 })

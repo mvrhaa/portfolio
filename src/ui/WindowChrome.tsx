@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import styles from './WindowChrome.module.css'
 
 type Control = 'minimize' | 'maximize' | 'close'
+type ControlHandler = (control: Control) => void
 
 const symbols: Record<Control, string> = {
   minimize: '_',
@@ -13,6 +14,7 @@ type WindowChromeProps = {
   title: string
   controls?: Control[]
   className?: string
+  onControl?: ControlHandler
   children: ReactNode
 }
 
@@ -20,6 +22,7 @@ export function WindowChrome({
   title,
   controls = ['minimize', 'maximize', 'close'],
   className,
+  onControl,
   children,
 }: WindowChromeProps) {
   const titleId = useId()
@@ -38,6 +41,7 @@ export function WindowChrome({
               type="button"
               className={styles.control}
               aria-label={control}
+              onClick={() => onControl?.(control)}
             >
               <span aria-hidden="true">{symbols[control]}</span>
             </button>
