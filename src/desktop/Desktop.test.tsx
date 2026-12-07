@@ -54,4 +54,16 @@ describe('Desktop', () => {
     expect(useWindowStore.getState().windows).toHaveLength(1)
     expect(useWindowStore.getState().windows[0].id).not.toBe(activeId)
   })
+
+  it('opens desktop applications by keyboard', () => {
+    render(<Desktop />)
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Open projects/' }), {
+      key: 'Enter',
+    })
+
+    expect(useWindowStore.getState().windows).toEqual([
+      expect.objectContaining({ app: 'projects' }),
+    ])
+  })
 })

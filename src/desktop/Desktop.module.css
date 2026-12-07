@@ -12,6 +12,49 @@
   inset: 0;
 }
 
+.icons {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-5);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 96px);
+  gap: var(--space-5) var(--space-3);
+}
+
+.icon {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 88px;
+  color: var(--fg);
+  text-align: center;
+}
+
+.icon:focus-visible .iconGlyph,
+.icon:hover .iconGlyph {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.iconGlyph {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 40px;
+  border: 1px solid var(--fg);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.iconLabel {
+  max-width: 96px;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
 .resetLayout {
   position: absolute;
   right: var(--space-4);
