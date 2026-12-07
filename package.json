@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "new:project": "tsx scripts/new-project.ts",
     "typecheck": "tsc -b",
     "validate-content": "tsx scripts/validate-content.ts",
     "test": "vitest run",

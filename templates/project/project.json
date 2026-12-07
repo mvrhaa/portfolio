@@ -1,0 +1,16 @@
+{
+  "slug": "__SLUG__",
+  "title": "Project title",
+  "year": "__YEAR__",
+  "tags": [],
+  "role": "Role",
+  "stack": ["TypeScript"],
+  "summary": "Project summary.",
+  "links": {},
+  "cover": "cover.webp",
+  "demo": {
+    "type": "none"
+  },
+  "status": "in-progress",
+  "order": 0
+}
