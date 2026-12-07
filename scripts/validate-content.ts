@@ -1,0 +1,83 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { projectSchema } from '../src/content/schema'
+
+export async function validateContent(projectsDirectory: string) {
+  const entries = await readdir(projectsDirectory, { withFileTypes: true })
+  const projectDirectories = entries
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const slugs = new Set<string>()
+  const errors: string[] = []
+
+  for (const directory of projectDirectories) {
+    const projectPath = resolve(
+      projectsDirectory,
+      directory.name,
+      'project.json',
+    )
+    let source: string
+
+    try {
+      source = await readFile(projectPath, 'utf8')
+    } catch (error) {
+      errors.push(
+        `${directory.name}/project.json: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      continue
+    }
+
+    let record: unknown
+    try {
+      record = JSON.parse(source)
+    } catch (error) {
+      errors.push(
+        `${directory.name}/project.json: invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      continue
+    }
+
+    const result = projectSchema.safeParse(record)
+    if (!result.success) {
+      const details = result.error.issues
+        .map(
+          (issue) => `${issue.path.join('.') || 'project'}: ${issue.message}`,
+        )
+        .join('; ')
+      errors.push(`${directory.name}/project.json: ${details}`)
+      continue
+    }
+
+    if (result.data.slug !== directory.name) {
+      errors.push(
+        `${directory.name}/project.json: slug "${result.data.slug}" must match its directory name`,
+      )
+    }
+
+    if (slugs.has(result.data.slug)) {
+      errors.push(
+        `${directory.name}/project.json: duplicate slug "${result.data.slug}"`,
+      )
+    }
+    slugs.add(result.data.slug)
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Content validation failed:\n- ${errors.join('\n- ')}`)
+  }
+
+  return projectDirectories.length
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === resolve('scripts/validate-content.ts')
+) {
+  try {
+    const count = await validateContent(resolve('content/projects'))
+    console.log(`Validated ${count} project${count === 1 ? '' : 's'}.`)
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
+  }
+}
