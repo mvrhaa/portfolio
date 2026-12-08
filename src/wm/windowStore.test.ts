@@ -224,4 +224,47 @@ describe('window store', () => {
 
     expect(sessionStorage.getItem('murha-window-layout')).toBeNull()
   })
+
+  it('keeps contact above about.txt even when about.txt is focused', () => {
+    const contact = useWindowStore.getState().openWindow('contact')
+    const about = useWindowStore.getState().openWindow('about.txt')
+    const zOf = (id: string) =>
+      useWindowStore.getState().windows.find((window) => window.id === id)!
+        .zIndex
+
+    expect(zOf(contact)).toBeGreaterThan(zOf(about))
+
+    useWindowStore.getState().focusWindow(about)
+    expect(useWindowStore.getState().activeWindowId).toBe(about)
+    expect(zOf(contact)).toBeGreaterThan(zOf(about))
+  })
+
+  it('stacks every other pair by focus, about.txt and the terminal too', () => {
+    const about = useWindowStore.getState().openWindow('about.txt')
+    const terminal = useWindowStore.getState().openWindow('terminal')
+    const contact = useWindowStore.getState().openWindow('contact')
+    const zOf = (id: string) =>
+      useWindowStore.getState().windows.find((window) => window.id === id)!
+        .zIndex
+
+    useWindowStore.getState().focusWindow(terminal)
+    expect(zOf(terminal)).toBeGreaterThan(zOf(about))
+    expect(zOf(terminal)).toBeGreaterThan(zOf(contact))
+
+    useWindowStore.getState().focusWindow(about)
+    expect(zOf(about)).toBeGreaterThan(zOf(terminal))
+  })
+
+  it('makes the placement marked active the active window when seeding', () => {
+    useWindowStore.setState({ seeded: false })
+    const layout = { x: 0, y: 0, width: 400, height: 300 }
+    useWindowStore.getState().seedWindows([
+      { app: 'terminal', layout, active: true },
+      { app: 'contact', layout },
+    ])
+
+    const { windows, activeWindowId } = useWindowStore.getState()
+    expect(activeWindowId).toBe(windows[0].id)
+    expect(windows[1].zIndex).toBeGreaterThan(windows[0].zIndex)
+  })
 })

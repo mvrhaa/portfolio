@@ -31,11 +31,14 @@ describe('Desktop', () => {
     const { windows, activeWindowId } = useWindowStore.getState()
     expect(windows.map((window) => window.app)).toEqual([
       'about.txt',
-      'contact',
+      'achievements.txt',
       'projects',
       'terminal',
+      'contact',
     ])
-    expect(windows.at(-1)?.id).toBe(activeWindowId)
+    // contact lies on top, the terminal is the one to type into
+    expect(windows[3].id).toBe(activeWindowId)
+    expect(windows[4].zIndex).toBeGreaterThan(windows[3].zIndex)
     expect(screen.getByText('Ruslan Murha')).toBeInTheDocument()
 
     const prompt = screen.getByRole('textbox', { name: 'terminal command' })

@@ -76,12 +76,12 @@ describe('runCommand', () => {
   it('opens several windows by name or a short alias', () => {
     const context = makeContext()
 
-    expect(texts('open about projects/ CV.PDF nope', context)).toEqual([
+    expect(texts('open about projects/ CONTACT nope', context)).toEqual([
       'open: nope: no such file, see ls',
     ])
     expect(context.openApp).toHaveBeenNthCalledWith(1, 'about.txt')
     expect(context.openApp).toHaveBeenNthCalledWith(2, 'projects')
-    expect(context.openApp).toHaveBeenNthCalledWith(3, 'cv.pdf')
+    expect(context.openApp).toHaveBeenNthCalledWith(3, 'contact')
     expect(texts('open')).toEqual([
       'open: missing file name, e.g. open about.txt',
     ])
@@ -89,15 +89,28 @@ describe('runCommand', () => {
 
   it('prints text files with cat and refuses the rest', () => {
     expect(texts('cat about.txt')[0]).toBe('Ruslan Murha')
-    expect(texts('cat projects cv.pdf')).toEqual([
+    expect(texts('cat projects contact')).toEqual([
       "cat: projects/: is a directory, try 'open'",
-      "cat: cv.pdf: is not a text file, try 'open'",
+      "cat: contact: is not a text file, try 'open'",
+    ])
+  })
+
+  it('prints the achievements, marking what is still in progress', () => {
+    expect(texts('cat achievements')).toEqual([
+      '- 1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
+      '  I led a team of 5, built the QAOA solver and presented the demo to the jury.',
+      '- AWS Academy Graduate, Cloud Foundations',
+      '  2026, 20 hours · https://www.credly.com/go/WZQGixyS',
+      '- IBM SkillsBuild, Cybersecurity Fundamentals',
+      '  2026 · https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
+      '- Red Hat Academy, Linux Fundamentals [in progress]',
+      '- AWS Academy, Cloud Architecting [in progress]',
     ])
   })
 
   it('lists the desktop with ls', () => {
     expect(texts('ls')).toEqual([
-      'projects/  experience/  about.txt  terminal  contact  cv.pdf',
+      'projects/  experience/  about.txt  terminal  contact  achievements.txt',
     ])
   })
 
@@ -152,6 +165,9 @@ describe('pipes and grep', () => {
   it('filters what the command before it printed', () => {
     expect(texts('ps | grep TERM')).toEqual(['  2     active      terminal'])
     expect(texts('neofetch | grep uptime')).toEqual(['Uptime: 2 mins'])
+    expect(texts('neofetch | grep stack')).toEqual([
+      'Stack: AWS Docker Linux Python Java',
+    ])
     expect(texts('help | grep window')).toEqual([
       expect.stringMatching(/^ {2}open <file…>/),
       expect.stringMatching(/^ {2}ps /),
@@ -160,9 +176,9 @@ describe('pipes and grep', () => {
   })
 
   it('searches text files by name', () => {
-    expect(texts('grep warsaw about.txt nope')).toEqual([
+    expect(texts('grep owasp about.txt nope')).toEqual([
       'grep: nope: no such file, see ls',
-      'Role / Title · Warsaw, Poland',
+      '  Security: OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
     ])
   })
 
@@ -185,8 +201,8 @@ describe('pipes and grep', () => {
     expect(texts('open about | contact', context)).toEqual([])
     expect(context.openApp).toHaveBeenCalledWith('contact')
 
-    expect(texts('cat about.txt|grep warsaw')).toEqual([
-      'Role / Title · Warsaw, Poland',
+    expect(texts('cat about.txt|grep owasp')).toEqual([
+      '  Security: OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
     ])
     expect(texts('ls | about.txt')).toEqual([
       "about.txt: command not found, try 'help'",
@@ -245,9 +261,16 @@ describe('complete', () => {
       value: 'open about.txt projects/',
       options: [],
     })
-    expect(complete('open c')).toEqual({
-      value: 'open c',
-      options: ['contact', 'cv.pdf'],
+    expect(complete('open ')).toEqual({
+      value: 'open ',
+      options: [
+        'projects/',
+        'experience/',
+        'about.txt',
+        'terminal',
+        'contact',
+        'achievements.txt',
+      ],
     })
   })
 

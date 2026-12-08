@@ -12,7 +12,7 @@ export const desktopApps: readonly DesktopApp[] = [
   { id: 'about.txt', label: 'about.txt', glyph: '[]' },
   { id: 'terminal', label: 'terminal', glyph: '>_' },
   { id: 'contact', label: 'contact', glyph: '[]' },
-  { id: 'cv.pdf', label: 'cv.pdf', glyph: 'PDF' },
+  { id: 'achievements.txt', label: 'achievements.txt', glyph: '[]' },
 ]
 
 /** Finds an app by what someone typed: 'about.txt', 'about', 'projects/'… */

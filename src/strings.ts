@@ -10,15 +10,61 @@ export const strings = {
     pressAnyKey: 'Press any key to boot',
     log: [
       { label: 'profile', status: 'OK' },
-      { label: 'role: Role / Title', status: 'OK' },
+      { label: 'role: DevSecOps, CS student at PJATK', status: 'OK' },
       { label: 'mounting /projects', status: '6 found' },
-      { label: 'loading stack: tool-1 tool-2', status: 'OK' },
+      { label: 'loading stack: aws docker linux python java', status: 'OK' },
     ],
   },
   about: {
     name: 'Ruslan Murha',
-    role: 'Role / Title · Warsaw, Poland',
-    bio: 'Bio placeholder: two or three lines about who you are, what you build and what you are looking for right now.',
+    role: 'Security, DevOps and cloud · CS student at PJATK · Warsaw, Poland',
+    bio: [
+      "I'm Ruslan, a second-year Computer Science student at the Polish-Japanese Academy of Information Technology (PJATK) in Warsaw. My focus is DevSecOps: security, DevOps and the cloud they run on.",
+      "I'm most interested in web security and computer networks. In my networking classes I write TCP and UDP programs in Java and use Wireshark to see what really goes over the wire. On the cloud side I work with AWS (IAM, security groups, VPC), package my projects with Docker and run them through GitHub Actions pipelines. I'm looking for a security or DevOps internship where I can learn from real cases and grow on the defensive side.",
+    ],
+    skillsTitle: 'what I work with',
+    skills: [
+      [
+        'Security',
+        'OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
+      ],
+      [
+        'Networking',
+        'TCP/IP, UDP, DNS, HTTP and HTTPS, sockets, Wireshark, nmap',
+      ],
+      [
+        'Cloud and DevOps',
+        'AWS (IAM, security groups, VPC), Docker, GitHub Actions, Linux, Git',
+      ],
+      ['Languages', 'Python, Java, SQL, Bash'],
+    ],
+    speaks:
+      'I speak English (C1), Polish (B2), German (B1), Russian and Ukrainian (native).',
+  },
+  achievements: {
+    label: 'achievements',
+    inProgress: '[in progress]',
+    verify: 'verify on credly',
+    items: [
+      {
+        title:
+          '1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
+        detail:
+          'I led a team of 5, built the QAOA solver and presented the demo to the jury.',
+      },
+      {
+        title: 'AWS Academy Graduate, Cloud Foundations',
+        detail: '2026, 20 hours',
+        href: 'https://www.credly.com/go/WZQGixyS',
+      },
+      {
+        title: 'IBM SkillsBuild, Cybersecurity Fundamentals',
+        detail: '2026',
+        href: 'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
+      },
+      { title: 'Red Hat Academy, Linux Fundamentals', inProgress: true },
+      { title: 'AWS Academy, Cloud Architecting', inProgress: true },
+    ],
   },
   contact: {
     email: 'murha.rrr@gmail.com',
@@ -46,8 +92,8 @@ export const strings = {
     neofetch: [
       ['Shell', 'msh'],
       ['Location', 'Warsaw, Poland'],
-      ['Role', 'Role / Title'],
-      ['Stack', 'tool-1 tool-2'],
+      ['Role', 'DevSecOps, CS student'],
+      ['Stack', 'AWS Docker Linux Python Java'],
       ['Contact', 'open contact'],
     ],
     uptime: 'Uptime',
@@ -119,7 +165,7 @@ export const strings = {
         usage: 'cat <file…>',
         summary: 'print a text file right here',
         details: [
-          'Only text files print. Folders and the CV need a window of their own: use open.',
+          'Only text files print. Folders, contact and the terminal open in a window instead: use open.',
         ],
         examples: ['cat about.txt'],
       },

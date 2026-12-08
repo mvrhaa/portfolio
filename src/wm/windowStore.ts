@@ -34,12 +34,46 @@ export const windowLayouts: Record<string, WindowLayout> = {
   terminal: { width: 760, height: 480, x: 272, y: 56 },
   contact: { width: 520, height: 96, x: 356, y: 124 },
   gmail: { width: 360, height: 96, x: 396, y: 228 },
-  'cv.pdf': { width: 620, height: 480, x: 308, y: 80 },
+  'achievements.txt': { width: 560, height: 340, x: 316, y: 96 },
 }
 
 export type WindowPlacement = {
   app: string
   layout: WindowLayout
+  /** the one to type into; otherwise the last one opened is active */
+  active?: boolean
+}
+
+/**
+ * Windows that stay right above another one whatever is focused: contact
+ * lies on about.txt like a note, so it can be tucked into its corner and
+ * does not go behind it when about.txt is clicked. Every other pair of
+ * windows stacks by which was focused last.
+ */
+export const stackedAbove: Record<string, string> = { contact: 'about.txt' }
+
+/** Puts a window on top, then whatever is stacked above it. */
+function bringToFront(
+  windows: DesktopWindow[],
+  id: WindowId,
+  nextZIndex: number,
+): { windows: DesktopWindow[]; nextZIndex: number } {
+  const target = windows.find((window) => window.id === id)
+  let zIndex = nextZIndex
+  const raised = new Map<WindowId, number>([[id, zIndex++]])
+  for (const window of windows) {
+    if (target && stackedAbove[window.app] === target.app) {
+      raised.set(window.id, zIndex++)
+    }
+  }
+
+  return {
+    windows: windows.map((window) => {
+      const z = raised.get(window.id)
+      return z === undefined ? window : { ...window, zIndex: z }
+    }),
+    nextZIndex: zIndex,
+  }
 }
 
 const defaultLayout: WindowLayout = {
@@ -105,25 +139,28 @@ export const useWindowStore = create<WindowStore>()(
         const layout = placement ?? windowLayouts[app] ?? defaultLayout
         const cascadeOffset = placement ? 0 : 28 * get().windows.length
         set((state) => ({
-          windows: [
-            ...state.windows,
-            {
-              id,
-              pid: state.nextPid,
-              app,
-              title: app,
-              props,
-              minimized: false,
-              maximized: false,
-              x: layout.x + cascadeOffset,
-              y: layout.y + cascadeOffset,
-              width: layout.width,
-              height: layout.height,
-              zIndex: state.nextZIndex,
-            },
-          ],
+          ...bringToFront(
+            [
+              ...state.windows,
+              {
+                id,
+                pid: state.nextPid,
+                app,
+                title: app,
+                props,
+                minimized: false,
+                maximized: false,
+                x: layout.x + cascadeOffset,
+                y: layout.y + cascadeOffset,
+                width: layout.width,
+                height: layout.height,
+                zIndex: state.nextZIndex,
+              },
+            ],
+            id,
+            state.nextZIndex,
+          ),
           activeWindowId: id,
-          nextZIndex: state.nextZIndex + 1,
           nextPid: state.nextPid + 1,
         }))
         return id
@@ -131,10 +168,15 @@ export const useWindowStore = create<WindowStore>()(
 
       seedWindows: (placements) => {
         if (get().seeded) return
-        for (const { app, layout } of placements) {
-          get().openWindow(app, undefined, layout)
-        }
-        set({ seeded: true })
+        const ids = placements.map(({ app, layout }) =>
+          get().openWindow(app, undefined, layout),
+        )
+        const active = placements.findIndex((placement) => placement.active)
+        set({
+          seeded: true,
+          // the active one keeps its place in the stack
+          ...(active >= 0 && { activeWindowId: ids[active] }),
+        })
       },
 
       closeWindow: (id) => {
@@ -158,15 +200,12 @@ export const useWindowStore = create<WindowStore>()(
         set((state) => {
           if (!state.windows.some((window) => window.id === id)) return state
 
-          const zIndex = state.nextZIndex
+          const restored = state.windows.map((window) =>
+            window.id === id ? { ...window, minimized: false } : window,
+          )
           return {
-            windows: state.windows.map((window) =>
-              window.id === id
-                ? { ...window, minimized: false, zIndex }
-                : window,
-            ),
+            ...bringToFront(restored, id, state.nextZIndex),
             activeWindowId: id,
-            nextZIndex: zIndex + 1,
           }
         })
       },

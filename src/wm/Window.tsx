@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from 'react'
 import { About } from '@/apps/About'
+import { Achievements } from '@/apps/Achievements'
 import { Contact } from '@/apps/Contact'
 import { Mail } from '@/apps/Mail'
 import { Terminal } from '@/apps/terminal/Terminal'
@@ -94,6 +95,7 @@ function AppContent({ window, active }: WindowProps) {
     return <Terminal windowId={window.id} active={active} />
   }
   if (window.app === 'about.txt') return <About />
+  if (window.app === 'achievements.txt') return <Achievements />
   if (window.app === 'contact') return <Contact frame={window} />
   if (window.app === 'gmail') return <Mail />
   return <p>{window.app}</p>

@@ -263,12 +263,31 @@ function catFile(name: string): TerminalLine[] {
   if (!app) return [error(`${name}: ${t.noSuchFile}`)]
   if (app.folder) return [error(`${app.label}: ${t.isDirectory}`)]
   if (app.id === 'about.txt') return aboutLines()
+  if (app.id === 'achievements.txt') return achievementsLines()
   return [error(`${app.label}: ${t.notText}`)]
 }
 
 function aboutLines(): TerminalLine[] {
   const about = strings.about
-  return [strong(about.name), text(about.role), text(''), text(about.bio)]
+  return [
+    strong(about.name),
+    text(about.role),
+    ...about.bio.flatMap((paragraph) => [text(''), text(paragraph)]),
+    text(''),
+    muted(about.skillsTitle),
+    ...about.skills.map(([area, tools]) => text(`  ${area}: ${tools}`)),
+    text(''),
+    text(about.speaks),
+  ]
+}
+
+function achievementsLines(): TerminalLine[] {
+  const { items, inProgress } = strings.achievements
+  return items.flatMap((item) => {
+    const title = item.inProgress ? `${item.title} ${inProgress}` : item.title
+    const detail = [item.detail, item.href].filter(Boolean).join(' · ')
+    return [text(`- ${title}`), ...(detail ? [text(`  ${detail}`)] : [])]
+  })
 }
 
 function findProcess(
