@@ -6,10 +6,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { desktopApps } from '@/apps/apps'
-import { restartBoot } from '@/boot/bootOnce'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import { defaultWindows } from './defaultWindows'
+import { reboot } from './reboot'
 import styles from './Desktop.module.css'
 
 type Point = { x: number; y: number }
@@ -242,7 +242,7 @@ export function Desktop() {
             <button
               type="button"
               className={styles.startMenuItem}
-              onClick={restartBoot}
+              onClick={reboot}
             >
               Restart boot
             </button>

@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
-import { restartBoot } from '@/boot/bootOnce'
+import { reboot } from '@/desktop/reboot'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { useWindowStore } from '@/wm/windowStore'
@@ -61,7 +61,7 @@ function makeContext(
     closeWindow: (id) => useWindowStore.getState().closeWindow(id),
     windows: processes,
     history: () => history,
-    restartBoot,
+    restartBoot: reboot,
     uptimeMs,
   }
 }

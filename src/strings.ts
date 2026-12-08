@@ -32,9 +32,6 @@ export const strings = {
     host: 'murha.me',
     logo: 'Minotaur logo',
     neofetch: [
-      ['OS', 'name-os (web)'],
-      ['Host', 'murha.me'],
-      ['Kernel', 'react + vite'],
       ['Shell', 'msh'],
       ['Location', 'Warsaw, Poland'],
       ['Role', 'Role / Title'],
@@ -84,7 +81,7 @@ export const strings = {
         usage: 'neofetch',
         summary: 'show the system card',
         details: [
-          'The logo and the short version: who runs this site, where from, what it is built with and how long you have been here.',
+          'The logo and the short version: who runs this site, from where, with what stack and how long you have been here.',
           'A name piped in from whoami goes in the title. The terminal types whoami | neofetch by itself when it opens.',
         ],
         examples: ['neofetch', 'whoami | neofetch', 'neofetch | grep Uptime'],
@@ -101,7 +98,7 @@ export const strings = {
         usage: 'open <file…>',
         summary: 'open one or more windows',
         details: [
-          'Takes names from ls. The extension and the slash can be left out: open about is open about.txt.',
+          'Takes names from ls, as many as you like. The extension and the slash can be left out: open about is open about.txt.',
           'A window that is already open comes to the front instead of opening twice.',
         ],
         examples: ['open about.txt', 'open projects contact'],
@@ -136,12 +133,12 @@ export const strings = {
         examples: ['ps'],
       },
       kill: {
-        usage: 'kill <pid|name…>',
+        usage: 'kill <pid or name…>',
         summary: 'close windows by number or name',
         details: [
-          'Takes numbers from ps or names from ls. Killing this terminal closes it, same as exit.',
+          'Takes numbers from ps or names from ls, as many as you like. Killing this terminal closes it, same as exit.',
         ],
-        examples: ['kill 2', 'kill about.txt contact'],
+        examples: ['kill 2', 'kill about.txt contact', 'kill 1|terminal'],
       },
       history: {
         usage: 'history',

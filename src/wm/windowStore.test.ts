@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useWindowStore } from './windowStore'
+import { forgetWindows, useWindowStore } from './windowStore'
 
 describe('window store', () => {
   beforeEach(() => {
@@ -216,5 +216,12 @@ describe('window store', () => {
     const state = useWindowStore.getState()
     expect(state.windows.map((window) => window.pid)).toEqual([1, 2])
     expect(state.nextPid).toBe(3)
+  })
+
+  it('forgets the layout on reboot, so the next desktop starts over', () => {
+    useWindowStore.getState().openWindow('projects')
+    forgetWindows()
+
+    expect(sessionStorage.getItem('murha-window-layout')).toBeNull()
   })
 })

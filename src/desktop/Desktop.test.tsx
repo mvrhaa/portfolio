@@ -24,13 +24,15 @@ describe('Desktop', () => {
     useWindowStore.setState({ seeded: true })
   })
 
-  it('opens about.txt and the terminal on a first visit', () => {
+  it('opens about.txt, contact, projects and the terminal after the boot', () => {
     useWindowStore.setState({ seeded: false })
     render(<Desktop />)
 
     const { windows, activeWindowId } = useWindowStore.getState()
     expect(windows.map((window) => window.app)).toEqual([
       'about.txt',
+      'contact',
+      'projects',
       'terminal',
     ])
     expect(windows.at(-1)?.id).toBe(activeWindowId)

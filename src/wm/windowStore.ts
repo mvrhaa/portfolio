@@ -266,3 +266,8 @@ export const useWindowStore = create<WindowStore>()(
     },
   ),
 )
+
+/** The next desktop opens the first-visit windows again, as after a boot. */
+export function forgetWindows() {
+  useWindowStore.persist.clearStorage()
+}

@@ -52,7 +52,7 @@ describe('runCommand', () => {
     const help = texts('help')
 
     expect(help).toHaveLength(commands.length + 3)
-    expect(help.join('\n')).toMatch(/kill <pid\|name…>\s+close windows/)
+    expect(help.join('\n')).toMatch(/kill <pid or name…>\s+close windows/)
     expect(help.at(-1)).toContain('help <command> explains one')
   })
 
@@ -172,6 +172,24 @@ describe('pipes and grep', () => {
     ])
     expect(texts('grep x')).toEqual([
       'grep: nothing to search: pipe text in or name a file',
+    ])
+  })
+
+  it('reads a | before a name as one more name for open, cat and kill', () => {
+    const context = makeContext()
+
+    expect(texts('kill 1|terminal', context)).toEqual([])
+    expect(context.closeWindow).toHaveBeenNthCalledWith(1, 'about-id')
+    expect(context.closeWindow).toHaveBeenNthCalledWith(2, 'terminal-id')
+
+    expect(texts('open about | contact', context)).toEqual([])
+    expect(context.openApp).toHaveBeenCalledWith('contact')
+
+    expect(texts('cat about.txt|grep warsaw')).toEqual([
+      'Role / Title · Warsaw, Poland',
+    ])
+    expect(texts('ls | about.txt')).toEqual([
+      "about.txt: command not found, try 'help'",
     ])
   })
 

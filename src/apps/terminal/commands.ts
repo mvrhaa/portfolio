@@ -336,6 +336,26 @@ function runOne(
 }
 
 /**
+ * After open, cat, grep or kill a | that is followed by a name rather than
+ * a command lists one more name, as the usage reads: kill 1|terminal
+ * closes both windows instead of piping into a command that does not exist.
+ */
+function joinNames(parts: string[]): string[] {
+  return parts.reduce<string[]>((stages, part) => {
+    const previous = stages.at(-1)
+    const takes =
+      previous && findCommand(tokenize(previous)[0] ?? '')?.completes
+    const [name] = tokenize(part)
+    if ((takes === 'file' || takes === 'window') && !findCommand(name)) {
+      stages[stages.length - 1] = `${previous} ${part}`
+    } else {
+      stages.push(part)
+    }
+    return stages
+  }, [])
+}
+
+/**
  * Runs a command line. With pipes every command gets what the one before
  * it printed; errors go straight to the screen, like stderr.
  */
@@ -343,10 +363,11 @@ export function runCommand(
   input: string,
   context: CommandContext,
 ): CommandResult {
-  const stages = input.split('|')
-  if (stages.length > 1 && stages.some((stage) => !stage.trim())) {
+  const parts = input.split('|')
+  if (parts.length > 1 && parts.some((part) => !part.trim())) {
     return print(error(`msh: ${t.pipeSyntax}`))
   }
+  const stages = joinNames(parts)
 
   const errors: TerminalLine[] = []
   let stdin: string[] | undefined
