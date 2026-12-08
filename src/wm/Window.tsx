@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from 'react'
 import { About } from '@/apps/About'
+import { Contact } from '@/apps/Contact'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
@@ -92,5 +93,6 @@ function AppContent({ window, active }: WindowProps) {
     return <Terminal windowId={window.id} active={active} />
   }
   if (window.app === 'about.txt') return <About />
+  if (window.app === 'contact') return <Contact />
   return <p>{window.app}</p>
 }

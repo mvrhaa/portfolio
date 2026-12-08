@@ -19,8 +19,19 @@ export const strings = {
     name: 'Ruslan Murha',
     role: 'Role / Title · Warsaw, Poland',
     bio: 'Bio placeholder: two or three lines about who you are, what you build and what you are looking for right now.',
-    email: 'email@domain.com',
-    handle: '@username',
+    handle: '@mvrhaa',
+  },
+  contact: {
+    email: 'murha.rrr@gmail.com',
+    linksLabel: 'links',
+    links: [
+      {
+        label: 'linkedin',
+        href: 'https://www.linkedin.com/in/ruslan-murha-08309638a/',
+      },
+      { label: 'github', href: 'https://github.com/mvrhaa' },
+      { label: 'telegram', href: 'https://t.me/mvrhaa' },
+    ],
   },
   terminal: {
     prompt: 'guest@murha.me:~$',

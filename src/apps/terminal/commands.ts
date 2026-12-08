@@ -274,7 +274,7 @@ function aboutLines(): TerminalLine[] {
     text(''),
     text(about.bio),
     text(''),
-    text(`${about.email} · ${about.handle}`),
+    text(`${strings.contact.email} · ${about.handle}`),
   ]
 }
 

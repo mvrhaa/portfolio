@@ -10,7 +10,7 @@ export function About() {
       <p className={styles.role}>{about.role}</p>
       <p className={styles.bio}>{about.bio}</p>
       <p>
-        {about.email} · {about.handle}
+        {strings.contact.email} · {about.handle}
       </p>
     </div>
   )
