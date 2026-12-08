@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { validateContent } from './validate-content'
+import { validateContent, validateTexts } from './validate-content'
 
 const tempDirectories: string[] = []
 
@@ -62,5 +62,67 @@ describe('validateContent', () => {
     await expect(validateContent(root)).rejects.toThrow(
       'must match its directory name',
     )
+  })
+})
+
+describe('validateTexts', () => {
+  const texts = {
+    'about.json': {
+      name: 'Name Surname',
+      role: 'Role',
+      bio: ['Bio.'],
+      speaks: 'English',
+    },
+    'now.json': {
+      studying: 'Education',
+      workingOn: 'Project',
+      learning: ['Skill'],
+      lookingFor: 'Role',
+    },
+    'experience.json': [
+      { period: '20XX', title: 'Role', place: 'Company', kind: 'work' },
+    ],
+  }
+
+  async function createContentDirectory(files: Record<string, unknown>) {
+    const root = await mkdtemp(join(tmpdir(), 'portfolio-texts-'))
+    tempDirectories.push(root)
+    await Promise.all(
+      Object.entries(files).map(([file, data]) =>
+        writeFile(join(root, file), JSON.stringify(data)),
+      ),
+    )
+    return root
+  }
+
+  afterEach(async () => {
+    await Promise.all(
+      tempDirectories
+        .splice(0)
+        .map((directory) => rm(directory, { recursive: true, force: true })),
+    )
+  })
+
+  it('accepts valid about, now and experience files', async () => {
+    const root = await createContentDirectory(texts)
+
+    await expect(validateTexts(root)).resolves.toBe(3)
+  })
+
+  it('names the broken file and field', async () => {
+    const root = await createContentDirectory({
+      ...texts,
+      'now.json': { ...texts['now.json'], learning: [] },
+    })
+
+    await expect(validateTexts(root)).rejects.toThrow('now.json: learning')
+  })
+
+  it('rejects a missing file', async () => {
+    const files: Record<string, unknown> = { ...texts }
+    delete files['experience.json']
+    const root = await createContentDirectory(files)
+
+    await expect(validateTexts(root)).rejects.toThrow('experience.json')
   })
 })

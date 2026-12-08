@@ -1,9 +1,7 @@
-import { strings } from '@/strings'
+import { about } from '@/content/texts'
 import styles from './About.module.css'
 
 export function About() {
-  const about = strings.about
-
   return (
     <div className={styles.about}>
       <div>

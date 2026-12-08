@@ -1,4 +1,5 @@
 import { desktopApps, resolveApp } from '@/apps/apps'
+import { about } from '@/content/texts'
 import { strings } from '@/strings'
 import { formatUptime, systemInfo, systemTitle } from './system'
 
@@ -268,7 +269,6 @@ function catFile(name: string): TerminalLine[] {
 }
 
 function aboutLines(): TerminalLine[] {
-  const about = strings.about
   return [
     strong(about.name),
     text(about.role),

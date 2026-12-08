@@ -1,0 +1,19 @@
+{
+  "slug": "project-2",
+  "title": "Project 2",
+  "year": 2026,
+  "tags": ["web", "security"],
+  "role": "Role in project",
+  "stack": ["Tool 1", "Tool 2"],
+  "summary": "Description project 2 — what it is, your role and the result, in two lines.",
+  "links": {
+    "live": "https://example.com/",
+    "repo": "https://example.com/repo"
+  },
+  "cover": "cover.webp",
+  "demo": {
+    "type": "none"
+  },
+  "status": "published",
+  "order": 2
+}

@@ -15,16 +15,6 @@ export const strings = {
       { label: 'loading stack: aws docker linux python java', status: 'OK' },
     ],
   },
-  about: {
-    name: 'Ruslan Murha',
-    role: 'Security, DevOps and cloud · CS student at PJATK · Warsaw, Poland',
-    bio: [
-      "Hi, I'm Ruslan, a second-year Computer Science student at PJATK in Warsaw. Most of my time goes into cybersecurity, mainly web security, networking and the cloud.",
-      "Besides security, I'm also interested in software engineering and quantum computing.",
-    ],
-    speaks:
-      'I speak English (C1), Polish (B2), German (B1), Russian and Ukrainian (native).',
-  },
   /** Not shown yet: kept for the skills command the terminal gets later. */
   skills: {
     title: 'what I work with',

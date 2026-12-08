@@ -53,3 +53,45 @@ export const projectSchema = z.object({
 })
 
 export type Project = z.infer<typeof projectSchema>
+
+const text = z.string().min(1)
+
+/** content/about.json: the about.txt window and `cat about.txt`. */
+export const aboutSchema = z.object({
+  name: text,
+  role: text,
+  bio: z.array(text).min(1),
+  speaks: text,
+})
+
+/** content/now.json: what is going on right now. */
+export const nowSchema = z.object({
+  studying: text,
+  workingOn: text,
+  learning: z.array(text).min(1),
+  lookingFor: text,
+})
+
+/** content/experience.json: the experience/ timeline, newest first. */
+export const experienceSchema = z
+  .array(
+    z.object({
+      period: text,
+      title: text,
+      place: text,
+      summary: text.optional(),
+      kind: z.enum(['work', 'education', 'volunteering']),
+    }),
+  )
+  .min(1)
+
+export type About = z.infer<typeof aboutSchema>
+export type Now = z.infer<typeof nowSchema>
+export type Experience = z.infer<typeof experienceSchema>
+
+/** Every text file in content/ next to projects/, by its file name. */
+export const textSchemas = {
+  'about.json': aboutSchema,
+  'now.json': nowSchema,
+  'experience.json': experienceSchema,
+} as const
