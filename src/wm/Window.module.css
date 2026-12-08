@@ -12,6 +12,11 @@
   height: 100%;
 }
 
+.bareBody {
+  padding: 0;
+  overflow: hidden;
+}
+
 .maximized {
   inset: 0;
   width: 100%;

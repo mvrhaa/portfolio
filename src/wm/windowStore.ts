@@ -1,10 +1,12 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 
 export type WindowId = string
 
 export type DesktopWindow = {
   id: WindowId
+  /** a short number for the terminal's ps and kill, never reused in a visit */
+  pid: number
   app: string
   title: string
   props?: Record<string, unknown>
@@ -24,19 +26,25 @@ export type WindowLayout = {
   y: number
 }
 
+// every window opens to the right of the desktop icons (232px wide)
 export const windowLayouts: Record<string, WindowLayout> = {
-  projects: { width: 720, height: 480, x: 72, y: 56 },
-  experience: { width: 680, height: 440, x: 112, y: 88 },
-  'about.txt': { width: 600, height: 420, x: 152, y: 120 },
-  terminal: { width: 760, height: 480, x: 96, y: 72 },
-  contact: { width: 520, height: 360, x: 180, y: 140 },
-  'cv.pdf': { width: 620, height: 480, x: 132, y: 96 },
+  projects: { width: 720, height: 480, x: 248, y: 40 },
+  experience: { width: 680, height: 440, x: 288, y: 72 },
+  'about.txt': { width: 600, height: 420, x: 328, y: 104 },
+  terminal: { width: 760, height: 480, x: 272, y: 56 },
+  contact: { width: 520, height: 360, x: 356, y: 124 },
+  'cv.pdf': { width: 620, height: 480, x: 308, y: 80 },
+}
+
+export type WindowPlacement = {
+  app: string
+  layout: WindowLayout
 }
 
 const defaultLayout: WindowLayout = {
   width: 560,
   height: 360,
-  x: 64,
+  x: 248,
   y: 64,
 }
 
@@ -44,7 +52,15 @@ type WindowStore = {
   windows: DesktopWindow[]
   activeWindowId: WindowId | null
   nextZIndex: number
-  openWindow: (app: string, props?: Record<string, unknown>) => WindowId
+  nextPid: number
+  /** the first desktop of a session opens a few windows by itself */
+  seeded: boolean
+  openWindow: (
+    app: string,
+    props?: Record<string, unknown>,
+    layout?: WindowLayout,
+  ) => WindowId
+  seedWindows: (placements: WindowPlacement[]) => void
   closeWindow: (id: WindowId) => void
   focusWindow: (id: WindowId) => void
   minimizeWindow: (id: WindowId) => void
@@ -54,14 +70,21 @@ type WindowStore = {
   resetLayout: () => void
 }
 
+type PersistedWindows = Pick<
+  WindowStore,
+  'windows' | 'activeWindowId' | 'nextZIndex' | 'nextPid' | 'seeded'
+>
+
 export const useWindowStore = create<WindowStore>()(
   persist(
     (set, get) => ({
       windows: [],
       activeWindowId: null,
       nextZIndex: 1,
+      nextPid: 1,
+      seeded: false,
 
-      openWindow: (app, props) => {
+      openWindow: (app, props, placement) => {
         const existing = get().windows.find((window) => window.app === app)
 
         if (existing) {
@@ -77,13 +100,14 @@ export const useWindowStore = create<WindowStore>()(
         }
 
         const id = `${app}-${crypto.randomUUID()}`
-        const layout = windowLayouts[app] ?? defaultLayout
-        const cascadeOffset = 28 * get().windows.length
+        const layout = placement ?? windowLayouts[app] ?? defaultLayout
+        const cascadeOffset = placement ? 0 : 28 * get().windows.length
         set((state) => ({
           windows: [
             ...state.windows,
             {
               id,
+              pid: state.nextPid,
               app,
               title: app,
               props,
@@ -98,8 +122,17 @@ export const useWindowStore = create<WindowStore>()(
           ],
           activeWindowId: id,
           nextZIndex: state.nextZIndex + 1,
+          nextPid: state.nextPid + 1,
         }))
         return id
+      },
+
+      seedWindows: (placements) => {
+        if (get().seeded) return
+        for (const { app, layout } of placements) {
+          get().openWindow(app, undefined, layout)
+        }
+        set({ seeded: true })
       },
 
       closeWindow: (id) => {
@@ -179,6 +212,7 @@ export const useWindowStore = create<WindowStore>()(
           windows: [],
           activeWindowId: null,
           nextZIndex: 1,
+          nextPid: 1,
         }),
       resetLayout: () =>
         set((state) => ({
@@ -199,11 +233,27 @@ export const useWindowStore = create<WindowStore>()(
     }),
     {
       name: 'murha-window-layout',
+      // the layout lives for one visit only: a new visit starts clean
+      storage: createJSONStorage(() => sessionStorage),
+      version: 1,
       partialize: (state) => ({
         windows: state.windows,
         activeWindowId: state.activeWindowId,
         nextZIndex: state.nextZIndex,
+        nextPid: state.nextPid,
+        seeded: state.seeded,
       }),
+      // version 0 saved windows without a pid
+      migrate: (persisted, version) => {
+        const state = persisted as PersistedWindows
+        if (version > 0) return state
+
+        const windows = state.windows.map((window, index) => ({
+          ...window,
+          pid: index + 1,
+        }))
+        return { ...state, windows, nextPid: windows.length + 1 }
+      },
     },
   ),
 )

@@ -25,3 +25,10 @@ export function markBooted(storage?: Storage) {
     // storage is full or blocked: the boot will just play again
   }
 }
+
+/** Reloads the page on the boot screen, as if it were the first visit. */
+export function restartBoot() {
+  const url = new URL(window.location.href)
+  url.searchParams.set('boot', '1')
+  window.location.assign(url)
+}

@@ -1,11 +1,56 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useWindowStore } from '@/wm/windowStore'
 import { Desktop } from './Desktop'
+
+function rect(left: number, top: number, width: number, height: number) {
+  return {
+    left,
+    top,
+    width,
+    height,
+    x: left,
+    y: top,
+    right: left + width,
+    bottom: top + height,
+    toJSON: () => ({}),
+  } as DOMRect
+}
 
 describe('Desktop', () => {
   beforeEach(() => {
     useWindowStore.getState().resetWindows()
+    // the first-visit windows have their own test below
+    useWindowStore.setState({ seeded: true })
+  })
+
+  it('opens about.txt and the terminal on a first visit', () => {
+    useWindowStore.setState({ seeded: false })
+    render(<Desktop />)
+
+    const { windows, activeWindowId } = useWindowStore.getState()
+    expect(windows.map((window) => window.app)).toEqual([
+      'about.txt',
+      'terminal',
+    ])
+    expect(windows.at(-1)?.id).toBe(activeWindowId)
+    expect(screen.getByText('Ruslan Murha')).toBeInTheDocument()
+
+    const prompt = screen.getByRole('textbox', { name: 'terminal command' })
+    expect(prompt).toHaveFocus()
+    fireEvent.keyDown(prompt, { key: ' ' })
+    expect(
+      screen.getByRole('img', { name: 'Minotaur logo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('does not reopen the first-visit windows once they are closed', () => {
+    useWindowStore.setState({ seeded: false })
+    render(<Desktop />).unmount()
+    useWindowStore.getState().resetWindows()
+    render(<Desktop />)
+
+    expect(useWindowStore.getState().windows).toHaveLength(0)
   })
 
   it('renders the desktop layout region', () => {
@@ -29,18 +74,103 @@ describe('Desktop', () => {
     expect(useWindowStore.getState().windows).toHaveLength(0)
   })
 
-  it('drags a window by its title bar', () => {
+  it('drags a window by any part of its title bar', () => {
     useWindowStore.getState().openWindow('projects')
     render(<Desktop />)
 
-    const title = screen.getByRole('heading', { name: 'projects' })
-    fireEvent.pointerDown(title, { pointerId: 1, clientX: 72, clientY: 56 })
-    fireEvent.pointerMove(title, { pointerId: 1, clientX: 200, clientY: 180 })
-    fireEvent.pointerUp(title, { pointerId: 1, clientX: 200, clientY: 180 })
+    // the empty bar next to the title, not the title text itself
+    const bar = screen.getByRole('heading', { name: 'projects' }).parentElement!
+    fireEvent.pointerDown(bar, { pointerId: 1, clientX: 600, clientY: 50 })
+    fireEvent.pointerMove(bar, { pointerId: 1, clientX: 652, clientY: 190 })
+    fireEvent.pointerUp(bar, { pointerId: 1, clientX: 652, clientY: 190 })
 
     expect(useWindowStore.getState().windows[0]).toEqual(
-      expect.objectContaining({ x: 200, y: 180 }),
+      expect.objectContaining({ x: 300, y: 180 }),
     )
+  })
+
+  it('does not drag when the press starts on a title bar button', () => {
+    useWindowStore.getState().openWindow('projects')
+    render(<Desktop />)
+
+    const minimize = screen.getByRole('button', { name: 'minimize' })
+    fireEvent.pointerDown(minimize, { pointerId: 1, clientX: 900, clientY: 50 })
+    fireEvent.pointerMove(minimize, {
+      pointerId: 1,
+      clientX: 960,
+      clientY: 200,
+    })
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({ x: 248, y: 40 }),
+    )
+  })
+
+  it('keeps a minimized terminal mounted so it remembers what was typed', () => {
+    const id = useWindowStore.getState().openWindow('terminal')
+    render(<Desktop />)
+
+    const prompt = screen.getByRole('textbox', { name: 'terminal command' })
+    fireEvent.keyDown(prompt, { key: ' ' })
+    fireEvent.change(prompt, { target: { value: 'ls' } })
+    fireEvent.keyDown(prompt, { key: 'Enter' })
+
+    act(() => useWindowStore.getState().minimizeWindow(id))
+    expect(screen.queryByRole('region', { name: 'terminal' })).toBeNull()
+
+    act(() => useWindowStore.getState().focusWindow(id))
+    expect(screen.getByRole('log')).toHaveTextContent('guest@murha.me:~$ ls')
+  })
+
+  it('selects the icons a box dragged on the empty desktop covers', () => {
+    render(<Desktop />)
+
+    const projects = screen.getByRole('button', { name: 'Open projects/' })
+    const terminal = screen.getByRole('button', { name: 'Open terminal' })
+    vi.spyOn(projects, 'getBoundingClientRect').mockReturnValue(
+      rect(24, 24, 96, 88),
+    )
+    vi.spyOn(terminal, 'getBoundingClientRect').mockReturnValue(
+      rect(132, 136, 96, 88),
+    )
+
+    const desktop = screen.getByRole('main', { name: 'desktop' })
+    fireEvent.pointerDown(desktop, { pointerId: 2, clientX: 10, clientY: 10 })
+    fireEvent.pointerMove(desktop, { pointerId: 2, clientX: 80, clientY: 60 })
+
+    expect(screen.getByTestId('marquee')).toBeInTheDocument()
+    expect(projects).toHaveAttribute('data-selected', 'true')
+    expect(terminal).toHaveAttribute('data-selected', 'false')
+
+    fireEvent.pointerUp(desktop, { pointerId: 2, clientX: 80, clientY: 60 })
+    expect(screen.queryByTestId('marquee')).not.toBeInTheDocument()
+    expect(projects).toHaveAttribute('data-selected', 'true')
+
+    fireEvent.pointerDown(desktop, { pointerId: 3, clientX: 900, clientY: 600 })
+    expect(projects).toHaveAttribute('data-selected', 'false')
+  })
+
+  it('does not draw a selection box when the press starts on an icon', () => {
+    render(<Desktop />)
+
+    const projects = screen.getByRole('button', { name: 'Open projects/' })
+    fireEvent.pointerDown(projects, { pointerId: 2, clientX: 40, clientY: 40 })
+    fireEvent.pointerMove(projects, {
+      pointerId: 2,
+      clientX: 300,
+      clientY: 300,
+    })
+
+    expect(screen.queryByTestId('marquee')).not.toBeInTheDocument()
+  })
+
+  it('selects an icon on click', () => {
+    render(<Desktop />)
+
+    const about = screen.getByRole('button', { name: 'Open about.txt' })
+    fireEvent.click(about)
+
+    expect(about).toHaveAttribute('data-selected', 'true')
   })
 
   it('closes the active window with Escape', () => {

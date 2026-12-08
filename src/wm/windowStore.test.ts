@@ -121,16 +121,16 @@ describe('window store', () => {
       expect.objectContaining({
         width: 720,
         height: 480,
-        x: 72,
-        y: 56,
+        x: 248,
+        y: 40,
       }),
     )
     expect(state.windows[1]).toEqual(
       expect.objectContaining({
         width: 760,
         height: 480,
-        x: 124,
-        y: 100,
+        x: 300,
+        y: 84,
       }),
     )
   })
@@ -145,13 +145,76 @@ describe('window store', () => {
 
     expect(useWindowStore.getState().windows[0]).toEqual(
       expect.objectContaining({
-        x: 72,
-        y: 56,
+        x: 248,
+        y: 40,
         width: 720,
         height: 480,
         maximized: false,
         minimized: false,
       }),
     )
+  })
+
+  it('gives every window a pid that is never reused', () => {
+    const first = useWindowStore.getState().openWindow('projects')
+    useWindowStore.getState().openWindow('terminal')
+    useWindowStore.getState().closeWindow(first)
+    useWindowStore.getState().openWindow('contact')
+
+    expect(
+      useWindowStore.getState().windows.map(({ app, pid }) => [app, pid]),
+    ).toEqual([
+      ['terminal', 2],
+      ['contact', 3],
+    ])
+  })
+
+  it('seeds the first-visit windows once, where they are placed', () => {
+    useWindowStore.setState({ seeded: false })
+    const layout = { x: 10, y: 20, width: 300, height: 200 }
+    const seed = [
+      { app: 'about.txt', layout },
+      { app: 'terminal', layout: { ...layout, x: 400 } },
+    ]
+
+    useWindowStore.getState().seedWindows(seed)
+    useWindowStore.getState().seedWindows(seed)
+
+    const { windows, activeWindowId } = useWindowStore.getState()
+    expect(windows).toHaveLength(2)
+    expect(windows[0]).toEqual(expect.objectContaining({ x: 10, y: 20 }))
+    expect(windows[1]).toEqual(expect.objectContaining({ x: 400, y: 20 }))
+    expect(activeWindowId).toBe(windows[1].id)
+  })
+
+  it('keeps the layout for this visit only', () => {
+    useWindowStore.getState().openWindow('projects')
+
+    expect(sessionStorage.getItem('murha-window-layout')).toContain('projects')
+    expect(localStorage.getItem('murha-window-layout')).toBeNull()
+  })
+
+  it('numbers windows saved before pids existed', async () => {
+    sessionStorage.setItem(
+      'murha-window-layout',
+      JSON.stringify({
+        version: 0,
+        state: {
+          windows: [
+            { id: 'a', app: 'about.txt', x: 0, y: 0, width: 1, height: 1 },
+            { id: 'b', app: 'terminal', x: 0, y: 0, width: 1, height: 1 },
+          ],
+          activeWindowId: 'b',
+          nextZIndex: 3,
+          seeded: true,
+        },
+      }),
+    )
+
+    await useWindowStore.persist.rehydrate()
+
+    const state = useWindowStore.getState()
+    expect(state.windows.map((window) => window.pid)).toEqual([1, 2])
+    expect(state.nextPid).toBe(3)
   })
 })

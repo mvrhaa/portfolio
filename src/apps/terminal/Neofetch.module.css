@@ -1,0 +1,46 @@
+.neofetch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-2) 0 var(--space-3);
+}
+
+.logo {
+  font-size: 11px;
+}
+
+.info {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.title,
+.key {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+}
+
+.row {
+  display: flex;
+  gap: 1ch;
+}
+
+.row dd {
+  margin: 0;
+}
+
+.palette {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+.swatch {
+  width: 3ch;
+  height: 1.2em;
+}

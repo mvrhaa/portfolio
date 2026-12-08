@@ -1,0 +1,21 @@
+.about {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+.name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.role,
+.bio {
+  color: var(--dim);
+}
+
+.bio {
+  margin-block: var(--space-3);
+}

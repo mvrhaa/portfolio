@@ -17,6 +17,13 @@
     color-mix(in srgb, var(--fg) 82%, var(--bg)) 2px 3px
   );
   color: var(--bg);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.titlebar[data-draggable='true'] {
+  cursor: move;
+  touch-action: none;
 }
 
 .title {
@@ -28,8 +35,6 @@
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-  cursor: move;
-  touch-action: none;
 }
 
 .controls {
@@ -56,6 +61,11 @@
 
 .body {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: var(--space-5);
+  /* the desktop around is not selectable, the text inside a window is */
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: auto;
 }

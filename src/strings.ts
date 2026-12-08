@@ -15,4 +15,147 @@ export const strings = {
       { label: 'loading stack: tool-1 tool-2', status: 'OK' },
     ],
   },
+  about: {
+    name: 'Ruslan Murha',
+    role: 'Role / Title · Warsaw, Poland',
+    bio: 'Bio placeholder: two or three lines about who you are, what you build and what you are looking for right now.',
+    email: 'email@domain.com',
+    handle: '@username',
+  },
+  terminal: {
+    prompt: 'guest@murha.me:~$',
+    inputLabel: 'terminal command',
+    /** typed by itself every time a terminal opens */
+    intro: 'whoami',
+    hint: "type 'help' to see what you can do",
+    user: 'guest',
+    host: 'murha.me',
+    logo: 'Minotaur logo',
+    neofetch: [
+      ['OS', 'name-os (web)'],
+      ['Host', 'murha.me'],
+      ['Kernel', 'react + vite'],
+      ['Shell', 'msh'],
+      ['Location', 'Warsaw, Poland'],
+      ['Role', 'Role / Title'],
+      ['Stack', 'tool-1 tool-2'],
+      ['Contact', 'open contact'],
+    ],
+    uptime: 'Uptime',
+    notFound: "command not found, try 'help'",
+    noSuchFile: 'no such file, see ls',
+    missingFile: 'missing file name, e.g.',
+    isDirectory: "is a directory, try 'open'",
+    notText: "is not a text file, try 'open'",
+    noSuchWindow: 'no such window, see ps',
+    missingTarget: 'missing pid or name, e.g.',
+    noManual: 'no help for',
+    noSuchEvent: 'event not found, see history',
+    helpFooter:
+      'Tab completes · ↑ ↓ go through history · help <command> explains one',
+    aliases: 'also works as',
+    examples: 'examples',
+    psHeader: ['PID', 'STATE', 'NAME'],
+    states: { active: 'active', open: 'open', minimized: 'minimized' },
+    commands: {
+      help: {
+        usage: 'help [command]',
+        summary: 'list every command, or explain one',
+        details: [
+          'With no name, prints this list.',
+          'With a name, says what the command is for, how to call it and shows examples.',
+        ],
+        examples: ['help', 'help kill'],
+      },
+      whoami: {
+        usage: 'whoami',
+        summary: 'who runs this place: the system card',
+        details: [
+          'Prints the card the terminal opens with: who I am, where I work from, what I build with and how long you have been here.',
+        ],
+        examples: ['whoami'],
+      },
+      ls: {
+        usage: 'ls',
+        summary: 'list everything on the desktop',
+        details: [
+          'Folders end with a slash. Every name works with open, text files also with cat.',
+        ],
+        examples: ['ls'],
+      },
+      open: {
+        usage: 'open <file…>',
+        summary: 'open one or more windows',
+        details: [
+          'Takes names from ls. The extension and the slash can be left out: open about is open about.txt.',
+          'A window that is already open comes to the front instead of opening twice.',
+        ],
+        examples: ['open about.txt', 'open projects contact'],
+      },
+      cat: {
+        usage: 'cat <file…>',
+        summary: 'print a text file right here',
+        details: [
+          'Only text files print. Folders and the CV need a window of their own: use open.',
+        ],
+        examples: ['cat about.txt'],
+      },
+      ps: {
+        usage: 'ps',
+        summary: 'list open windows with their PID',
+        details: [
+          'Every window gets a number when it opens. STATE is active for the window in front, open or minimized for the rest.',
+          'Pass the number to kill.',
+        ],
+        examples: ['ps'],
+      },
+      kill: {
+        usage: 'kill <pid|name…>',
+        summary: 'close windows by number or name',
+        details: [
+          'Takes numbers from ps or names from ls. Killing this terminal closes it, same as exit.',
+        ],
+        examples: ['kill 2', 'kill about.txt contact'],
+      },
+      history: {
+        usage: 'history',
+        summary: 'what you typed in this terminal',
+        details: [
+          'Numbered, oldest first. ↑ and ↓ bring a command back to the prompt.',
+          '!n runs number n again, !! runs the last one.',
+        ],
+        examples: ['history', '!2', '!!'],
+      },
+      uptime: {
+        usage: 'uptime',
+        summary: 'how long this visit has lasted',
+        details: [
+          'Counts from the moment the page opened and says how many windows are open.',
+        ],
+        examples: ['uptime'],
+      },
+      clear: {
+        usage: 'clear',
+        summary: 'wipe the screen (Ctrl+L)',
+        details: ['Only the screen is wiped, history stays.'],
+        examples: ['clear'],
+      },
+      reboot: {
+        usage: 'reboot',
+        summary: 'play the boot screen again',
+        details: [
+          'Reloads the page through the boot sequence, as on a first visit. Open windows come back after it.',
+        ],
+        examples: ['reboot'],
+      },
+      exit: {
+        usage: 'exit',
+        summary: 'close this terminal',
+        details: [
+          'Same as the close button. The terminal icon on the desktop opens a new one.',
+        ],
+        examples: ['exit'],
+      },
+    },
+  },
 }

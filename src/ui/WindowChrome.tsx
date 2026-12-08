@@ -1,15 +1,12 @@
-import {
-  useId,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from 'react'
+import { useId, type HTMLAttributes, type ReactNode } from 'react'
 import styles from './WindowChrome.module.css'
 
 type Control = 'minimize' | 'maximize' | 'close'
 type ControlHandler = (control: Control) => void
-type TitlePointerHandler = (
-  event: ReactPointerEvent<HTMLHeadingElement>,
-) => void
+type DragHandlers = Pick<
+  HTMLAttributes<HTMLElement>,
+  'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'
+>
 
 const symbols: Record<Control, string> = {
   minimize: '_',
@@ -21,10 +18,10 @@ type WindowChromeProps = {
   title: string
   controls?: Control[]
   className?: string
+  bodyClassName?: string
   onControl?: ControlHandler
-  onTitlePointerDown?: TitlePointerHandler
-  onTitlePointerMove?: TitlePointerHandler
-  onTitlePointerUp?: TitlePointerHandler
+  /** pointer handlers that let the whole title bar drag the window */
+  dragHandlers?: DragHandlers
   children: ReactNode
 }
 
@@ -32,10 +29,9 @@ export function WindowChrome({
   title,
   controls = ['minimize', 'maximize', 'close'],
   className,
+  bodyClassName,
   onControl,
-  onTitlePointerDown,
-  onTitlePointerMove,
-  onTitlePointerUp,
+  dragHandlers,
   children,
 }: WindowChromeProps) {
   const titleId = useId()
@@ -43,14 +39,12 @@ export function WindowChrome({
 
   return (
     <section className={classes} aria-labelledby={titleId}>
-      <header className={styles.titlebar}>
-        <h2
-          id={titleId}
-          className={styles.title}
-          onPointerDown={onTitlePointerDown}
-          onPointerMove={onTitlePointerMove}
-          onPointerUp={onTitlePointerUp}
-        >
+      <header
+        className={styles.titlebar}
+        data-draggable={dragHandlers ? 'true' : undefined}
+        {...dragHandlers}
+      >
+        <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
         <div className={styles.controls}>
@@ -67,7 +61,9 @@ export function WindowChrome({
           ))}
         </div>
       </header>
-      <div className={styles.body}>{children}</div>
+      <div className={[styles.body, bodyClassName].filter(Boolean).join(' ')}>
+        {children}
+      </div>
     </section>
   )
 }
