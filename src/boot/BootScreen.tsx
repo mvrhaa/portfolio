@@ -10,9 +10,10 @@ import { useBootSequence } from './useBootSequence'
 import { wordmarkLines, wordmarkMask } from './wordmark'
 import styles from './BootScreen.module.css'
 
-const EMBLEM_REVEAL_MS = 1200
+// like neofetch: the logo is printed in one go, then the info lines follow
+const LOGO_PAUSE_MS = 250
 const LOG_STEP_MS = 350
-const steps = [EMBLEM_REVEAL_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
+const steps = [LOGO_PAUSE_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
 
 const emblemSize = {
   '--cols': EMBLEM_COLS,
@@ -28,8 +29,6 @@ type BootScreenProps = {
 export function BootScreen({ onExit }: BootScreenProps) {
   const reducedMotion = usePrefersReducedMotion()
   const { state, dispatch } = useBootSequence(steps, reducedMotion)
-  const revealing =
-    !reducedMotion && (state.phase === 'idle' || state.phase === 'booting')
   const logShown = Math.max(0, state.step - 1)
 
   const proceed = useCallback(() => {
@@ -52,15 +51,26 @@ export function BootScreen({ onExit }: BootScreenProps) {
     if (state.phase === 'exit') onExit()
   }, [state.phase, onExit])
 
+  useEffect(() => {
+    // user-select in the CSS hides the highlight; this also stops selections
+    // that start outside the text or come from the keyboard (Cmd+A)
+    function blockSelection(event: Event) {
+      event.preventDefault()
+    }
+
+    document.getSelection()?.removeAllRanges()
+    document.addEventListener('selectstart', blockSelection)
+    return () => document.removeEventListener('selectstart', blockSelection)
+  }, [])
+
   return (
     <main className={styles.screen} onClick={proceed}>
       <div className={styles.emblem} style={emblemSize}>
         <AsciiArt
           lines={EMBLEM_LINES}
           mask={EMBLEM_MASK}
-          label="Three sharks circling"
+          label={strings.boot.emblem}
           className={styles.art}
-          revealMs={revealing ? EMBLEM_REVEAL_MS : undefined}
         />
       </div>
       <div className={styles.text}>

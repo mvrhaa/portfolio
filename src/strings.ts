@@ -2,6 +2,7 @@ export const strings = {
   boot: {
     name: 'ruslan.murha',
     tagline: 'Portfolio · Warsaw, Poland',
+    emblem: 'A crouching minotaur with long horns',
     booting: 'booting…',
     ready: 'ready',
     progressLabel: 'boot progress',
