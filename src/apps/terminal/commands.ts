@@ -274,9 +274,6 @@ function aboutLines(): TerminalLine[] {
     text(about.role),
     ...about.bio.flatMap((paragraph) => [text(''), text(paragraph)]),
     text(''),
-    muted(about.skillsTitle),
-    ...about.skills.map(([area, tools]) => text(`  ${area}: ${tools}`)),
-    text(''),
     text(about.speaks),
   ]
 }
@@ -285,8 +282,7 @@ function achievementsLines(): TerminalLine[] {
   const { items, inProgress } = strings.achievements
   return items.flatMap((item) => {
     const title = item.inProgress ? `${item.title} ${inProgress}` : item.title
-    const detail = [item.detail, item.href].filter(Boolean).join(' · ')
-    return [text(`- ${title}`), ...(detail ? [text(`  ${detail}`)] : [])]
+    return [text(`- ${title}`), ...(item.href ? [text(`  ${item.href}`)] : [])]
   })
 }
 

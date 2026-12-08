@@ -17,12 +17,13 @@ describe('Achievements', () => {
     expect(items[4]).toHaveTextContent(
       'AWS Academy, Cloud Architecting [in progress]',
     )
+    expect(screen.queryByText(/I led a team/)).toBeNull()
   })
 
   it('links the certificates to Credly in a new tab', () => {
     render(<Achievements />)
 
-    const links = screen.getAllByRole('link', { name: 'verify on credly' })
+    const links = screen.getAllByRole('link', { name: 'view on credly' })
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'https://www.credly.com/go/WZQGixyS',
       'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
@@ -34,14 +35,13 @@ describe('Achievements', () => {
 })
 
 describe('About', () => {
-  it('shows the bio, what I work with and the languages I speak', () => {
+  it('shows the bio and the languages I speak, without the skills', () => {
     render(<About />)
 
     expect(
-      screen.getByText(/second-year Computer Science student/),
+      screen.getByText(/software engineering and quantum computing/),
     ).toBeVisible()
-    const skills = screen.getByRole('region', { name: 'what I work with' })
-    expect(skills).toHaveTextContent('Networking:TCP/IP, UDP, DNS')
     expect(screen.getByText(/I speak English \(C1\)/)).toBeVisible()
+    expect(screen.queryByText(/OWASP/)).toBeNull()
   })
 })

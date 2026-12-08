@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { defaultWindows } from './defaultWindows'
 
 describe('defaultWindows', () => {
-  it('opens the four windows where they were placed on a 1680×969 screen', () => {
+  it('opens the five windows where they were placed on a 1680×969 screen', () => {
     expect(defaultWindows(1680, 969)).toEqual([
-      { app: 'about.txt', layout: { x: 835, y: 0, width: 831, height: 391 } },
+      { app: 'about.txt', layout: { x: 1238, y: 15, width: 429, height: 393 } },
       {
         app: 'achievements.txt',
-        layout: { x: 256, y: 24, width: 555, height: 339 },
+        layout: { x: 809, y: 88, width: 429, height: 343 },
       },
-      { app: 'projects', layout: { x: 55, y: 387, width: 720, height: 480 } },
+      { app: 'projects', layout: { x: 27, y: 351, width: 748, height: 494 } },
       {
         app: 'terminal',
         layout: { x: 909, y: 431, width: 760, height: 480 },
         active: true,
       },
-      { app: 'contact', layout: { x: 1293, y: 346, width: 345, height: 96 } },
+      { app: 'contact', layout: { x: 1277, y: 346, width: 377, height: 96 } },
     ])
   })
 

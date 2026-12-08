@@ -13,17 +13,6 @@ export function About() {
       {about.bio.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      <section className={styles.section} aria-label={about.skillsTitle}>
-        <h3 className={styles.heading}>{about.skillsTitle}</h3>
-        <dl className={styles.skills}>
-          {about.skills.map(([area, tools]) => (
-            <div key={area} className={styles.skill}>
-              <dt className={styles.area}>{area}:</dt>
-              <dd>{tools}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
       <p className={styles.speaks}>{about.speaks}</p>
     </div>
   )

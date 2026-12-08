@@ -95,14 +95,13 @@ describe('runCommand', () => {
     ])
   })
 
-  it('prints the achievements, marking what is still in progress', () => {
+  it('prints the achievements with their credly links, marking what is still in progress', () => {
     expect(texts('cat achievements')).toEqual([
       '- 1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
-      '  I led a team of 5, built the QAOA solver and presented the demo to the jury.',
       '- AWS Academy Graduate, Cloud Foundations',
-      '  2026, 20 hours · https://www.credly.com/go/WZQGixyS',
+      '  https://www.credly.com/go/WZQGixyS',
       '- IBM SkillsBuild, Cybersecurity Fundamentals',
-      '  2026 · https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
+      '  https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
       '- Red Hat Academy, Linux Fundamentals [in progress]',
       '- AWS Academy, Cloud Architecting [in progress]',
     ])
@@ -176,9 +175,9 @@ describe('pipes and grep', () => {
   })
 
   it('searches text files by name', () => {
-    expect(texts('grep owasp about.txt nope')).toEqual([
+    expect(texts('grep quantum about.txt nope')).toEqual([
       'grep: nope: no such file, see ls',
-      '  Security: OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
+      "Besides security, I'm also interested in software engineering and quantum computing.",
     ])
   })
 
@@ -201,8 +200,8 @@ describe('pipes and grep', () => {
     expect(texts('open about | contact', context)).toEqual([])
     expect(context.openApp).toHaveBeenCalledWith('contact')
 
-    expect(texts('cat about.txt|grep owasp')).toEqual([
-      '  Security: OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
+    expect(texts('cat about.txt|grep quantum')).toEqual([
+      "Besides security, I'm also interested in software engineering and quantum computing.",
     ])
     expect(texts('ls | about.txt')).toEqual([
       "about.txt: command not found, try 'help'",

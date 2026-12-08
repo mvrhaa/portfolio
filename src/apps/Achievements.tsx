@@ -8,32 +8,27 @@ export function Achievements() {
     <ul className={styles.list} aria-label={achievements.label}>
       {achievements.items.map((item) => (
         <li key={item.title} className={styles.item}>
-          <p className={styles.title}>
-            {item.title}
-            {item.inProgress && (
-              <span className={styles.progress}>
-                {' '}
+          <span className={styles.title}>{item.title}</span>
+          {item.inProgress && (
+            <>
+              {' '}
+              <span className={`${styles.dim} ${styles.whole}`}>
                 {achievements.inProgress}
               </span>
-            )}
-          </p>
-          {item.detail && (
-            <p className={styles.detail}>
-              {item.detail}
-              {item.href && (
-                <>
-                  {' · '}
-                  <a
-                    className={styles.link}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {achievements.verify}
-                  </a>
-                </>
-              )}
-            </p>
+            </>
+          )}
+          {item.href && (
+            <>
+              <span className={styles.dim}>{' · '}</span>
+              <a
+                className={`${styles.link} ${styles.whole}`}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {achievements.view}
+              </a>
+            </>
           )}
         </li>
       ))}

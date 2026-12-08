@@ -19,11 +19,16 @@ export const strings = {
     name: 'Ruslan Murha',
     role: 'Security, DevOps and cloud · CS student at PJATK · Warsaw, Poland',
     bio: [
-      "I'm Ruslan, a second-year Computer Science student at the Polish-Japanese Academy of Information Technology (PJATK) in Warsaw. My focus is DevSecOps: security, DevOps and the cloud they run on.",
-      "I'm most interested in web security and computer networks. In my networking classes I write TCP and UDP programs in Java and use Wireshark to see what really goes over the wire. On the cloud side I work with AWS (IAM, security groups, VPC), package my projects with Docker and run them through GitHub Actions pipelines. I'm looking for a security or DevOps internship where I can learn from real cases and grow on the defensive side.",
+      "Hi, I'm Ruslan, a second-year Computer Science student at PJATK in Warsaw. Most of my time goes into cybersecurity, mainly web security, networking and the cloud.",
+      "Besides security, I'm also interested in software engineering and quantum computing.",
     ],
-    skillsTitle: 'what I work with',
-    skills: [
+    speaks:
+      'I speak English (C1), Polish (B2), German (B1), Russian and Ukrainian (native).',
+  },
+  /** Not shown yet: kept for the skills command the terminal gets later. */
+  skills: {
+    title: 'what I work with',
+    areas: [
       [
         'Security',
         'OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
@@ -38,28 +43,22 @@ export const strings = {
       ],
       ['Languages', 'Python, Java, SQL, Bash'],
     ],
-    speaks:
-      'I speak English (C1), Polish (B2), German (B1), Russian and Ukrainian (native).',
   },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',
-    verify: 'verify on credly',
+    view: 'view on credly',
     items: [
       {
         title:
           '1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
-        detail:
-          'I led a team of 5, built the QAOA solver and presented the demo to the jury.',
       },
       {
         title: 'AWS Academy Graduate, Cloud Foundations',
-        detail: '2026, 20 hours',
         href: 'https://www.credly.com/go/WZQGixyS',
       },
       {
         title: 'IBM SkillsBuild, Cybersecurity Fundamentals',
-        detail: '2026',
         href: 'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
       },
       { title: 'Red Hat Academy, Linux Fundamentals', inProgress: true },

@@ -1,6 +1,6 @@
 .list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: 0;
   font-size: var(--text-sm);
   line-height: var(--leading);
@@ -24,13 +24,13 @@
   font-weight: 700;
 }
 
-.progress,
-.detail {
+.dim {
   color: var(--dim);
 }
 
-.progress {
-  font-weight: 400;
+/* a tag or a link moves to the next line whole instead of breaking */
+.whole {
+  white-space: nowrap;
 }
 
 /* red like the links in contact */
