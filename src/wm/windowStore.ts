@@ -32,7 +32,8 @@ export const windowLayouts: Record<string, WindowLayout> = {
   experience: { width: 680, height: 440, x: 288, y: 72 },
   'about.txt': { width: 600, height: 420, x: 328, y: 104 },
   terminal: { width: 760, height: 480, x: 272, y: 56 },
-  contact: { width: 520, height: 360, x: 356, y: 124 },
+  contact: { width: 520, height: 96, x: 356, y: 124 },
+  gmail: { width: 360, height: 96, x: 396, y: 228 },
   'cv.pdf': { width: 620, height: 480, x: 308, y: 80 },
 }
 

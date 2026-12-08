@@ -31,7 +31,8 @@ export function defaultWindows(
 
   const contact: WindowLayout = {
     width: aboutWidth,
-    height: 198,
+    // one row of links: a title bar, the padding and a line
+    height: 96,
     x: Math.max(ICONS.width, about.x - 118),
     y: about.y + about.height,
   }

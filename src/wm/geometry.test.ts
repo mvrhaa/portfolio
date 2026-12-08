@@ -35,7 +35,7 @@ describe('resizeBounds', () => {
     expect(resizeBounds(start, 'se', -2000, -2000, area)).toEqual({
       ...start,
       width: 320,
-      height: 180,
+      height: 64,
     })
     expect(resizeBounds(start, 'w', 2000, 0, area)).toEqual({
       ...start,

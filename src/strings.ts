@@ -19,10 +19,11 @@ export const strings = {
     name: 'Ruslan Murha',
     role: 'Role / Title · Warsaw, Poland',
     bio: 'Bio placeholder: two or three lines about who you are, what you build and what you are looking for right now.',
-    handle: '@mvrhaa',
   },
   contact: {
     email: 'murha.rrr@gmail.com',
+    /** what the address is called in the contact row */
+    mailLabel: 'gmail',
     linksLabel: 'links',
     links: [
       {

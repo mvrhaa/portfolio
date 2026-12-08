@@ -4,7 +4,8 @@ import type { WindowLayout } from './windowStore'
 export const TASKBAR_HEIGHT = 40
 
 export const MIN_WINDOW_WIDTH = 320
-export const MIN_WINDOW_HEIGHT = 180
+/** a title bar and a line of the body, as small as a desktop OS allows */
+export const MIN_WINDOW_HEIGHT = 64
 
 /** The side or corner of a window being pulled, by compass point. */
 export type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'

@@ -268,14 +268,7 @@ function catFile(name: string): TerminalLine[] {
 
 function aboutLines(): TerminalLine[] {
   const about = strings.about
-  return [
-    strong(about.name),
-    text(about.role),
-    text(''),
-    text(about.bio),
-    text(''),
-    text(`${strings.contact.email} · ${about.handle}`),
-  ]
+  return [strong(about.name), text(about.role), text(''), text(about.bio)]
 }
 
 function findProcess(

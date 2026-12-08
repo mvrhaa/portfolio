@@ -9,9 +9,6 @@ export function About() {
       <p className={styles.name}>{about.name}</p>
       <p className={styles.role}>{about.role}</p>
       <p className={styles.bio}>{about.bio}</p>
-      <p>
-        {strings.contact.email} · {about.handle}
-      </p>
     </div>
   )
 }

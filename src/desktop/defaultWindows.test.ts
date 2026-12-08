@@ -5,7 +5,7 @@ describe('defaultWindows', () => {
   it('opens the four windows where they were placed on a 1680×998 screen', () => {
     expect(defaultWindows(1680, 998)).toEqual([
       { app: 'about.txt', layout: { x: 1048, y: 24, width: 608, height: 228 } },
-      { app: 'contact', layout: { x: 930, y: 252, width: 608, height: 198 } },
+      { app: 'contact', layout: { x: 930, y: 252, width: 608, height: 96 } },
       { app: 'projects', layout: { x: 55, y: 416, width: 720, height: 480 } },
       { app: 'terminal', layout: { x: 863, y: 466, width: 760, height: 480 } },
     ])
