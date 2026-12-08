@@ -56,6 +56,22 @@ describe('projectSchema', () => {
     ).toThrow()
   })
 
+  it('rejects an unknown demo type', () => {
+    expect(() =>
+      projectSchema.parse({
+        ...validProject,
+        demo: { type: 'flash', src: '/demos/project-2/' },
+      }),
+    ).toThrow()
+  })
+
+  it('rejects a project without a cover', () => {
+    expect(() =>
+      projectSchema.parse({ ...validProject, cover: undefined }),
+    ).toThrow()
+    expect(() => projectSchema.parse({ ...validProject, cover: '' })).toThrow()
+  })
+
   it('defaults optional lists and demo', () => {
     const project: Record<string, unknown> = { ...validProject }
     delete project.tags

@@ -2,16 +2,22 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { createProject } from './new-project'
 import { validateContent, validateTexts } from './validate-content'
 
 const tempDirectories: string[] = []
 
-async function createProjectDirectory(name: string, project: unknown) {
+async function createProjectDirectory(
+  name: string,
+  project: unknown,
+  { cover = true } = {},
+) {
   const root = await mkdtemp(join(tmpdir(), 'portfolio-content-'))
   tempDirectories.push(root)
   const directory = join(root, name)
   await mkdir(directory)
   await writeFile(join(directory, 'project.json'), JSON.stringify(project))
+  if (cover) await writeFile(join(directory, 'cover.webp'), '')
   return root
 }
 
@@ -62,6 +68,45 @@ describe('validateContent', () => {
     await expect(validateContent(root)).rejects.toThrow(
       'must match its directory name',
     )
+  })
+
+  it('rejects a project without its cover file', async () => {
+    const root = await createProjectDirectory('project-one', validProject, {
+      cover: false,
+    })
+
+    await expect(validateContent(root)).rejects.toThrow(
+      'project-one/project.json: cover "cover.webp" is not a file in project-one/',
+    )
+  })
+
+  it('rejects a cover taken from outside the project folder', async () => {
+    const root = await createProjectDirectory('project-one', {
+      ...validProject,
+      cover: '../cover.webp',
+    })
+    await writeFile(join(root, 'cover.webp'), '')
+
+    await expect(validateContent(root)).rejects.toThrow('is not a file in')
+  })
+
+  it('rejects an unknown demo type', async () => {
+    const root = await createProjectDirectory('project-one', {
+      ...validProject,
+      demo: { type: 'flash' },
+    })
+
+    await expect(validateContent(root)).rejects.toThrow(
+      'project-one/project.json: demo.type',
+    )
+  })
+
+  it('accepts a project made by new:project as it is', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'portfolio-content-'))
+    tempDirectories.push(root)
+    await createProject('fresh-project', root)
+
+    await expect(validateContent(root)).resolves.toBe(1)
   })
 })
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createProjectRegistry } from './registry'
+import { createProjectAssets } from './assets'
+import { createProjectRegistry, loadProjectRegistry } from './registry'
 
 const project = {
   slug: 'project-2',
@@ -31,5 +32,44 @@ describe('project registry', () => {
     expect(() =>
       createProjectRegistry([project, { ...project, title: 'Duplicate' }]),
     ).toThrow('Duplicate project slug: project-2')
+  })
+
+  it('rejects an unknown demo type, naming the field', () => {
+    expect(() =>
+      createProjectRegistry([{ ...project, demo: { type: 'flash' } }]),
+    ).toThrow(/record 1: demo\.type/)
+  })
+
+  it('rejects a project without a cover', () => {
+    expect(() =>
+      createProjectRegistry([{ ...project, cover: undefined }]),
+    ).toThrow(/record 1: cover/)
+  })
+})
+
+describe('content/projects', () => {
+  // every folder that holds any file, project.json or not
+  const folders = [
+    ...new Set(
+      Object.keys(import.meta.glob('/content/projects/*/**')).map(
+        (path) => path.split('/')[3],
+      ),
+    ),
+  ].sort()
+
+  it('finds every project folder by itself, with no list in src/', async () => {
+    const projects = await loadProjectRegistry()
+
+    expect(projects.map((item) => item.slug).sort()).toEqual(folders)
+  })
+
+  it('gives every project a cover from its own folder', async () => {
+    const projects = await loadProjectRegistry()
+
+    for (const item of projects) {
+      expect(createProjectAssets(item).cover).toContain(
+        `/content/projects/${item.slug}/`,
+      )
+    }
   })
 })

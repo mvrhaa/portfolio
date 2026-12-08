@@ -1,5 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { access, readdir, readFile } from 'node:fs/promises'
+import { resolve, sep } from 'node:path'
 import { projectSchema, textSchemas } from '../src/content/schema'
 
 export async function validateContent(projectsDirectory: string) {
@@ -54,6 +54,15 @@ export async function validateContent(projectsDirectory: string) {
       )
     }
 
+    const projectDirectory = resolve(projectsDirectory, directory.name)
+    const coverPath = resolve(projectDirectory, result.data.cover)
+    const coverInFolder = coverPath.startsWith(projectDirectory + sep)
+    if (!coverInFolder || !(await fileExists(coverPath))) {
+      errors.push(
+        `${directory.name}/project.json: cover "${result.data.cover}" is not a file in ${directory.name}/`,
+      )
+    }
+
     if (slugs.has(result.data.slug)) {
       errors.push(
         `${directory.name}/project.json: duplicate slug "${result.data.slug}"`,
@@ -67,6 +76,15 @@ export async function validateContent(projectsDirectory: string) {
   }
 
   return projectDirectories.length
+}
+
+async function fileExists(path: string) {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** Checks about.json, now.json and experience.json next to projects/. */
