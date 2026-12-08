@@ -26,7 +26,7 @@ export const strings = {
     prompt: 'guest@murha.me:~$',
     inputLabel: 'terminal command',
     /** typed by itself every time a terminal opens */
-    intro: 'whoami',
+    intro: 'whoami | neofetch',
     hint: "type 'help' to see what you can do",
     user: 'guest',
     host: 'murha.me',
@@ -51,8 +51,13 @@ export const strings = {
     missingTarget: 'missing pid or name, e.g.',
     noManual: 'no help for',
     noSuchEvent: 'event not found, see history',
-    helpFooter:
+    missingPattern: 'missing text to look for, e.g.',
+    nothingToSearch: 'nothing to search: pipe text in or name a file',
+    pipeSyntax: "syntax error near '|'",
+    helpFooter: [
+      'a | b passes what a prints to b, e.g. ps | grep terminal',
       'Tab completes · ↑ ↓ go through history · help <command> explains one',
+    ],
     aliases: 'also works as',
     examples: 'examples',
     psHeader: ['PID', 'STATE', 'NAME'],
@@ -69,11 +74,20 @@ export const strings = {
       },
       whoami: {
         usage: 'whoami',
-        summary: 'who runs this place: the system card',
+        summary: 'print who you are here',
         details: [
-          'Prints the card the terminal opens with: who I am, where I work from, what I build with and how long you have been here.',
+          'You browse as guest. Pipe the name into neofetch and it goes on the card.',
         ],
-        examples: ['whoami'],
+        examples: ['whoami', 'whoami | neofetch'],
+      },
+      neofetch: {
+        usage: 'neofetch',
+        summary: 'show the system card',
+        details: [
+          'The logo and the short version: who runs this site, where from, what it is built with and how long you have been here.',
+          'A name piped in from whoami goes in the title. The terminal types whoami | neofetch by itself when it opens.',
+        ],
+        examples: ['neofetch', 'whoami | neofetch', 'neofetch | grep Uptime'],
       },
       ls: {
         usage: 'ls',
@@ -99,6 +113,18 @@ export const strings = {
           'Only text files print. Folders and the CV need a window of their own: use open.',
         ],
         examples: ['cat about.txt'],
+      },
+      grep: {
+        usage: 'grep <text> [file…]',
+        summary: 'keep only the lines that contain text',
+        details: [
+          'Reads what a pipe passes to it, or the text files you name. Big and small letters count the same.',
+        ],
+        examples: [
+          'help | grep window',
+          'ps | grep terminal',
+          'grep warsaw about.txt',
+        ],
       },
       ps: {
         usage: 'ps',

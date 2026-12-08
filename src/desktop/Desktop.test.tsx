@@ -150,6 +150,60 @@ describe('Desktop', () => {
     expect(projects).toHaveAttribute('data-selected', 'false')
   })
 
+  it('keeps window text unselected while the box is drawn', () => {
+    useWindowStore.getState().openWindow('about.txt')
+    render(<Desktop />)
+
+    const desktop = screen.getByRole('main', { name: 'desktop' })
+    const press = fireEvent.pointerDown(desktop, {
+      pointerId: 2,
+      clientX: 10,
+      clientY: 10,
+    })
+
+    // a cancelled press is what stops the browser from selecting text
+    expect(press).toBe(false)
+    expect(desktop).toHaveAttribute('data-selecting', 'true')
+    expect(
+      fireEvent(document, new Event('selectstart', { cancelable: true })),
+    ).toBe(false)
+
+    fireEvent.pointerUp(desktop, { pointerId: 2 })
+    expect(desktop).toHaveAttribute('data-selecting', 'false')
+  })
+
+  it('resizes a window from a corner and from a side', () => {
+    useWindowStore.getState().openWindow('projects')
+    const { container } = render(<Desktop />)
+
+    const corner = container.querySelector('[data-edge="se"]')!
+    fireEvent.pointerDown(corner, { pointerId: 4, clientX: 968, clientY: 520 })
+    fireEvent.pointerMove(corner, { pointerId: 4, clientX: 868, clientY: 460 })
+    fireEvent.pointerUp(corner, { pointerId: 4 })
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({ x: 248, y: 40, width: 620, height: 420 }),
+    )
+
+    const left = container.querySelector('[data-edge="w"]')!
+    fireEvent.pointerDown(left, { pointerId: 5, clientX: 248, clientY: 200 })
+    fireEvent.pointerMove(left, { pointerId: 5, clientX: 300, clientY: 900 })
+    fireEvent.pointerUp(left, { pointerId: 5 })
+
+    expect(useWindowStore.getState().windows[0]).toEqual(
+      expect.objectContaining({ x: 300, y: 40, width: 568, height: 420 }),
+    )
+  })
+
+  it('has no resize grips on a maximized window', () => {
+    useWindowStore.getState().openWindow('projects')
+    const { container } = render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'maximize' }))
+
+    expect(container.querySelector('[data-edge]')).toBeNull()
+  })
+
   it('does not draw a selection box when the press starts on an icon', () => {
     render(<Desktop />)
 

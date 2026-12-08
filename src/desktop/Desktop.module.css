@@ -13,6 +13,12 @@
   cursor: default;
 }
 
+/* while a selection box is drawn even window text stays unselected */
+.desktop[data-selecting='true'] * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .workspace {
   position: absolute;
   inset: 0;

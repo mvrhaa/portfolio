@@ -1,8 +1,7 @@
 import { useRef, type PointerEvent, type RefObject } from 'react'
+import { TASKBAR_HEIGHT } from './geometry'
 import type { DesktopWindow } from './windowStore'
 import { useWindowStore } from './windowStore'
-
-const TASKBAR_HEIGHT = 48
 
 export type DragHandlers = {
   onPointerDown: (event: PointerEvent<HTMLElement>) => void
@@ -38,7 +37,8 @@ export function useWindowDrag(
 
     const width = frameRef.current?.getBoundingClientRect().width ?? 0
     const maxX = Math.max(0, globalThis.innerWidth - (width || window.width))
-    const maxY = Math.max(0, globalThis.innerHeight - TASKBAR_HEIGHT * 2)
+    // the title bar never goes under the taskbar
+    const maxY = Math.max(0, globalThis.innerHeight - TASKBAR_HEIGHT - 56)
     const x = Math.min(maxX, Math.max(0, event.clientX - offset.current.x))
     const y = Math.min(maxY, Math.max(0, event.clientY - offset.current.y))
 

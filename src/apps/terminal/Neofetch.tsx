@@ -1,19 +1,21 @@
 import { AsciiArt } from '@/boot/AsciiArt'
 import { strings } from '@/strings'
 import { LOGO_LINES, LOGO_MASK } from './logo'
-import { formatUptime } from './uptime'
+import { systemInfo, systemTitle } from './system'
 import styles from './Neofetch.module.css'
 
 const PALETTE = ['bg', 'surface', 'decor', 'dim', 'accent', 'fg'] as const
 
 type NeofetchProps = {
+  /** whoever whoami named, when it was piped in */
+  user: string
   uptimeMs: number
 }
 
-export function Neofetch({ uptimeMs }: NeofetchProps) {
+export function Neofetch({ user, uptimeMs }: NeofetchProps) {
   const t = strings.terminal
-  const title = `${t.user}@${t.host}`
-  const info = [...t.neofetch, [t.uptime, formatUptime(uptimeMs)]]
+  const title = systemTitle(user)
+  const info = systemInfo(uptimeMs)
 
   return (
     <div className={styles.neofetch}>

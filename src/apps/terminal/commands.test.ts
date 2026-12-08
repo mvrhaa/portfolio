@@ -51,26 +51,26 @@ describe('runCommand', () => {
   it('lists every command with what it is for', () => {
     const help = texts('help')
 
-    expect(help).toHaveLength(commands.length + 2)
+    expect(help).toHaveLength(commands.length + 3)
     expect(help.join('\n')).toMatch(/kill <pid\|name…>\s+close windows/)
     expect(help.at(-1)).toContain('help <command> explains one')
   })
 
   it('explains one command with its aliases and examples', () => {
-    const lines = runCommand('man whoami', makeContext()).lines
+    const lines = runCommand('man reboot', makeContext()).lines
 
-    expect(lines[0]).toEqual({ kind: 'strong', text: 'whoami' })
+    expect(lines[0]).toEqual({ kind: 'strong', text: 'reboot' })
     expect(lines.map((line) => ('text' in line ? line.text : ''))).toEqual(
-      expect.arrayContaining(['  also works as: neofetch', '    $ whoami']),
+      expect.arrayContaining(['  also works as: boot', '    $ reboot']),
     )
     expect(texts('help nope')).toEqual(['help: no help for nope'])
   })
 
-  it('shows the system card for whoami and neofetch', () => {
-    const card = { kind: 'neofetch', uptimeMs: 150_000 }
-
-    expect(runCommand('whoami', makeContext()).lines).toEqual([card])
-    expect(runCommand('neofetch', makeContext()).lines).toEqual([card])
+  it('prints the visitor for whoami and the card for neofetch', () => {
+    expect(texts('whoami')).toEqual(['guest'])
+    expect(runCommand('neofetch', makeContext()).lines).toEqual([
+      { kind: 'neofetch', user: 'guest', uptimeMs: 150_000 },
+    ])
   })
 
   it('opens several windows by name or a short alias', () => {
@@ -142,6 +142,47 @@ describe('runCommand', () => {
   })
 })
 
+describe('pipes and grep', () => {
+  it('passes whoami into neofetch for the title', () => {
+    expect(runCommand('whoami | neofetch', makeContext()).lines).toEqual([
+      { kind: 'neofetch', user: 'guest', uptimeMs: 150_000 },
+    ])
+  })
+
+  it('filters what the command before it printed', () => {
+    expect(texts('ps | grep TERM')).toEqual(['  2     active      terminal'])
+    expect(texts('neofetch | grep uptime')).toEqual(['Uptime: 2 mins'])
+    expect(texts('help | grep window')).toEqual([
+      expect.stringMatching(/^ {2}open <file…>/),
+      expect.stringMatching(/^ {2}ps /),
+      expect.stringMatching(/^ {2}kill /),
+    ])
+  })
+
+  it('searches text files by name', () => {
+    expect(texts('grep warsaw about.txt nope')).toEqual([
+      'grep: nope: no such file, see ls',
+      'Role / Title · Warsaw, Poland',
+    ])
+  })
+
+  it('explains what grep is missing', () => {
+    expect(texts('grep')).toEqual([
+      'grep: missing text to look for, e.g. ps | grep terminal',
+    ])
+    expect(texts('grep x')).toEqual([
+      'grep: nothing to search: pipe text in or name a file',
+    ])
+  })
+
+  it('shows errors from any stage and refuses an empty one', () => {
+    expect(texts('nope | grep a')).toEqual([
+      "nope: command not found, try 'help'",
+    ])
+    expect(texts('ls |')).toEqual(["msh: syntax error near '|'"])
+  })
+})
+
 describe('expandHistory', () => {
   const history = ['whoami', 'ls', 'ps']
 
@@ -190,6 +231,14 @@ describe('complete', () => {
       value: 'open c',
       options: ['contact', 'cv.pdf'],
     })
+  })
+
+  it('completes the command after the last pipe', () => {
+    expect(complete('whoami | neo')).toEqual({
+      value: 'whoami | neofetch ',
+      options: [],
+    })
+    expect(complete('ps |gr')).toEqual({ value: 'ps |grep ', options: [] })
   })
 
   it('completes commands after help and open windows after kill', () => {

@@ -34,7 +34,7 @@ describe('Terminal', () => {
     vi.useRealTimers()
   })
 
-  it('types whoami by itself and shows the system card', () => {
+  it('types whoami | neofetch by itself and shows the system card', () => {
     vi.useFakeTimers()
     render(<Terminal windowId="terminal-1" active />)
 
@@ -43,14 +43,14 @@ describe('Terminal', () => {
     expect(input()).toHaveAttribute('readonly')
 
     tick(450)
-    tick(85)
-    tick(85)
+    tick(60)
+    tick(60)
     expect(input()).toHaveValue('who')
 
-    for (let step = 0; step < 6; step++) tick(300)
+    for (let step = 0; step < 20; step++) tick(300)
     expect(input()).toHaveValue('')
     expect(input()).not.toHaveAttribute('readonly')
-    expect(log()).toHaveTextContent('guest@murha.me:~$ whoami')
+    expect(log()).toHaveTextContent('guest@murha.me:~$ whoami | neofetch')
     expect(
       screen.getByRole('img', { name: 'Minotaur logo' }),
     ).toBeInTheDocument()
@@ -116,7 +116,7 @@ describe('Terminal', () => {
 
     type('ls')
     type('history')
-    expect(log()).toHaveTextContent('1 whoami 2 ls 3 history')
+    expect(log()).toHaveTextContent('1 whoami | neofetch 2 ls 3 history')
 
     type('!2')
     // the line !2 stands for, printed before its output
@@ -134,7 +134,7 @@ describe('Terminal', () => {
     fireEvent.keyDown(input(), { key: 'ArrowUp' })
     expect(input()).toHaveValue('ps')
     fireEvent.keyDown(input(), { key: 'ArrowUp' })
-    expect(input()).toHaveValue('whoami')
+    expect(input()).toHaveValue('whoami | neofetch')
     fireEvent.keyDown(input(), { key: 'ArrowDown' })
     fireEvent.keyDown(input(), { key: 'ArrowDown' })
     expect(input()).toHaveValue('')

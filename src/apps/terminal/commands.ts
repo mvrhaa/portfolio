@@ -1,11 +1,11 @@
 import { desktopApps, resolveApp } from '@/apps/apps'
 import { strings } from '@/strings'
-import { formatUptime } from './uptime'
+import { formatUptime, systemInfo, systemTitle } from './system'
 
 export type TerminalLine =
   | { kind: 'input'; text: string }
   | { kind: 'text' | 'strong' | 'muted' | 'error'; text: string }
-  | { kind: 'neofetch'; uptimeMs: number }
+  | { kind: 'neofetch'; user: string; uptimeMs: number }
 
 export type WindowState = keyof typeof strings.terminal.states
 
@@ -43,7 +43,12 @@ type Command = {
   aliases?: readonly string[]
   /** what Tab completes after the command name */
   completes?: 'file' | 'command' | 'window'
-  run: (args: string[], context: CommandContext) => CommandResult
+  /** stdin holds what the command before it in a pipe printed */
+  run: (
+    args: string[],
+    context: CommandContext,
+    stdin?: readonly string[],
+  ) => CommandResult
 }
 
 const t = strings.terminal
@@ -72,9 +77,16 @@ export const commands: readonly Command[] = [
   },
   {
     name: 'whoami',
-    aliases: ['neofetch'],
-    run: (_args, context) =>
-      print({ kind: 'neofetch', uptimeMs: context.uptimeMs() }),
+    run: () => print(text(t.user)),
+  },
+  {
+    name: 'neofetch',
+    run: (_args, context, stdin) =>
+      print({
+        kind: 'neofetch',
+        user: stdin?.find((entry) => entry.trim())?.trim() ?? t.user,
+        uptimeMs: context.uptimeMs(),
+      }),
   },
   {
     name: 'ls',
@@ -102,7 +114,35 @@ export const commands: readonly Command[] = [
     run: (args) => {
       if (args.length === 0)
         return print(error(`cat: ${t.missingFile} cat about.txt`))
-      return print(...args.flatMap(catFile))
+      return print(
+        ...args
+          .flatMap(catFile)
+          .map((line) => (isError(line) ? error(`cat: ${line.text}`) : line)),
+      )
+    },
+  },
+  {
+    name: 'grep',
+    completes: 'file',
+    run: ([pattern, ...files], _context, stdin) => {
+      if (!pattern) {
+        return print(error(`grep: ${t.missingPattern} ps | grep terminal`))
+      }
+
+      const read = files.flatMap(catFile)
+      const errors = read
+        .filter(isError)
+        .map((line) => error(`grep: ${line.text}`))
+      const source = files.length > 0 ? toText(read.filter(isOutput)) : stdin
+      if (!source) return print(error(`grep: ${t.nothingToSearch}`))
+
+      const needle = pattern.toLowerCase()
+      return print(
+        ...errors,
+        ...source
+          .filter((entry) => entry.toLowerCase().includes(needle))
+          .map(text),
+      )
     },
   },
   {
@@ -195,7 +235,7 @@ function helpList(): TerminalLine[] {
   return [
     ...rows.map((row) => text(`  ${row.usage.padEnd(width)}   ${row.summary}`)),
     text(''),
-    muted(t.helpFooter),
+    ...t.helpFooter.map(muted),
   ]
 }
 
@@ -220,10 +260,10 @@ function manual(command: Command): TerminalLine[] {
 
 function catFile(name: string): TerminalLine[] {
   const app = resolveApp(name)
-  if (!app) return [error(`cat: ${name}: ${t.noSuchFile}`)]
-  if (app.folder) return [error(`cat: ${app.label}: ${t.isDirectory}`)]
+  if (!app) return [error(`${name}: ${t.noSuchFile}`)]
+  if (app.folder) return [error(`${app.label}: ${t.isDirectory}`)]
   if (app.id === 'about.txt') return aboutLines()
-  return [error(`cat: ${app.label}: ${t.notText}`)]
+  return [error(`${app.label}: ${t.notText}`)]
 }
 
 function aboutLines(): TerminalLine[] {
@@ -263,9 +303,28 @@ function tokenize(input: string): string[] {
   return input.trim().split(/\s+/).filter(Boolean)
 }
 
-export function runCommand(
+const isError = (line: TerminalLine): line is { kind: 'error'; text: string } =>
+  line.kind === 'error'
+const isOutput = (line: TerminalLine) => !isError(line)
+
+/** What a command printed, as the plain lines a pipe passes on. */
+function toText(lines: TerminalLine[]): string[] {
+  return lines.flatMap((line) => {
+    if (line.kind !== 'neofetch') return [line.text]
+
+    const title = systemTitle(line.user)
+    return [
+      title,
+      '-'.repeat(title.length),
+      ...systemInfo(line.uptimeMs).map(([key, value]) => `${key}: ${value}`),
+    ]
+  })
+}
+
+function runOne(
   input: string,
   context: CommandContext,
+  stdin?: readonly string[],
 ): CommandResult {
   const [name, ...args] = tokenize(input)
   if (!name) return print()
@@ -273,7 +332,34 @@ export function runCommand(
   const command = findCommand(name)
   if (!command) return print(error(`${name}: ${t.notFound}`))
 
-  return command.run(args, context)
+  return command.run(args, context, stdin)
+}
+
+/**
+ * Runs a command line. With pipes every command gets what the one before
+ * it printed; errors go straight to the screen, like stderr.
+ */
+export function runCommand(
+  input: string,
+  context: CommandContext,
+): CommandResult {
+  const stages = input.split('|')
+  if (stages.length > 1 && stages.some((stage) => !stage.trim())) {
+    return print(error(`msh: ${t.pipeSyntax}`))
+  }
+
+  const errors: TerminalLine[] = []
+  let stdin: string[] | undefined
+  let result = print()
+  stages.forEach((stage, index) => {
+    result = runOne(stage, context, stdin)
+    if (index === stages.length - 1) return
+
+    errors.push(...result.lines.filter(isError))
+    stdin = toText(result.lines.filter(isOutput))
+  })
+
+  return { ...result, lines: [...errors, ...result.lines] }
 }
 
 export type Expansion = { command: string } | { error: string }
@@ -312,6 +398,15 @@ export function complete(
   input: string,
   openWindows: readonly string[] = [],
 ): Completion {
+  // only the command after the last pipe is completed
+  const pipe = input.lastIndexOf('|')
+  if (pipe >= 0) {
+    const rest = input.slice(pipe + 1)
+    const lead = input.slice(0, pipe + 1) + /^\s*/.exec(rest)![0]
+    const completion = complete(rest.trimStart(), openWindows)
+    return { ...completion, value: lead + completion.value }
+  }
+
   const parts = input.split(/\s+/)
   if (parts.length === 1) {
     return completeWord(parts[0], commandNames, (word) => word)

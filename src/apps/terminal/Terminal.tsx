@@ -28,18 +28,10 @@ const INTRO_DONE = INTRO.length + 1
 function introDelay(step: number) {
   if (step === 0) return 450
   if (step === INTRO.length) return 260
-  return 85
+  return 60
 }
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta'])
-
-function greeting(uptimeMs: number): TerminalLine[] {
-  return [
-    { kind: 'input', text: INTRO },
-    { kind: 'neofetch', uptimeMs },
-    { kind: 'muted', text: strings.terminal.hint },
-  ]
-}
 
 const uptimeMs = () => performance.now()
 
@@ -59,6 +51,31 @@ function processes(): Process[] {
     }))
 }
 
+function makeContext(
+  terminalId: string,
+  history: readonly string[],
+): CommandContext {
+  return {
+    terminalId,
+    openApp: (app) => useWindowStore.getState().openWindow(app),
+    closeWindow: (id) => useWindowStore.getState().closeWindow(id),
+    windows: processes,
+    history: () => history,
+    restartBoot,
+    uptimeMs,
+  }
+}
+
+/** what the intro prints once it has typed whoami | neofetch */
+function greeting(terminalId: string): TerminalLine[] {
+  const result = runCommand(INTRO, makeContext(terminalId, [INTRO]))
+  return [
+    { kind: 'input', text: INTRO },
+    ...result.lines,
+    { kind: 'muted', text: strings.terminal.hint },
+  ]
+}
+
 type TerminalProps = {
   windowId: string
   active: boolean
@@ -69,17 +86,15 @@ export function Terminal({ windowId, active }: TerminalProps) {
   const [introStep, setIntroStep] = useState(() =>
     reducedMotion ? INTRO_DONE : 0,
   )
-  const [lines, setLines] = useState(() => greeting(uptimeMs()))
+  const [lines, setLines] = useState(() => greeting(windowId))
   const [value, setValue] = useState('')
   const [history, setHistory] = useState<string[]>([INTRO])
   const historyIndex = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
-  const openWindow = useWindowStore((state) => state.openWindow)
-  const closeWindow = useWindowStore((state) => state.closeWindow)
   const introDone = introStep >= INTRO_DONE
 
-  // the terminal types whoami by itself every time it opens
+  // the terminal types whoami | neofetch by itself every time it opens
   useEffect(() => {
     if (introDone) return
     const timer = setTimeout(
@@ -97,16 +112,6 @@ export function Terminal({ windowId, active }: TerminalProps) {
   useEffect(() => {
     if (active) inputRef.current?.focus({ preventScroll: true })
   }, [active])
-
-  const context: CommandContext = {
-    terminalId: windowId,
-    openApp: (app) => openWindow(app),
-    closeWindow,
-    windows: processes,
-    history: () => history,
-    restartBoot,
-    uptimeMs,
-  }
 
   function submit() {
     const input = value
@@ -131,10 +136,7 @@ export function Terminal({ windowId, active }: TerminalProps) {
     const nextHistory = command.trim() ? [...history, command] : history
     setHistory(nextHistory)
 
-    const result = runCommand(command, {
-      ...context,
-      history: () => nextHistory,
-    })
+    const result = runCommand(command, makeContext(windowId, nextHistory))
     setLines((previous) =>
       result.clear ? [] : [...previous, echo, ...shown, ...result.lines],
     )
@@ -230,7 +232,7 @@ const lineClass = {
 
 function Line({ line }: { line: TerminalLine }) {
   if (line.kind === 'neofetch') {
-    return <Neofetch uptimeMs={line.uptimeMs} />
+    return <Neofetch user={line.user} uptimeMs={line.uptimeMs} />
   }
 
   if (line.kind === 'input') {

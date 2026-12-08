@@ -66,6 +66,7 @@ type WindowStore = {
   minimizeWindow: (id: WindowId) => void
   toggleMaximizeWindow: (id: WindowId) => void
   setWindowPosition: (id: WindowId, x: number, y: number) => void
+  setWindowBounds: (id: WindowId, bounds: WindowLayout) => void
   resetWindows: () => void
   resetLayout: () => void
 }
@@ -203,6 +204,14 @@ export const useWindowStore = create<WindowStore>()(
         set((state) => ({
           windows: state.windows.map((window) =>
             window.id === id ? { ...window, x, y } : window,
+          ),
+        }))
+      },
+
+      setWindowBounds: (id, bounds) => {
+        set((state) => ({
+          windows: state.windows.map((window) =>
+            window.id === id ? { ...window, ...bounds } : window,
           ),
         }))
       },

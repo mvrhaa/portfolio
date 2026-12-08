@@ -2,7 +2,9 @@ import { useRef, type CSSProperties } from 'react'
 import { About } from '@/apps/About'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
+import { EDGES } from './geometry'
 import { useWindowDrag } from './useWindowDrag'
+import { useWindowResize } from './useWindowResize'
 import type { DesktopWindow } from './windowStore'
 import { useWindowStore } from './windowStore'
 import styles from './Window.module.css'
@@ -21,6 +23,7 @@ export function Window({ window, active }: WindowProps) {
     (state) => state.toggleMaximizeWindow,
   )
   const dragHandlers = useWindowDrag(window, frameRef)
+  const resizeHandlers = useWindowResize(window)
 
   const position = (
     window.maximized
@@ -70,6 +73,16 @@ export function Window({ window, active }: WindowProps) {
       >
         <AppContent window={window} active={active} />
       </WindowChrome>
+      {!window.maximized &&
+        EDGES.map((edge) => (
+          <div
+            key={edge}
+            className={styles.resize}
+            data-edge={edge}
+            aria-hidden="true"
+            {...resizeHandlers(edge)}
+          />
+        ))}
     </article>
   )
 }

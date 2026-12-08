@@ -36,6 +36,14 @@ export function Desktop() {
     seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
   }, [seedWindows])
 
+  const selecting = marquee !== null
+  useEffect(() => {
+    if (!selecting) return
+    const block = (event: Event) => event.preventDefault()
+    document.addEventListener('selectstart', block)
+    return () => document.removeEventListener('selectstart', block)
+  }, [selecting])
+
   useEffect(() => {
     const timer = window.setInterval(
       () => setClock(formatClock(new Date())),
@@ -90,6 +98,10 @@ export function Desktop() {
     if (event.button > 0) return
     if (!surfaceRefs.current.includes(event.target as HTMLElement)) return
 
+    // the press belongs to the box: without this the browser starts a text
+    // selection that runs over every window it crosses
+    event.preventDefault()
+    document.getSelection()?.removeAllRanges()
     setStartOpen(false)
     const start = pointOf(event)
     marqueeStart.current = start
@@ -143,6 +155,7 @@ export function Desktop() {
         surfaceRefs.current[0] = element
       }}
       className={styles.desktop}
+      data-selecting={selecting}
       aria-label="desktop"
       onPointerDown={startMarquee}
       onPointerMove={moveMarquee}
