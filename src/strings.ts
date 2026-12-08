@@ -2,6 +2,7 @@ export const strings = {
   boot: {
     name: 'ruslan.murha',
     tagline: 'Portfolio · Warsaw, Poland',
+    emblem: 'A crouching minotaur with long horns',
     booting: 'booting…',
     ready: 'ready',
     progressLabel: 'boot progress',
@@ -9,9 +10,222 @@ export const strings = {
     pressAnyKey: 'Press any key to boot',
     log: [
       { label: 'profile', status: 'OK' },
-      { label: 'role: Role / Title', status: 'OK' },
+      { label: 'role: DevSecOps, CS student at PJATK', status: 'OK' },
       { label: 'mounting /projects', status: '6 found' },
-      { label: 'loading stack: tool-1 tool-2', status: 'OK' },
+      { label: 'loading stack: aws docker linux python java', status: 'OK' },
     ],
+  },
+  /** Not shown yet: kept for the skills command the terminal gets later. */
+  skills: {
+    title: 'what I work with',
+    areas: [
+      [
+        'Security',
+        'OWASP Top 10, HTTP security headers, TLS certificates, password hashing and cryptography basics',
+      ],
+      [
+        'Networking',
+        'TCP/IP, UDP, DNS, HTTP and HTTPS, sockets, Wireshark, nmap',
+      ],
+      [
+        'Cloud and DevOps',
+        'AWS (IAM, security groups, VPC), Docker, GitHub Actions, Linux, Git',
+      ],
+      ['Languages', 'Python, Java, SQL, Bash'],
+    ],
+  },
+  achievements: {
+    label: 'achievements',
+    inProgress: '[in progress]',
+    view: 'view on credly',
+    items: [
+      {
+        title:
+          '1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
+      },
+      {
+        title: 'AWS Academy Graduate, Cloud Foundations',
+        href: 'https://www.credly.com/go/WZQGixyS',
+      },
+      {
+        title: 'IBM SkillsBuild, Cybersecurity Fundamentals',
+        href: 'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
+      },
+      { title: 'Red Hat Academy, Linux Fundamentals', inProgress: true },
+      { title: 'AWS Academy, Cloud Architecting', inProgress: true },
+    ],
+  },
+  contact: {
+    email: 'murha.rrr@gmail.com',
+    /** what the address is called in the contact row */
+    mailLabel: 'gmail',
+    linksLabel: 'links',
+    links: [
+      {
+        label: 'linkedin',
+        href: 'https://www.linkedin.com/in/ruslan-murha-08309638a/',
+      },
+      { label: 'github', href: 'https://github.com/mvrhaa' },
+      { label: 'telegram', href: 'https://t.me/mvrhaa' },
+    ],
+  },
+  terminal: {
+    prompt: 'guest@murha.me:~$',
+    inputLabel: 'terminal command',
+    /** typed by itself every time a terminal opens */
+    intro: 'whoami | neofetch',
+    hint: "type 'help' to see what you can do",
+    user: 'guest',
+    host: 'murha.me',
+    logo: 'Minotaur logo',
+    neofetch: [
+      ['Shell', 'msh'],
+      ['Location', 'Warsaw, Poland'],
+      ['Role', 'DevSecOps, CS student'],
+      ['Stack', 'AWS Docker Linux Python Java'],
+      ['Contact', 'open contact'],
+    ],
+    uptime: 'Uptime',
+    notFound: "command not found, try 'help'",
+    noSuchFile: 'no such file, see ls',
+    missingFile: 'missing file name, e.g.',
+    isDirectory: "is a directory, try 'open'",
+    notText: "is not a text file, try 'open'",
+    noSuchWindow: 'no such window, see ps',
+    missingTarget: 'missing pid or name, e.g.',
+    noManual: 'no help for',
+    noSuchEvent: 'event not found, see history',
+    missingPattern: 'missing text to look for, e.g.',
+    nothingToSearch: 'nothing to search: pipe text in or name a file',
+    pipeSyntax: "syntax error near '|'",
+    helpFooter: [
+      'a | b passes what a prints to b, e.g. ps | grep terminal',
+      'Tab completes · ↑ ↓ go through history · help <command> explains one',
+    ],
+    aliases: 'also works as',
+    examples: 'examples',
+    psHeader: ['PID', 'STATE', 'NAME'],
+    states: { active: 'active', open: 'open', minimized: 'minimized' },
+    commands: {
+      help: {
+        usage: 'help [command]',
+        summary: 'list every command, or explain one',
+        details: [
+          'With no name, prints this list.',
+          'With a name, says what the command is for, how to call it and shows examples.',
+        ],
+        examples: ['help', 'help kill'],
+      },
+      whoami: {
+        usage: 'whoami',
+        summary: 'print who you are here',
+        details: [
+          'You browse as guest. Pipe the name into neofetch and it goes on the card.',
+        ],
+        examples: ['whoami', 'whoami | neofetch'],
+      },
+      neofetch: {
+        usage: 'neofetch',
+        summary: 'show the system card',
+        details: [
+          'The logo and the short version: who runs this site, from where, with what stack and how long you have been here.',
+          'A name piped in from whoami goes in the title. The terminal types whoami | neofetch by itself when it opens.',
+        ],
+        examples: ['neofetch', 'whoami | neofetch', 'neofetch | grep Uptime'],
+      },
+      ls: {
+        usage: 'ls',
+        summary: 'list everything on the desktop',
+        details: [
+          'Folders end with a slash. Every name works with open, text files also with cat.',
+        ],
+        examples: ['ls'],
+      },
+      open: {
+        usage: 'open <file…>',
+        summary: 'open one or more windows',
+        details: [
+          'Takes names from ls, as many as you like. The extension and the slash can be left out: open about is open about.txt.',
+          'A window that is already open comes to the front instead of opening twice.',
+        ],
+        examples: ['open about.txt', 'open projects contact'],
+      },
+      cat: {
+        usage: 'cat <file…>',
+        summary: 'print a text file right here',
+        details: [
+          'Only text files print. Folders, contact and the terminal open in a window instead: use open.',
+        ],
+        examples: ['cat about.txt'],
+      },
+      grep: {
+        usage: 'grep <text> [file…]',
+        summary: 'keep only the lines that contain text',
+        details: [
+          'Reads what a pipe passes to it, or the text files you name. Big and small letters count the same.',
+        ],
+        examples: [
+          'help | grep window',
+          'ps | grep terminal',
+          'grep warsaw about.txt',
+        ],
+      },
+      ps: {
+        usage: 'ps',
+        summary: 'list open windows with their PID',
+        details: [
+          'Every window gets a number when it opens. STATE is active for the window in front, open or minimized for the rest.',
+          'Pass the number to kill.',
+        ],
+        examples: ['ps'],
+      },
+      kill: {
+        usage: 'kill <pid or name…>',
+        summary: 'close windows by number or name',
+        details: [
+          'Takes numbers from ps or names from ls, as many as you like. Killing this terminal closes it, same as exit.',
+        ],
+        examples: ['kill 2', 'kill about.txt contact', 'kill 1|terminal'],
+      },
+      history: {
+        usage: 'history',
+        summary: 'what you typed in this terminal',
+        details: [
+          'Numbered, oldest first. ↑ and ↓ bring a command back to the prompt.',
+          '!n runs number n again, !! runs the last one.',
+        ],
+        examples: ['history', '!2', '!!'],
+      },
+      uptime: {
+        usage: 'uptime',
+        summary: 'how long this visit has lasted',
+        details: [
+          'Counts from the moment the page opened and says how many windows are open.',
+        ],
+        examples: ['uptime'],
+      },
+      clear: {
+        usage: 'clear',
+        summary: 'wipe the screen (Ctrl+L)',
+        details: ['Only the screen is wiped, history stays.'],
+        examples: ['clear'],
+      },
+      reboot: {
+        usage: 'reboot',
+        summary: 'play the boot screen again',
+        details: [
+          'Reloads the page through the boot sequence, as on a first visit. Open windows come back after it.',
+        ],
+        examples: ['reboot'],
+      },
+      exit: {
+        usage: 'exit',
+        summary: 'close this terminal',
+        details: [
+          'Same as the close button. The terminal icon on the desktop opens a new one.',
+        ],
+        examples: ['exit'],
+      },
+    },
   },
 }

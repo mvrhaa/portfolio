@@ -1,0 +1,97 @@
+import { z } from 'zod'
+
+const demoSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('none'),
+  }),
+  z.object({
+    type: z.literal('iframe'),
+    src: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('video'),
+    src: z.string().min(1),
+    poster: z.string().min(1).optional(),
+  }),
+  z.object({
+    type: z.literal('terminal'),
+    src: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('gallery'),
+    images: z.array(z.string().min(1)).min(1),
+  }),
+  z.object({
+    type: z.literal('component'),
+    entry: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('fixtures'),
+    data: z.string().min(1),
+  }),
+])
+
+export const projectSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be URL-safe'),
+  title: z.string().min(1),
+  year: z.number().int().min(1970).max(2100),
+  tags: z.array(z.string().min(1)).default([]),
+  role: z.string().min(1),
+  stack: z.array(z.string().min(1)).min(1),
+  summary: z.string().min(1),
+  links: z
+    .object({
+      live: z.url().optional(),
+      repo: z.url().optional(),
+    })
+    .default({}),
+  cover: z.string().min(1),
+  case: z.string().min(1).optional(),
+  demo: demoSchema.default({ type: 'none' }),
+  status: z.enum(['in-progress', 'published', 'archived']),
+  order: z.number().int().min(0),
+})
+
+export type Project = z.infer<typeof projectSchema>
+
+const text = z.string().min(1)
+
+/** content/about.json: the about.txt window and `cat about.txt`. */
+export const aboutSchema = z.object({
+  name: text,
+  role: text,
+  bio: z.array(text).min(1),
+  speaks: text,
+})
+
+/** content/now.json: what is going on right now. */
+export const nowSchema = z.object({
+  studying: text,
+  workingOn: text,
+  learning: z.array(text).min(1),
+  lookingFor: text,
+})
+
+/** content/experience.json: the experience/ timeline, newest first. */
+export const experienceSchema = z
+  .array(
+    z.object({
+      period: text,
+      title: text,
+      place: text,
+      summary: text.optional(),
+      kind: z.enum(['work', 'education', 'volunteering']),
+    }),
+  )
+  .min(1)
+
+export type About = z.infer<typeof aboutSchema>
+export type Now = z.infer<typeof nowSchema>
+export type Experience = z.infer<typeof experienceSchema>
+
+/** Every text file in content/ next to projects/, by its file name. */
+export const textSchemas = {
+  'about.json': aboutSchema,
+  'now.json': nowSchema,
+  'experience.json': experienceSchema,
+} as const

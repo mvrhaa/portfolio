@@ -42,6 +42,14 @@ a {
   color: inherit;
 }
 
+/* selected text: the accent at half strength, so the text under it
+   still reads */
+::selection {
+  background: rgb(200 54 44 / 55%);
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--fg);
+}
+
 p,
 h1,
 h2,

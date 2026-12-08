@@ -1,0 +1,16 @@
+{
+  "slug": "project-3",
+  "title": "Project 3",
+  "year": 2025,
+  "tags": ["cli"],
+  "role": "Role in project",
+  "stack": ["Tool 1", "Tool 2"],
+  "summary": "Description project 3 — what it is, your role and the result, in two lines.",
+  "links": {},
+  "cover": "cover.webp",
+  "demo": {
+    "type": "none"
+  },
+  "status": "published",
+  "order": 3
+}

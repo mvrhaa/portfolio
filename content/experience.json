@@ -1,0 +1,22 @@
+[
+  {
+    "period": "20XX — now",
+    "title": "Computer Science student",
+    "place": "PJATK, Warsaw",
+    "kind": "education"
+  },
+  {
+    "period": "20XX — 20XX",
+    "title": "Role 1",
+    "place": "Company 1",
+    "summary": "What you did there and the result, in one line.",
+    "kind": "work"
+  },
+  {
+    "period": "20XX — 20XX",
+    "title": "Role 2",
+    "place": "Company 2",
+    "summary": "What you did there and the result, in one line.",
+    "kind": "work"
+  }
+]

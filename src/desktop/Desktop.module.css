@@ -5,6 +5,18 @@
   min-height: 100vh;
   background: var(--bg);
   animation: desktop-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* icons, labels and the taskbar are the OS, not text: only what is
+     inside a window can be selected and copied */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+/* while a selection box is drawn even window text stays unselected */
+.desktop[data-selecting='true'] * {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .workspace {
@@ -51,8 +63,40 @@
 
 .iconLabel {
   max-width: 96px;
+  padding: 0 var(--space-1);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
+}
+
+.icon[data-selected='true'] .iconGlyph {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+}
+
+.icon[data-selected='true'] .iconLabel {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* the rubber band you drag on an empty desktop to select icons */
+.marquee {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px dashed var(--fg);
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--fg) 14%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--fg) 14%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 8px 8px;
 }
 
 .resetLayout {

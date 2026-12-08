@@ -3,10 +3,17 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { desktopApps } from '@/apps/apps'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
+import { defaultWindows } from './defaultWindows'
+import { reboot } from './reboot'
 import styles from './Desktop.module.css'
+
+type Point = { x: number; y: number }
+type Box = { left: number; top: number; width: number; height: number }
 
 export function Desktop() {
   const windows = useWindowStore((state) => state.windows)
@@ -15,17 +22,27 @@ export function Desktop() {
   const resetLayout = useWindowStore((state) => state.resetLayout)
   const openWindow = useWindowStore((state) => state.openWindow)
   const focusWindow = useWindowStore((state) => state.focusWindow)
+  const seedWindows = useWindowStore((state) => state.seedWindows)
   const [clock, setClock] = useState(() => formatClock(new Date()))
   const [startOpen, setStartOpen] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
+  const [marquee, setMarquee] = useState<Box | null>(null)
+  const marqueeStart = useRef<Point | null>(null)
+  const desktopRef = useRef<HTMLElement>(null)
+  const surfaceRefs = useRef<(HTMLElement | null)[]>([])
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const apps = [
-    ['projects/', 'projects'],
-    ['experience/', 'experience'],
-    ['about.txt', 'about.txt'],
-    ['terminal', 'terminal'],
-    ['contact', 'contact'],
-    ['cv.pdf', 'cv.pdf'],
-  ]
+
+  useEffect(() => {
+    seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
+  }, [seedWindows])
+
+  const selecting = marquee !== null
+  useEffect(() => {
+    if (!selecting) return
+    const block = (event: Event) => event.preventDefault()
+    document.addEventListener('selectstart', block)
+    return () => document.removeEventListener('selectstart', block)
+  }, [selecting])
 
   useEffect(() => {
     const timer = window.setInterval(
@@ -50,7 +67,7 @@ export function Desktop() {
     index: number,
   ) {
     if (event.key === 'Enter') {
-      openWindow(apps[index][1])
+      openWindow(desktopApps[index].id)
       return
     }
 
@@ -61,38 +78,129 @@ export function Desktop() {
       nextIndex = index % 2 === 1 ? index : index + 1
     if (event.key === 'ArrowUp') nextIndex = Math.max(0, index - 2)
     if (event.key === 'ArrowDown')
-      nextIndex = Math.min(apps.length - 1, index + 2)
+      nextIndex = Math.min(desktopApps.length - 1, index + 2)
 
     if (nextIndex === index) return
     event.preventDefault()
     iconRefs.current[nextIndex]?.focus()
   }
 
+  function pointOf(event: ReactPointerEvent<HTMLElement>): Point {
+    const origin = desktopRef.current?.getBoundingClientRect()
+    return {
+      x: event.clientX - (origin?.left ?? 0),
+      y: event.clientY - (origin?.top ?? 0),
+    }
+  }
+
+  /** Dragging on empty desktop draws a selection box, like a real one. */
+  function startMarquee(event: ReactPointerEvent<HTMLElement>) {
+    if (event.button > 0) return
+    if (!surfaceRefs.current.includes(event.target as HTMLElement)) return
+
+    // the press belongs to the box: without this the browser starts a text
+    // selection that runs over every window it crosses
+    event.preventDefault()
+    document.getSelection()?.removeAllRanges()
+    setStartOpen(false)
+    const start = pointOf(event)
+    marqueeStart.current = start
+    setSelected([])
+    setMarquee({ left: start.x, top: start.y, width: 0, height: 0 })
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+  }
+
+  function moveMarquee(event: ReactPointerEvent<HTMLElement>) {
+    const start = marqueeStart.current
+    if (!start) return
+
+    const end = pointOf(event)
+    const box = {
+      left: Math.min(start.x, end.x),
+      top: Math.min(start.y, end.y),
+      width: Math.abs(end.x - start.x),
+      height: Math.abs(end.y - start.y),
+    }
+    setMarquee(box)
+
+    const origin = desktopRef.current?.getBoundingClientRect()
+    const screenBox = {
+      ...box,
+      left: box.left + (origin?.left ?? 0),
+      top: box.top + (origin?.top ?? 0),
+    }
+    setSelected(
+      desktopApps
+        .filter((_app, index) => {
+          const icon = iconRefs.current[index]?.getBoundingClientRect()
+          return icon ? overlaps(screenBox, icon) : false
+        })
+        .map((app) => app.id),
+    )
+  }
+
+  function endMarquee(event: ReactPointerEvent<HTMLElement>) {
+    if (!marqueeStart.current) return
+    marqueeStart.current = null
+    setMarquee(null)
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
   return (
-    <main className={styles.desktop} aria-label="desktop">
-      <nav className={styles.icons} aria-label="Desktop applications">
-        {apps.map(([label, app], index) => (
+    <main
+      ref={(element) => {
+        desktopRef.current = element
+        surfaceRefs.current[0] = element
+      }}
+      className={styles.desktop}
+      data-selecting={selecting}
+      aria-label="desktop"
+      onPointerDown={startMarquee}
+      onPointerMove={moveMarquee}
+      onPointerUp={endMarquee}
+      onPointerCancel={endMarquee}
+    >
+      <nav
+        ref={(element) => {
+          surfaceRefs.current[1] = element
+        }}
+        className={styles.icons}
+        aria-label="Desktop applications"
+      >
+        {desktopApps.map((app, index) => (
           <button
-            key={app}
+            key={app.id}
             ref={(element) => {
               iconRefs.current[index] = element
             }}
             type="button"
             className={styles.icon}
-            onDoubleClick={() => openWindow(app)}
+            data-selected={selected.includes(app.id)}
+            onDoubleClick={() => openWindow(app.id)}
             onKeyDown={(event) => handleIconKeyDown(event, index)}
             onClick={(event) => {
+              setSelected([app.id])
               if (event.detail === 1) event.currentTarget.focus()
             }}
-            aria-label={`Open ${label}`}
+            aria-label={`Open ${app.label}`}
           >
             <span className={styles.iconGlyph} aria-hidden="true">
-              {label === 'cv.pdf' ? 'PDF' : app === 'terminal' ? '>_' : '[]'}
+              {app.glyph}
             </span>
-            <span className={styles.iconLabel}>{label}</span>
+            <span className={styles.iconLabel}>{app.label}</span>
           </button>
         ))}
       </nav>
+      {marquee && (
+        <div
+          className={styles.marquee}
+          style={marquee}
+          aria-hidden="true"
+          data-testid="marquee"
+        />
+      )}
       <button
         type="button"
         className={styles.resetLayout}
@@ -100,7 +208,12 @@ export function Desktop() {
       >
         Reset layout
       </button>
-      <div className={styles.workspace}>
+      <div
+        ref={(element) => {
+          surfaceRefs.current[2] = element
+        }}
+        className={styles.workspace}
+      >
         {windows.map((window) => (
           <Window
             key={window.id}
@@ -113,27 +226,23 @@ export function Desktop() {
         {startOpen && (
           <nav className={styles.startMenu} aria-label="Start menu">
             <div className={styles.startMenuTitle}>APPLICATIONS</div>
-            {apps.map(([label, app]) => (
+            {desktopApps.map((app) => (
               <button
-                key={app}
+                key={app.id}
                 type="button"
                 className={styles.startMenuItem}
                 onClick={() => {
-                  openWindow(app)
+                  openWindow(app.id)
                   setStartOpen(false)
                 }}
               >
-                {label}
+                {app.label}
               </button>
             ))}
             <button
               type="button"
               className={styles.startMenuItem}
-              onClick={() => {
-                const url = new URL(window.location.href)
-                url.searchParams.set('boot', '1')
-                window.location.assign(url)
-              }}
+              onClick={reboot}
             >
               Restart boot
             </button>
@@ -166,6 +275,15 @@ export function Desktop() {
         </time>
       </footer>
     </main>
+  )
+}
+
+function overlaps(box: Box, rect: DOMRect) {
+  return (
+    box.left < rect.right &&
+    box.left + box.width > rect.left &&
+    box.top < rect.bottom &&
+    box.top + box.height > rect.top
   )
 }
 

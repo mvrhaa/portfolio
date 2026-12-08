@@ -1,0 +1,55 @@
+.terminal {
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  cursor: text;
+}
+
+.output {
+  display: grid;
+}
+
+.line,
+.strong,
+.muted,
+.error {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--dim);
+}
+
+.error {
+  color: var(--accent);
+}
+
+.prompt {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.inputRow {
+  display: flex;
+  gap: 1ch;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  outline: none;
+  background: transparent;
+  caret-color: var(--accent);
+}

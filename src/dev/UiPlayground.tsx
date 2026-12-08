@@ -101,9 +101,6 @@ export function UiPlayground() {
           <span>
             <Keycap>L</Keycap> <span className={styles.dim}>plain list</span>
           </span>
-          <span>
-            <Keycap>C</Keycap> <span className={styles.dim}>download CV</span>
-          </span>
         </p>
       </Section>
 

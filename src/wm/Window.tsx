@@ -1,5 +1,13 @@
-import { useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, type CSSProperties } from 'react'
+import { About } from '@/apps/About'
+import { Achievements } from '@/apps/Achievements'
+import { Contact } from '@/apps/Contact'
+import { Mail } from '@/apps/Mail'
+import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
+import { EDGES } from './geometry'
+import { useWindowDrag } from './useWindowDrag'
+import { useWindowResize } from './useWindowResize'
 import type { DesktopWindow } from './windowStore'
 import { useWindowStore } from './windowStore'
 import styles from './Window.module.css'
@@ -10,18 +18,15 @@ type WindowProps = {
 }
 
 export function Window({ window, active }: WindowProps) {
-  const dragOffset = useRef({ x: 0, y: 0 })
-  const dragging = useRef(false)
-  const articleRef = useRef<HTMLElement>(null)
+  const frameRef = useRef<HTMLElement>(null)
   const closeWindow = useWindowStore((state) => state.closeWindow)
   const focusWindow = useWindowStore((state) => state.focusWindow)
   const minimizeWindow = useWindowStore((state) => state.minimizeWindow)
   const toggleMaximizeWindow = useWindowStore(
     (state) => state.toggleMaximizeWindow,
   )
-  const setWindowPosition = useWindowStore((state) => state.setWindowPosition)
-
-  if (window.minimized) return null
+  const dragHandlers = useWindowDrag(window, frameRef)
+  const resizeHandlers = useWindowResize(window)
 
   const position = (
     window.maximized
@@ -41,59 +46,57 @@ export function Window({ window, active }: WindowProps) {
     if (control === 'maximize') toggleMaximizeWindow(window.id)
   }
 
-  function startDrag(event: PointerEvent<HTMLHeadingElement>) {
-    if (window.maximized) return
-    dragging.current = true
-    dragOffset.current = {
-      x: event.clientX - window.x,
-      y: event.clientY - window.y,
-    }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-  }
-
-  function moveDrag(event: PointerEvent<HTMLHeadingElement>) {
-    if (!dragging.current || window.maximized) return
-
-    const rect = articleRef.current?.getBoundingClientRect()
-    const width = rect?.width ?? 560
-    const maxX = Math.max(0, globalThis.innerWidth - width)
-    const maxY = Math.max(0, globalThis.innerHeight - 48)
-    const x = Math.min(maxX, Math.max(0, event.clientX - dragOffset.current.x))
-    const y = Math.min(maxY, Math.max(0, event.clientY - dragOffset.current.y))
-
-    setWindowPosition(window.id, x, y)
-  }
-
-  function endDrag(event: PointerEvent<HTMLHeadingElement>) {
-    dragging.current = false
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-  }
-
-  const classes = [styles.window, window.maximized ? styles.maximized : '']
+  const classes = [styles.window, window.maximized && styles.maximized]
     .filter(Boolean)
     .join(' ')
 
   return (
     <article
-      ref={articleRef}
+      ref={frameRef}
       className={classes}
       style={position}
+      // a minimized window stays mounted, so the terminal keeps its history
+      hidden={window.minimized}
       data-active={active}
       aria-current={active ? 'true' : undefined}
       tabIndex={active ? 0 : -1}
-      onFocus={() => focusWindow(window.id)}
-      onPointerDown={() => focusWindow(window.id)}
+      onFocus={() => {
+        if (!active) focusWindow(window.id)
+      }}
+      onPointerDown={() => {
+        if (!active) focusWindow(window.id)
+      }}
     >
       <WindowChrome
         title={window.title}
         className={styles.chrome}
+        bodyClassName={window.app === 'terminal' ? styles.bareBody : undefined}
         onControl={handleControl}
-        onTitlePointerDown={startDrag}
-        onTitlePointerMove={moveDrag}
-        onTitlePointerUp={endDrag}
+        dragHandlers={dragHandlers}
       >
-        <p>{window.app}</p>
+        <AppContent window={window} active={active} />
       </WindowChrome>
+      {!window.maximized &&
+        EDGES.map((edge) => (
+          <div
+            key={edge}
+            className={styles.resize}
+            data-edge={edge}
+            aria-hidden="true"
+            {...resizeHandlers(edge)}
+          />
+        ))}
     </article>
   )
+}
+
+function AppContent({ window, active }: WindowProps) {
+  if (window.app === 'terminal') {
+    return <Terminal windowId={window.id} active={active} />
+  }
+  if (window.app === 'about.txt') return <About />
+  if (window.app === 'achievements.txt') return <Achievements />
+  if (window.app === 'contact') return <Contact frame={window} />
+  if (window.app === 'gmail') return <Mail />
+  return <p>{window.app}</p>
 }

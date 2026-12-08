@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { strings } from '@/strings'
 import App from './App'
 
 describe('App', () => {
@@ -7,7 +8,7 @@ describe('App', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('img', { name: 'Three sharks circling' }),
+      screen.getByRole('img', { name: strings.boot.emblem }),
     ).toBeInTheDocument()
   })
 
@@ -60,7 +61,7 @@ describe('App', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('img', { name: 'Three sharks circling' }),
+      screen.getByRole('img', { name: strings.boot.emblem }),
     ).toBeInTheDocument()
   })
 })

@@ -1,0 +1,9 @@
+/* one click selects the whole address */
+.address {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: var(--leading);
+  -webkit-user-select: all;
+  user-select: all;
+}

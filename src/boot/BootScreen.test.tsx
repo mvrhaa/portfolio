@@ -13,6 +13,24 @@ describe('BootScreen', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onExit).toHaveBeenCalledOnce()
   })
+
+  it('blocks text selection only while it is shown', () => {
+    const { unmount } = render(<BootScreen onExit={vi.fn()} />)
+    const selectName = new Event('selectstart', {
+      bubbles: true,
+      cancelable: true,
+    })
+    screen.getByRole('heading', { level: 1 }).dispatchEvent(selectName)
+    expect(selectName.defaultPrevented).toBe(true)
+
+    unmount()
+    const selectLater = new Event('selectstart', {
+      bubbles: true,
+      cancelable: true,
+    })
+    document.body.dispatchEvent(selectLater)
+    expect(selectLater.defaultPrevented).toBe(false)
+  })
 })
 
 describe('BootScreen with reduced motion', () => {
