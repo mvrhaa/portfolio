@@ -16,12 +16,13 @@
 }
 
 .emblem {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
 }
 
 .art {
-  font-size: min(calc(30vw / (var(--cols) * 0.602)), calc(53vh / var(--rows)));
+  font-size: min(calc(30vw / (var(--cols) * 0.602)), calc(50vh / var(--rows)));
 }
 
 .text {

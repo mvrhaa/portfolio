@@ -156,6 +156,23 @@
   white-space: nowrap;
 }
 
+.taskButton[data-launching] {
+  /* shorter than the window's launch, which ends it for both */
+  animation: task-launch 180ms ease-out both;
+  animation-delay: var(--launch-delay);
+}
+
+@keyframes task-launch {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  1% {
+    pointer-events: auto;
+  }
+}
+
 .taskButton[data-active='true'] {
   background: var(--accent);
   color: var(--on-accent);

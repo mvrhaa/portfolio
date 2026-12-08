@@ -5,6 +5,17 @@ const GAP = 24
 /** the icon grid takes the top left corner of the desktop */
 const ICONS = { width: 232, height: 340 }
 
+/** after the boot the windows open one by one, like apps starting */
+const LAUNCH_ORDER = [
+  'terminal',
+  'about.txt',
+  'contact',
+  'achievements.txt',
+  'projects',
+]
+const FIRST_LAUNCH_MS = 150
+const LAUNCH_STEP_MS = 260
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max))
 
@@ -74,12 +85,18 @@ export function defaultWindows(
   }
 
   // contact opens last so it lies over the terminal's title bar, as it was
-  // placed; the terminal is still the active window, typing its whoami
-  return [
+  // placed; the terminal is still the active window, typing its whoami.
+  // This is the stacking order: the order they show up in is LAUNCH_ORDER
+  const placements: WindowPlacement[] = [
     { app: 'about.txt', layout: about },
     { app: 'achievements.txt', layout: achievements },
     { app: 'projects', layout: projects },
     { app: 'terminal', layout: terminal, active: true },
     { app: 'contact', layout: contact },
   ]
+  return placements.map((placement) => ({
+    ...placement,
+    launchDelay:
+      FIRST_LAUNCH_MS + LAUNCH_ORDER.indexOf(placement.app) * LAUNCH_STEP_MS,
+  }))
 }

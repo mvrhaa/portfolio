@@ -3,7 +3,13 @@ import { defaultWindows } from './defaultWindows'
 
 describe('defaultWindows', () => {
   it('opens the five windows where they were placed on a 1680×969 screen', () => {
-    expect(defaultWindows(1680, 969)).toEqual([
+    expect(
+      defaultWindows(1680, 969).map(({ app, layout, active }) => ({
+        app,
+        layout,
+        ...(active && { active }),
+      })),
+    ).toEqual([
       { app: 'about.txt', layout: { x: 1238, y: 15, width: 429, height: 393 } },
       {
         app: 'achievements.txt',
@@ -17,6 +23,23 @@ describe('defaultWindows', () => {
       },
       { app: 'contact', layout: { x: 1277, y: 346, width: 377, height: 96 } },
     ])
+  })
+
+  it('launches them one by one: terminal, about, contact, achievements, projects', () => {
+    const placements = defaultWindows(1680, 969)
+    const byLaunch = [...placements].sort(
+      (a, b) => (a.launchDelay ?? 0) - (b.launchDelay ?? 0),
+    )
+
+    expect(byLaunch.map(({ app }) => app)).toEqual([
+      'terminal',
+      'about.txt',
+      'contact',
+      'achievements.txt',
+      'projects',
+    ])
+    const delays = byLaunch.map(({ launchDelay }) => launchDelay)
+    expect(new Set(delays).size).toBe(delays.length)
   })
 
   it('keeps every window on a smaller screen, above the taskbar', () => {

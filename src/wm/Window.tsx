@@ -25,6 +25,8 @@ export function Window({ window, active }: WindowProps) {
   const toggleMaximizeWindow = useWindowStore(
     (state) => state.toggleMaximizeWindow,
   )
+  const launchDelay = useWindowStore((state) => state.launching[window.id])
+  const finishLaunch = useWindowStore((state) => state.finishLaunch)
   const dragHandlers = useWindowDrag(window, frameRef)
   const resizeHandlers = useWindowResize(window)
 
@@ -39,6 +41,10 @@ export function Window({ window, active }: WindowProps) {
           height: window.height,
         }
   ) as CSSProperties
+  const launching = launchDelay !== undefined
+  if (launching) {
+    Object.assign(position, { '--launch-delay': `${launchDelay}ms` })
+  }
 
   function handleControl(control: 'minimize' | 'maximize' | 'close') {
     if (control === 'close') closeWindow(window.id)
@@ -58,6 +64,13 @@ export function Window({ window, active }: WindowProps) {
       // a minimized window stays mounted, so the terminal keeps its history
       hidden={window.minimized}
       data-active={active}
+      // seeded windows start hidden and pop up one by one after the boot
+      data-launching={launching || undefined}
+      onAnimationEnd={(event) => {
+        if (launching && event.target === event.currentTarget) {
+          finishLaunch(window.id)
+        }
+      }}
       aria-current={active ? 'true' : undefined}
       tabIndex={active ? 0 : -1}
       onFocus={() => {

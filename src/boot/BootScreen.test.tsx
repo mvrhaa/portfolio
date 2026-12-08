@@ -1,8 +1,20 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BootScreen } from './BootScreen'
 
 describe('BootScreen', () => {
+  it('lists the three areas under the emblem', () => {
+    render(<BootScreen onExit={vi.fn()} />)
+
+    const areas = screen.getByRole('list', { name: 'what I do' })
+    const items = within(areas).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      '守Defend',
+      '築Build',
+      '雲Cloud',
+    ])
+  })
+
   it('treats Escape like any other key', () => {
     const onExit = vi.fn()
     render(<BootScreen onExit={onExit} />)

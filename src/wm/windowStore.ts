@@ -42,6 +42,8 @@ export type WindowPlacement = {
   layout: WindowLayout
   /** the one to type into; otherwise the last one opened is active */
   active?: boolean
+  /** ms after the desktop shows that the window launches, like an app starting */
+  launchDelay?: number
 }
 
 /**
@@ -90,12 +92,15 @@ type WindowStore = {
   nextPid: number
   /** the first desktop of a session opens a few windows by itself */
   seeded: boolean
+  /** seeded windows still waiting to launch, with their delay in ms */
+  launching: Record<WindowId, number>
   openWindow: (
     app: string,
     props?: Record<string, unknown>,
     layout?: WindowLayout,
   ) => WindowId
   seedWindows: (placements: WindowPlacement[]) => void
+  finishLaunch: (id: WindowId) => void
   closeWindow: (id: WindowId) => void
   focusWindow: (id: WindowId) => void
   minimizeWindow: (id: WindowId) => void
@@ -119,6 +124,7 @@ export const useWindowStore = create<WindowStore>()(
       nextZIndex: 1,
       nextPid: 1,
       seeded: false,
+      launching: {},
 
       openWindow: (app, props, placement) => {
         const existing = get().windows.find((window) => window.app === app)
@@ -172,10 +178,24 @@ export const useWindowStore = create<WindowStore>()(
           get().openWindow(app, undefined, layout),
         )
         const active = placements.findIndex((placement) => placement.active)
+        const launching: Record<WindowId, number> = {}
+        placements.forEach(({ launchDelay }, index) => {
+          if (launchDelay !== undefined) launching[ids[index]] = launchDelay
+        })
         set({
           seeded: true,
+          launching,
           // the active one keeps its place in the stack
           ...(active >= 0 && { activeWindowId: ids[active] }),
+        })
+      },
+
+      finishLaunch: (id) => {
+        set((state) => {
+          if (!(id in state.launching)) return state
+          const launching = { ...state.launching }
+          delete launching[id]
+          return { launching }
         })
       },
 
@@ -262,6 +282,7 @@ export const useWindowStore = create<WindowStore>()(
           activeWindowId: null,
           nextZIndex: 1,
           nextPid: 1,
+          launching: {},
         }),
       resetLayout: () =>
         set((state) => ({

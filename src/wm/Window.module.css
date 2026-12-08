@@ -7,6 +7,26 @@
   filter: none;
 }
 
+/* an app starting: invisible and not clickable until its turn, then it pops
+   up from a little smaller where it was placed. Not visibility: hidden, which
+   would stop the terminal taking focus as it opens */
+.window[data-launching] {
+  animation: launch 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation-delay: var(--launch-delay);
+}
+
+@keyframes launch {
+  from {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9);
+  }
+
+  1% {
+    pointer-events: auto;
+  }
+}
+
 .chrome {
   width: 100%;
   height: 100%;

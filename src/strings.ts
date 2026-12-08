@@ -3,6 +3,13 @@ export const strings = {
     name: 'ruslan.murha',
     tagline: 'Portfolio · Warsaw, Poland',
     emblem: 'A crouching minotaur with long horns',
+    /** shown under the emblem: they spread apart while the boot runs */
+    areasLabel: 'what I do',
+    areas: [
+      { glyph: '守', label: 'Defend' },
+      { glyph: '築', label: 'Build' },
+      { glyph: '雲', label: 'Cloud' },
+    ],
     booting: 'booting…',
     ready: 'ready',
     progressLabel: 'boot progress',

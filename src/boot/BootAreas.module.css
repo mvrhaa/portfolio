@@ -1,0 +1,96 @@
+.areas {
+  /* the start offsets below are thirds of this row */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  width: min(40vw, 32rem);
+  padding: 0;
+  list-style: none;
+}
+
+.area {
+  --gap: 0.75em;
+  /*
+   * How far right of its cell the item starts so that its glyph sits in the
+   * middle of the row: one column per step away from the middle item, plus
+   * half of the gap and the name, because the item is centred, not the glyph.
+   * The name is monospace, so it is exactly --len ch wide.
+   */
+  --from-x: calc(
+    (1 - var(--i)) * 100cqw / 3 + (var(--gap) + var(--len) * 1ch) / 2
+  );
+  --from-opacity: 0;
+
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+/* the other two come out from behind the middle glyph */
+.area:nth-child(2) {
+  --from-opacity: 1;
+}
+
+.glyph {
+  font-family:
+    'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', 'Noto Serif JP',
+    serif;
+  font-size: 2.75em;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.label {
+  color: var(--fg);
+  white-space: nowrap;
+  /* set, not left as none, so the typing below has something to animate to */
+  clip-path: inset(0 0 0 0);
+}
+
+/* before the boot starts the three glyphs are one, in the middle */
+.areas[data-phase='idle'] .area {
+  transform: translateX(var(--from-x));
+  opacity: var(--from-opacity);
+}
+
+.areas[data-phase='idle'] .label {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* the boot spreads them and types the names; ready (or a skip) shows the end */
+.areas[data-phase='booting'] .area {
+  animation: spread calc(var(--boot-ms) * 0.7) cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+.areas[data-phase='booting'] .label {
+  animation: type calc(var(--len) * 70ms) steps(var(--len), end) both;
+  animation-delay: calc(var(--boot-ms) * 0.35 + var(--i) * 220ms);
+}
+
+@keyframes spread {
+  from {
+    transform: translateX(var(--from-x));
+    opacity: var(--from-opacity);
+  }
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (max-width: 900px) {
+  .areas {
+    width: min(100vw - 2 * var(--space-5), 30rem);
+  }
+
+  .area {
+    font-size: var(--text-sm);
+  }
+}

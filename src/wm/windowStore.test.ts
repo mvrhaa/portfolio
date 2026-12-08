@@ -187,6 +187,29 @@ describe('window store', () => {
     expect(activeWindowId).toBe(windows[1].id)
   })
 
+  it('remembers when each seeded window launches until it has', () => {
+    useWindowStore.setState({ seeded: false })
+    const layout = { x: 0, y: 0, width: 400, height: 300 }
+    useWindowStore.getState().seedWindows([
+      { app: 'about.txt', layout, launchDelay: 400 },
+      { app: 'terminal', layout, launchDelay: 150 },
+      { app: 'contact', layout },
+    ])
+
+    const [about, terminal] = useWindowStore.getState().windows
+    expect(useWindowStore.getState().launching).toEqual({
+      [about.id]: 400,
+      [terminal.id]: 150,
+    })
+
+    useWindowStore.getState().finishLaunch(terminal.id)
+    expect(useWindowStore.getState().launching).toEqual({ [about.id]: 400 })
+    // a reload shows the windows as they are, without launching them again
+    expect(sessionStorage.getItem('murha-window-layout')).not.toContain(
+      'launching',
+    )
+  })
+
   it('keeps the layout for this visit only', () => {
     useWindowStore.getState().openWindow('projects')
 

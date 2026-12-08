@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   useEffect,
   useRef,
   useState,
@@ -23,6 +24,7 @@ export function Desktop() {
   const openWindow = useWindowStore((state) => state.openWindow)
   const focusWindow = useWindowStore((state) => state.focusWindow)
   const seedWindows = useWindowStore((state) => state.seedWindows)
+  const launching = useWindowStore((state) => state.launching)
   const [clock, setClock] = useState(() => formatClock(new Date()))
   const [startOpen, setStartOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
@@ -263,6 +265,14 @@ export function Desktop() {
               type="button"
               className={styles.taskButton}
               data-active={window.id === activeWindowId}
+              data-launching={window.id in launching || undefined}
+              style={
+                window.id in launching
+                  ? ({
+                      '--launch-delay': `${launching[window.id]}ms`,
+                    } as CSSProperties)
+                  : undefined
+              }
               aria-pressed={window.id === activeWindowId}
               onClick={() => focusWindow(window.id)}
             >
