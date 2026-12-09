@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { projects } from '@/content/registry'
 import {
   commands,
   complete,
@@ -18,6 +19,7 @@ function makeContext(overrides: Partial<CommandContext> = {}): CommandContext {
   return {
     terminalId: 'terminal-id',
     openApp: vi.fn(),
+    openProject: vi.fn(),
     closeWindow: vi.fn(),
     windows: () => openWindows,
     history: () => ['whoami', 'ls'],
@@ -190,7 +192,7 @@ describe('pipes and grep', () => {
     ])
   })
 
-  it('reads a | before a name as one more name for open, cat and kill', () => {
+  it('reads a | before a name as one more name for ls, open, cat and kill', () => {
     const context = makeContext()
 
     expect(texts('kill 1|terminal', context)).toEqual([])
@@ -203,7 +205,8 @@ describe('pipes and grep', () => {
     expect(texts('cat about.txt|grep quantum')).toEqual([
       "Besides security, I'm also interested in software engineering and quantum computing.",
     ])
-    expect(texts('ls | about.txt')).toEqual([
+    expect(texts('ls | about.txt')).toEqual(['about.txt'])
+    expect(texts('whoami | about.txt')).toEqual([
       "about.txt: command not found, try 'help'",
     ])
   })
@@ -289,8 +292,60 @@ describe('complete', () => {
     })
   })
 
+  it('goes into projects/ to complete a project folder', () => {
+    expect(complete('ls pro')).toEqual({ value: 'ls projects/', options: [] })
+    expect(complete('open projects/')).toEqual({
+      value: 'open projects/project-',
+      options: projects.map((project) => `projects/${project.slug}/`),
+    })
+    expect(complete('open projects/project-2')).toEqual({
+      value: 'open projects/project-2/',
+      options: [],
+    })
+  })
+
   it('leaves input alone when there is nothing to complete', () => {
-    expect(complete('ls pro')).toEqual({ value: 'ls pro', options: [] })
+    expect(complete('whoami pro')).toEqual({ value: 'whoami pro', options: [] })
     expect(complete('zzz')).toEqual({ value: 'zzz', options: [] })
+  })
+})
+
+describe('projects in the terminal', () => {
+  it('lists the project folders with ls projects', () => {
+    const folders = projects.map((project) => `${project.slug}/`).join('  ')
+
+    expect(texts('ls projects')).toEqual([folders])
+    expect(texts('ls projects/')).toEqual([folders])
+    expect(texts('ls nope')).toEqual(['ls: nope: no such file, see ls'])
+  })
+
+  it('opens a project card by its folder name', () => {
+    const context = makeContext()
+
+    runCommand('open project-2 project-3/ projects/project-4', context)
+
+    expect(context.openProject).toHaveBeenCalledTimes(3)
+    expect(vi.mocked(context.openProject).mock.calls).toEqual([
+      ['project-2'],
+      ['project-3'],
+      ['project-4'],
+    ])
+    expect(context.openApp).not.toHaveBeenCalled()
+  })
+
+  it('still opens the explorer for projects and refuses unknown projects', () => {
+    const context = makeContext()
+
+    expect(texts('open projects project-99', context)).toEqual([
+      'open: project-99: no such file, see ls',
+    ])
+    expect(context.openApp).toHaveBeenCalledWith('projects')
+    expect(context.openProject).not.toHaveBeenCalled()
+  })
+
+  it('treats a project as a folder in cat', () => {
+    expect(texts('cat project-2')).toEqual([
+      "cat: project-2/: is a directory, try 'open'",
+    ])
   })
 })

@@ -175,21 +175,23 @@ export const strings = {
         examples: ['neofetch', 'whoami | neofetch', 'neofetch | grep Uptime'],
       },
       ls: {
-        usage: 'ls',
-        summary: 'list everything on the desktop',
+        usage: 'ls [folder…]',
+        summary: 'list the desktop, or what a folder holds',
         details: [
-          'Folders end with a slash. Every name works with open, text files also with cat.',
+          'With no name, lists everything on the desktop. Folders end with a slash. Every name works with open, text files also with cat.',
+          'ls projects lists the project folders; open one with open.',
         ],
-        examples: ['ls'],
+        examples: ['ls', 'ls projects'],
       },
       open: {
         usage: 'open <file…>',
         summary: 'open one or more windows',
         details: [
           'Takes names from ls, as many as you like. The extension and the slash can be left out: open about is open about.txt.',
+          'A project opens by its folder from ls projects: open project-2, or Tab through projects/.',
           'A window that is already open comes to the front instead of opening twice.',
         ],
-        examples: ['open about.txt', 'open projects contact'],
+        examples: ['open about.txt', 'open projects contact', 'open project-2'],
       },
       cat: {
         usage: 'cat <file…>',
