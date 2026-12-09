@@ -48,6 +48,7 @@ export const strings = {
     columns: { name: 'name', type: 'type', year: 'year' },
     /** a project without tags */
     noType: '—',
+    hint: 'double-click to open · arrows + enter work too',
   },
   achievements: {
     label: 'achievements',

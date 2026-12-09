@@ -109,7 +109,9 @@ function AppContent({ window, active }: WindowProps) {
   if (window.app === 'terminal') {
     return <Terminal windowId={window.id} active={active} />
   }
-  if (window.app === 'projects') return <Projects />
+  if (window.app === 'projects') {
+    return <Projects frame={window} active={active} />
+  }
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />
   if (window.app === 'contact') return <Contact frame={window} />

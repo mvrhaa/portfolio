@@ -31,3 +31,32 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.table:focus-visible {
+  outline: 1px solid var(--decor);
+  outline-offset: var(--space-1);
+}
+
+.row {
+  cursor: default;
+}
+
+/* the chosen folder, red like in a file manager, with an arrow at the end */
+.row[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.row[aria-selected='true'] td:last-child::after {
+  content: ' ▸';
+}
+
+.hint {
+  color: var(--dim);
+  font-size: var(--text-xs);
+}
