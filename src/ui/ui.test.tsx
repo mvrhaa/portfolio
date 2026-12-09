@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Button } from './Button'
+import { Button, ExternalButton } from './Button'
 import { Divider } from './Divider'
 import { Keycap } from './Keycap'
 import { Tag } from './Tag'
@@ -50,5 +50,14 @@ describe('ui primitives', () => {
 
     const button = screen.getByRole('button', { name: 'open full case' })
     expect(button).toHaveAttribute('type', 'button')
+  })
+
+  it('opens an external button in a new tab without an opener or referrer', () => {
+    render(<ExternalButton href="https://example.com/">live</ExternalButton>)
+
+    const link = screen.getByRole('link', { name: 'live' })
+    expect(link).toHaveAttribute('href', 'https://example.com/')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 })

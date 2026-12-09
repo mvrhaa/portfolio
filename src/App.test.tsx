@@ -1,9 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { strings } from '@/strings'
+import { useWindowStore } from '@/wm/windowStore'
 import App from './App'
 
 describe('App', () => {
+  beforeEach(() => {
+    useWindowStore.getState().resetWindows()
+    useWindowStore.setState({ seeded: false })
+  })
+
   it('starts on the boot screen with the emblem', () => {
     render(<App />)
 
@@ -63,5 +69,39 @@ describe('App', () => {
     expect(
       screen.getByRole('img', { name: strings.boot.emblem }),
     ).toBeInTheDocument()
+  })
+
+  it('opens a link to a project on the desktop with its card in front', () => {
+    window.history.replaceState(null, '', '/p/project-2')
+    render(<App />)
+
+    expect(screen.getByRole('main', { name: 'desktop' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'project-2 — case' }),
+    ).toBeInTheDocument()
+    const { windows, activeWindowId } = useWindowStore.getState()
+    const card = windows.find((window) => window.app === 'project')!
+    expect(card.id).toBe(activeWindowId)
+    expect(card.zIndex).toBe(
+      Math.max(...windows.map((window) => window.zIndex)),
+    )
+  })
+
+  it('plays the boot before a project with ?boot=1', () => {
+    window.history.replaceState(null, '', '/p/project-2?boot=1')
+    render(<App />)
+
+    expect(
+      screen.getByRole('img', { name: strings.boot.emblem }),
+    ).toBeInTheDocument()
+  })
+
+  it('says so when a link names no project', () => {
+    window.history.replaceState(null, '', '/p/project-99')
+    render(<App />)
+
+    expect(
+      screen.getByText('no such project:').parentElement,
+    ).toHaveTextContent('project-99')
   })
 })

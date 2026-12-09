@@ -28,6 +28,7 @@ The dev server runs at http://localhost:5173.
 | `npm run lint`         | run ESLint                             |
 | `npm run typecheck`    | run the TypeScript compiler, no output |
 | `npm test`             | run unit tests with Vitest             |
+| `npm run test:e2e`     | run end-to-end tests with Playwright   |
 | `npm run format`       | format all files with Prettier         |
 | `npm run format:check` | check formatting without writing       |
 

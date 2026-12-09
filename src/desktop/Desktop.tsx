@@ -1,11 +1,13 @@
 import {
+  type CSSProperties,
   useEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { desktopApps } from '@/apps/apps'
+import { desktopApps, windowTitle } from '@/apps/apps'
+import { useHistorySync } from '@/router/useHistorySync'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import { defaultWindows } from './defaultWindows'
@@ -23,6 +25,7 @@ export function Desktop() {
   const openWindow = useWindowStore((state) => state.openWindow)
   const focusWindow = useWindowStore((state) => state.focusWindow)
   const seedWindows = useWindowStore((state) => state.seedWindows)
+  const launching = useWindowStore((state) => state.launching)
   const [clock, setClock] = useState(() => formatClock(new Date()))
   const [startOpen, setStartOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
@@ -35,6 +38,8 @@ export function Desktop() {
   useEffect(() => {
     seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
   }, [seedWindows])
+  // after the seeding, so a link to a project opens its card on top
+  useHistorySync()
 
   const selecting = marquee !== null
   useEffect(() => {
@@ -263,10 +268,18 @@ export function Desktop() {
               type="button"
               className={styles.taskButton}
               data-active={window.id === activeWindowId}
+              data-launching={window.id in launching || undefined}
+              style={
+                window.id in launching
+                  ? ({
+                      '--launch-delay': `${launching[window.id]}ms`,
+                    } as CSSProperties)
+                  : undefined
+              }
               aria-pressed={window.id === activeWindowId}
               onClick={() => focusWindow(window.id)}
             >
-              {window.title}
+              {windowTitle(window.app, window.props)}
             </button>
           ))}
         </div>

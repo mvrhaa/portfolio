@@ -68,7 +68,7 @@ describe('Desktop', () => {
     useWindowStore.getState().openWindow('projects')
     render(<Desktop />)
 
-    const windowRegion = screen.getByRole('region', { name: 'projects' })
+    const windowRegion = screen.getByRole('region', { name: 'C:\\projects' })
     fireEvent.click(screen.getByRole('button', { name: 'maximize' }))
     expect(windowRegion.closest('article')).toHaveAttribute(
       'data-active',
@@ -84,7 +84,9 @@ describe('Desktop', () => {
     render(<Desktop />)
 
     // the empty bar next to the title, not the title text itself
-    const bar = screen.getByRole('heading', { name: 'projects' }).parentElement!
+    const bar = screen.getByRole('heading', {
+      name: 'C:\\projects',
+    }).parentElement!
     fireEvent.pointerDown(bar, { pointerId: 1, clientX: 600, clientY: 50 })
     fireEvent.pointerMove(bar, { pointerId: 1, clientX: 652, clientY: 190 })
     fireEvent.pointerUp(bar, { pointerId: 1, clientX: 652, clientY: 190 })
@@ -263,7 +265,7 @@ describe('Desktop', () => {
     expect(
       screen.getByRole('contentinfo', { name: 'Taskbar' }),
     ).toBeInTheDocument()
-    const projectButton = screen.getByRole('button', { name: 'projects' })
+    const projectButton = screen.getByRole('button', { name: 'C:\\projects' })
     fireEvent.click(projectButton)
 
     expect(projectButton).toHaveAttribute('aria-pressed', 'true')

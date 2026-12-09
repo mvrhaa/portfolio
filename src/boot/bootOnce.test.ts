@@ -18,6 +18,11 @@ describe('boot once', () => {
     expect(shouldShowBoot('?boot=1', localStorage)).toBe(true)
   })
 
+  it('skips the first boot for a link straight to a project', () => {
+    expect(shouldShowBoot('', localStorage, true)).toBe(false)
+    expect(shouldShowBoot('?boot=1', localStorage, true)).toBe(true)
+  })
+
   it('shows the boot when storage is blocked', () => {
     const blocked = {
       getItem() {

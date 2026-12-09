@@ -1,11 +1,10 @@
+import { sortProjects } from './projects'
 import { projectSchema, type Project } from './schema'
 
-type ProjectModule = () => Promise<{ default: unknown }>
-
-const projectModules = import.meta.glob('/content/projects/*/project.json', {
-  eager: false,
+const projectFiles = import.meta.glob('/content/projects/*/project.json', {
+  eager: true,
   import: 'default',
-}) as Record<string, ProjectModule>
+})
 
 export function createProjectRegistry(records: unknown[]): Project[] {
   const projects = records.map((record, index) => {
@@ -31,9 +30,11 @@ export function createProjectRegistry(records: unknown[]): Project[] {
   return projects
 }
 
-export async function loadProjectRegistry(): Promise<Project[]> {
-  const records = await Promise.all(
-    Object.values(projectModules).map(async (load) => load()),
-  )
-  return createProjectRegistry(records)
+/** Every folder in content/projects, in the order the site lists them. */
+export const projects: readonly Project[] = sortProjects(
+  createProjectRegistry(Object.values(projectFiles)),
+)
+
+export function findProject(slug: string): Project | undefined {
+  return projects.find((project) => project.slug === slug)
 }

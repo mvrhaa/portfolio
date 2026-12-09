@@ -2,6 +2,7 @@ import { useCallback, useEffect, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
+import { BootAreas } from './BootAreas'
 import { BootLog } from './BootLog'
 import { BootProgress } from './BootProgress'
 import { EMBLEM_COLS, EMBLEM_LINES, EMBLEM_MASK, EMBLEM_ROWS } from './emblem'
@@ -14,6 +15,7 @@ import styles from './BootScreen.module.css'
 const LOGO_PAUSE_MS = 250
 const LOG_STEP_MS = 350
 const steps = [LOGO_PAUSE_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
+const BOOT_MS = steps.reduce((sum, ms) => sum + ms, 0)
 
 const emblemSize = {
   '--cols': EMBLEM_COLS,
@@ -71,6 +73,11 @@ export function BootScreen({ onExit }: BootScreenProps) {
           mask={EMBLEM_MASK}
           label={strings.boot.emblem}
           className={styles.art}
+        />
+        {/* reduced motion skips the first, stacked frame too */}
+        <BootAreas
+          phase={reducedMotion ? 'ready' : state.phase}
+          durationMs={BOOT_MS}
         />
       </div>
       <div className={styles.text}>

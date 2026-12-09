@@ -1,0 +1,71 @@
+/* a folder listing: name, type and year in fixed columns, like a DIR */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  table-layout: fixed;
+}
+
+.table th {
+  padding: 0 var(--space-2) var(--space-2);
+  color: var(--dim);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table th:first-child {
+  width: 45%;
+}
+
+.table th:nth-child(2) {
+  width: 30%;
+}
+
+.table td {
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.table:focus-visible {
+  outline: 1px solid var(--decor);
+  outline-offset: var(--space-1);
+}
+
+.row {
+  cursor: default;
+}
+
+/* the chosen folder, red like in a file manager, with an arrow at the end */
+.row[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.row[aria-selected='true'] td:last-child::after {
+  content: ' ▸';
+}
+
+.hint {
+  color: var(--dim);
+  font-size: var(--text-xs);
+}
+
+/* not finished yet: still there to open, but grey */
+.row[data-status='in-progress'] {
+  color: var(--dim);
+}
+
+.row[data-status='in-progress'][aria-selected='true'] {
+  color: var(--on-accent);
+}

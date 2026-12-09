@@ -3,6 +3,13 @@ export const strings = {
     name: 'ruslan.murha',
     tagline: 'Portfolio · Warsaw, Poland',
     emblem: 'A crouching minotaur with long horns',
+    /** shown under the emblem: they spread apart while the boot runs */
+    areasLabel: 'what I do',
+    areas: [
+      { glyph: '守', label: 'Defend' },
+      { glyph: '築', label: 'Build' },
+      { glyph: '雲', label: 'Cloud' },
+    ],
     booting: 'booting…',
     ready: 'ready',
     progressLabel: 'boot progress',
@@ -33,6 +40,39 @@ export const strings = {
       ],
       ['Languages', 'Python, Java, SQL, Bash'],
     ],
+  },
+  projects: {
+    /** the explorer's title bar, upper-cased like every title */
+    title: 'C:\\projects',
+    label: 'projects',
+    columns: { name: 'name', type: 'type', year: 'year' },
+    /** a project without tags */
+    noType: '—',
+    /** an unfinished project: in the type column, with no year yet */
+    inProgress: 'in progress',
+    noYear: '—',
+    hint: 'double-click to open · arrows + enter work too',
+  },
+  /** the project card, one project at a time */
+  project: {
+    /** after the slug in the title bar: project-2 — case */
+    titleSuffix: '— case',
+    cover: 'cover of',
+    facts: { role: 'role', stack: 'stack', year: 'year' },
+    stackSeparator: ' · ',
+    notFound: 'no such project:',
+    openExplorer: 'open C:\\projects',
+    pager: 'other projects',
+    prev: '← prev',
+    prevLabel: 'previous project',
+    next: 'next →',
+    nextLabel: 'next project',
+    openFullCase: 'open full case',
+    backToCard: 'back to card',
+    loadingCase: 'loading the case…',
+    live: 'live',
+    repo: 'repo',
+    inProgress: 'in progress',
   },
   achievements: {
     label: 'achievements',

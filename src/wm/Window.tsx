@@ -3,6 +3,10 @@ import { About } from '@/apps/About'
 import { Achievements } from '@/apps/Achievements'
 import { Contact } from '@/apps/Contact'
 import { Mail } from '@/apps/Mail'
+import { ProjectCase } from '@/apps/ProjectCase'
+import { Projects } from '@/apps/Projects'
+import { isFullCase, projectSlug } from '@/apps/openProject'
+import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
@@ -25,6 +29,8 @@ export function Window({ window, active }: WindowProps) {
   const toggleMaximizeWindow = useWindowStore(
     (state) => state.toggleMaximizeWindow,
   )
+  const launchDelay = useWindowStore((state) => state.launching[window.id])
+  const finishLaunch = useWindowStore((state) => state.finishLaunch)
   const dragHandlers = useWindowDrag(window, frameRef)
   const resizeHandlers = useWindowResize(window)
 
@@ -39,6 +45,10 @@ export function Window({ window, active }: WindowProps) {
           height: window.height,
         }
   ) as CSSProperties
+  const launching = launchDelay !== undefined
+  if (launching) {
+    Object.assign(position, { '--launch-delay': `${launchDelay}ms` })
+  }
 
   function handleControl(control: 'minimize' | 'maximize' | 'close') {
     if (control === 'close') closeWindow(window.id)
@@ -58,6 +68,13 @@ export function Window({ window, active }: WindowProps) {
       // a minimized window stays mounted, so the terminal keeps its history
       hidden={window.minimized}
       data-active={active}
+      // seeded windows start hidden and pop up one by one after the boot
+      data-launching={launching || undefined}
+      onAnimationEnd={(event) => {
+        if (launching && event.target === event.currentTarget) {
+          finishLaunch(window.id)
+        }
+      }}
       aria-current={active ? 'true' : undefined}
       tabIndex={active ? 0 : -1}
       onFocus={() => {
@@ -68,7 +85,7 @@ export function Window({ window, active }: WindowProps) {
       }}
     >
       <WindowChrome
-        title={window.title}
+        title={windowTitle(window.app, window.props)}
         className={styles.chrome}
         bodyClassName={window.app === 'terminal' ? styles.bareBody : undefined}
         onControl={handleControl}
@@ -93,6 +110,18 @@ export function Window({ window, active }: WindowProps) {
 function AppContent({ window, active }: WindowProps) {
   if (window.app === 'terminal') {
     return <Terminal windowId={window.id} active={active} />
+  }
+  if (window.app === 'projects') {
+    return <Projects frame={window} active={active} />
+  }
+  if (window.app === 'project') {
+    return (
+      <ProjectCase
+        slug={projectSlug(window.props)}
+        full={isFullCase(window.props)}
+        active={active}
+      />
+    )
   }
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />

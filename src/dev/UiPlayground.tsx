@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button } from '@/ui/Button'
+import { Button, ExternalButton } from '@/ui/Button'
 import { Divider } from '@/ui/Divider'
 import { Keycap } from '@/ui/Keycap'
 import { Tag } from '@/ui/Tag'
@@ -118,8 +118,8 @@ export function UiPlayground() {
       <Section title="button">
         <p className={styles.row}>
           <Button variant="primary">open full case</Button>
-          <Button>live ↗</Button>
-          <Button>repo ↗</Button>
+          <ExternalButton href="https://example.com/">live</ExternalButton>
+          <ExternalButton href="https://example.com/">repo</ExternalButton>
         </p>
       </Section>
 
@@ -143,7 +143,9 @@ export function UiPlayground() {
               <Divider />
               <p className={styles.row}>
                 <Button variant="primary">open full case</Button>
-                <Button>live ↗</Button>
+                <ExternalButton href="https://example.com/">
+                  live
+                </ExternalButton>
               </p>
             </div>
           </WindowChrome>
