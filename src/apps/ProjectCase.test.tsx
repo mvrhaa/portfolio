@@ -192,4 +192,24 @@ describe('ProjectCase', () => {
       screen.getByRole('button', { name: 'back to card' }),
     ).toBeInTheDocument()
   })
+
+  it('links to the live project and its repo in a new tab', () => {
+    render(<ProjectCase slug="project-2" />)
+
+    for (const [name, href] of [
+      ['live', 'https://example.com/'],
+      ['repo', 'https://example.com/repo'],
+    ]) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
+
+  it('shows no live or repo link the project does not have', () => {
+    render(<ProjectCase slug="project-6" />)
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
 })

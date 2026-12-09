@@ -39,10 +39,11 @@ export const projectSchema = z.object({
   role: z.string().min(1),
   stack: z.array(z.string().min(1)).min(1),
   summary: z.string().min(1),
+  // http and https only: a javascript: link would run on this site
   links: z
     .object({
-      live: z.url().optional(),
-      repo: z.url().optional(),
+      live: z.httpUrl().optional(),
+      repo: z.httpUrl().optional(),
     })
     .default({}),
   cover: z.string().min(1),

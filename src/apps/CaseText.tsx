@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import Markdown from 'react-markdown'
 import styles from './CaseText.module.css'
 
@@ -16,9 +17,26 @@ export default function CaseText({ source }: CaseTextProps) {
 
   return (
     <div className={styles.text}>
-      <Markdown skipHtml components={{ h1: 'h4', h2: 'h4', h3: 'h5' }}>
+      <Markdown
+        skipHtml
+        components={{ h1: 'h4', h2: 'h4', h3: 'h5', a: CaseLink }}
+      >
         {body}
       </Markdown>
     </div>
+  )
+}
+
+/** A link to another site opens in a new tab and learns nothing about this one. */
+function CaseLink({ href, title, children }: ComponentProps<'a'>) {
+  const external = /^https?:\/\//i.test(href ?? '')
+  return external ? (
+    <a href={href} title={title} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ) : (
+    <a href={href} title={title}>
+      {children}
+    </a>
   )
 }

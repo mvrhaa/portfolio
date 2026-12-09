@@ -67,6 +67,8 @@ export const strings = {
     openFullCase: 'open full case',
     backToCard: 'back to card',
     loadingCase: 'loading the case…',
+    live: 'live',
+    repo: 'repo',
   },
   achievements: {
     label: 'achievements',

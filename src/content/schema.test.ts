@@ -93,4 +93,22 @@ describe('projectSchema', () => {
       }),
     )
   })
+
+  it('takes only http and https links', () => {
+    for (const live of [
+      'javascript:alert(1)',
+      'data:text/html,hi',
+      'ftp://x.y',
+    ]) {
+      expect(
+        projectSchema.safeParse({ ...validProject, links: { live } }).success,
+      ).toBe(false)
+    }
+    expect(
+      projectSchema.safeParse({
+        ...validProject,
+        links: { live: 'http://example.com', repo: 'https://example.com' },
+      }).success,
+    ).toBe(true)
+  })
 })

@@ -29,7 +29,7 @@ export type WindowLayout = {
 // every window opens to the right of the desktop icons (232px wide)
 export const windowLayouts: Record<string, WindowLayout> = {
   projects: { width: 720, height: 480, x: 248, y: 40 },
-  project: { width: 600, height: 620, x: 520, y: 24 },
+  project: { width: 600, height: 660, x: 520, y: 24 },
   experience: { width: 680, height: 440, x: 288, y: 72 },
   'about.txt': { width: 600, height: 420, x: 328, y: 104 },
   terminal: { width: 760, height: 480, x: 272, y: 56 },

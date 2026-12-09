@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { strings } from '@/strings'
-import { Button } from '@/ui/Button'
+import { Button, ExternalButton } from '@/ui/Button'
 import { useWindowStore } from '@/wm/windowStore'
 import { neighbourSlug, openProject, showFullCase } from './openProject'
 import styles from './ProjectCase.module.css'
@@ -62,6 +62,7 @@ export function ProjectCase({
   }
 
   const assets = createProjectAssets(project)
+  const { live, repo } = project.links
   const facts = [
     [text.facts.role, project.role],
     [text.facts.stack, project.stack.join(text.stackSeparator)],
@@ -89,11 +90,15 @@ export function ProjectCase({
           </div>
         ))}
       </dl>
-      {(assets.case || full) && (
+      {(assets.case || full || live || repo) && (
         <div className={styles.actions}>
-          <Button variant="primary" onClick={() => showFullCase(slug, !full)}>
-            {full ? text.backToCard : text.openFullCase}
-          </Button>
+          {(assets.case || full) && (
+            <Button variant="primary" onClick={() => showFullCase(slug, !full)}>
+              {full ? text.backToCard : text.openFullCase}
+            </Button>
+          )}
+          {live && <ExternalButton href={live}>{text.live}</ExternalButton>}
+          {repo && <ExternalButton href={repo}>{text.repo}</ExternalButton>}
         </div>
       )}
       {full && assets.case && (
