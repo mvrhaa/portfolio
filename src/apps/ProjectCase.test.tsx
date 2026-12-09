@@ -212,4 +212,13 @@ describe('ProjectCase', () => {
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
+
+  it('marks a project in progress next to its title', () => {
+    const { unmount } = render(<ProjectCase slug="project-6" />)
+    expect(screen.getByText('in progress')).toBeInTheDocument()
+    unmount()
+
+    render(<ProjectCase slug="project-2" />)
+    expect(screen.queryByText('in progress')).not.toBeInTheDocument()
+  })
 })

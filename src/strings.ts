@@ -48,6 +48,9 @@ export const strings = {
     columns: { name: 'name', type: 'type', year: 'year' },
     /** a project without tags */
     noType: '—',
+    /** an unfinished project: in the type column, with no year yet */
+    inProgress: 'in progress',
+    noYear: '—',
     hint: 'double-click to open · arrows + enter work too',
   },
   /** the project card, one project at a time */
@@ -69,6 +72,7 @@ export const strings = {
     loadingCase: 'loading the case…',
     live: 'live',
     repo: 'repo',
+    inProgress: 'in progress',
   },
   achievements: {
     label: 'achievements',

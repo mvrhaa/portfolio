@@ -30,10 +30,22 @@ describe('Projects', () => {
 
     expect(rows()).toHaveLength(projects.length)
     expect(rows().map((row) => row.textContent)).toEqual(
-      projects.map(
-        (project) => `${project.slug}/${project.tags[0]}${project.year}`,
+      projects.map((project) =>
+        project.status === 'in-progress'
+          ? `${project.slug}/in progress—`
+          : `${project.slug}/${project.tags[0]}${project.year}`,
       ),
     )
+  })
+
+  it('greys out a project in progress, with no type or year yet', () => {
+    render(<Projects />)
+
+    const row = rows()[projects.findIndex((p) => p.slug === 'project-6')]
+    expect(row).toHaveAttribute('data-status', 'in-progress')
+    expect(
+      [...row.querySelectorAll('td')].map((cell) => cell.textContent),
+    ).toEqual(['project-6/', 'in progress', '—'])
   })
 
   it('has name, type and year columns', () => {

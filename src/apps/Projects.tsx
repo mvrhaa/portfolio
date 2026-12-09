@@ -85,13 +85,23 @@ export function Projects({ frame, active = false }: ProjectsProps) {
                 rowRefs.current[index] = row
               }}
               className={styles.row}
+              data-status={project.status}
               aria-selected={index === selected}
               onClick={() => select(index)}
               onDoubleClick={() => open(index)}
             >
               <td>{project.slug}/</td>
-              <td>{project.tags[0] ?? text.noType}</td>
-              <td>{project.year}</td>
+              {project.status === 'in-progress' ? (
+                <>
+                  <td>{text.inProgress}</td>
+                  <td>{text.noYear}</td>
+                </>
+              ) : (
+                <>
+                  <td>{project.tags[0] ?? text.noType}</td>
+                  <td>{project.year}</td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

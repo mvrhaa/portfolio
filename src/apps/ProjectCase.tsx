@@ -3,6 +3,7 @@ import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { strings } from '@/strings'
 import { Button, ExternalButton } from '@/ui/Button'
+import { Tag } from '@/ui/Tag'
 import { useWindowStore } from '@/wm/windowStore'
 import { neighbourSlug, openProject, showFullCase } from './openProject'
 import styles from './ProjectCase.module.css'
@@ -79,7 +80,10 @@ export function ProjectCase({
         height={675}
       />
       <div>
-        <h3 className={styles.title}>{project.title}</h3>
+        <div className={styles.heading}>
+          <h3 className={styles.title}>{project.title}</h3>
+          {project.status === 'in-progress' && <Tag>{text.inProgress}</Tag>}
+        </div>
         <p className={styles.summary}>{project.summary}</p>
       </div>
       <dl className={styles.facts}>
