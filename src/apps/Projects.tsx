@@ -7,8 +7,8 @@ import {
 } from 'react'
 import { projects } from '@/content/registry'
 import { strings } from '@/strings'
-import type { WindowLayout } from '@/wm/windowStore'
-import { openProject } from './openProject'
+import { useWindowStore, type WindowLayout } from '@/wm/windowStore'
+import { openProject, projectSlug } from './openProject'
 import styles from './Projects.module.css'
 
 type ProjectsProps = {
@@ -21,10 +21,27 @@ type ProjectsProps = {
 /** C:\PROJECTS: every project folder as a row, read from content/projects. */
 export function Projects({ frame, active = false }: ProjectsProps) {
   const text = strings.projects
-  const [selected, setSelected] = useState(0)
+  const cardSlug = useWindowStore((state) =>
+    projectSlug(
+      state.windows.find((window) => window.app === 'project')?.props,
+    ),
+  )
+  const [selected, setSelected] = useState(() => Math.max(0, indexOf(cardSlug)))
+  const [followedSlug, setFollowedSlug] = useState(cardSlug)
   const tableRef = useRef<HTMLTableElement>(null)
   const rowRefs = useRef<(HTMLTableRowElement | null)[]>([])
   const rowId = useId()
+
+  // the selection follows the project card: a link, ← → or the terminal
+  // can change what it shows, and the list points at the same project
+  if (cardSlug !== followedSlug) {
+    setFollowedSlug(cardSlug)
+    if (indexOf(cardSlug) >= 0) setSelected(indexOf(cardSlug))
+  }
+
+  useEffect(() => {
+    rowRefs.current[selected]?.scrollIntoView?.({ block: 'nearest' })
+  }, [selected])
 
   useEffect(() => {
     const table = tableRef.current
@@ -32,11 +49,6 @@ export function Projects({ frame, active = false }: ProjectsProps) {
       table.focus({ preventScroll: true })
     }
   }, [active])
-
-  function select(index: number) {
-    setSelected(index)
-    rowRefs.current[index]?.scrollIntoView?.({ block: 'nearest' })
-  }
 
   function open(index: number) {
     const project = projects[index]
@@ -53,7 +65,7 @@ export function Projects({ frame, active = false }: ProjectsProps) {
     }
 
     if (event.key === 'Enter') open(selected)
-    else if (event.key in moves) select(moves[event.key])
+    else if (event.key in moves) setSelected(moves[event.key])
     else return
     event.preventDefault()
   }
@@ -87,7 +99,7 @@ export function Projects({ frame, active = false }: ProjectsProps) {
               className={styles.row}
               data-status={project.status}
               aria-selected={index === selected}
-              onClick={() => select(index)}
+              onClick={() => setSelected(index)}
               onDoubleClick={() => open(index)}
             >
               <td>{project.slug}/</td>
@@ -109,4 +121,8 @@ export function Projects({ frame, active = false }: ProjectsProps) {
       <p className={styles.hint}>{text.hint}</p>
     </div>
   )
+}
+
+function indexOf(slug: string) {
+  return projects.findIndex((project) => project.slug === slug)
 }

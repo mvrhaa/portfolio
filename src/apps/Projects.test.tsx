@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { projects } from '@/content/registry'
 import { useWindowStore } from '@/wm/windowStore'
+import { openProject } from './openProject'
 import { Projects } from './Projects'
 
 function rows() {
@@ -140,5 +141,42 @@ describe('Projects', () => {
     rerender(<Projects active />)
 
     expect(screen.getByRole('grid')).toHaveFocus()
+  })
+
+  it('starts on the project the card shows', () => {
+    openProject('project-4')
+    render(<Projects />)
+
+    expect(selectedRow()).toBe(rows()[3])
+  })
+
+  it('follows the card when it switches to another project', () => {
+    render(<Projects />)
+
+    act(() => {
+      openProject('project-5')
+    })
+    expect(selectedRow()).toBe(rows()[4])
+
+    act(() => {
+      openProject('project-2')
+    })
+    expect(selectedRow()).toBe(rows()[1])
+  })
+
+  it('keeps its own selection when the card closes', () => {
+    render(<Projects />)
+    act(() => {
+      openProject('project-3')
+    })
+    fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' })
+
+    act(() => {
+      const card = useWindowStore
+        .getState()
+        .windows.find((window) => window.app === 'project')!
+      useWindowStore.getState().closeWindow(card.id)
+    })
+    expect(selectedRow()).toBe(rows()[3])
   })
 })
