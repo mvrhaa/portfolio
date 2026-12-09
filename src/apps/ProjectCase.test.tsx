@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Desktop } from '@/desktop/Desktop'
 import { useWindowStore } from '@/wm/windowStore'
@@ -220,5 +220,33 @@ describe('ProjectCase', () => {
 
     render(<ProjectCase slug="project-2" />)
     expect(screen.queryByText('in progress')).not.toBeInTheDocument()
+  })
+
+  it('takes the keyboard from the explorer it was opened from', () => {
+    useWindowStore.getState().openWindow('projects')
+    render(<Desktop />)
+    const grid = screen.getByRole('grid', { name: 'projects' })
+    expect(grid).toHaveFocus()
+
+    fireEvent.keyDown(grid, { key: 'Enter' })
+
+    const card = screen.getByRole('region', { name: 'project-1 — case' })
+    expect(card).toContainElement(document.activeElement as HTMLElement)
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+    expect(grid).toHaveAttribute(
+      'aria-activedescendant',
+      within(grid).getAllByRole('row')[1].id,
+    )
+  })
+
+  it('leaves focus where it is when it is already inside the card', () => {
+    openProject('project-2')
+    const { rerender } = render(<ProjectCase slug="project-2" />)
+    const next = screen.getByRole('button', { name: 'next project' })
+    next.focus()
+
+    rerender(<ProjectCase slug="project-2" active />)
+
+    expect(next).toHaveFocus()
   })
 })

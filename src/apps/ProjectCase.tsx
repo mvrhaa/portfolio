@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { strings } from '@/strings'
@@ -30,6 +30,16 @@ export function ProjectCase({
   const project = findProject(slug)
   const prev = neighbourSlug(slug, -1)
   const next = neighbourSlug(slug, 1)
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  // in front, the card takes the keyboard from the window it was opened
+  // from, so ↑ ↓ and Enter stop reaching the explorer behind it
+  useEffect(() => {
+    const card = cardRef.current
+    if (active && card && !card.contains(document.activeElement)) {
+      card.focus({ preventScroll: true })
+    }
+  }, [active])
 
   useEffect(() => {
     if (!active || !prev || !next) return
@@ -49,7 +59,7 @@ export function ProjectCase({
 
   if (!project) {
     return (
-      <div className={styles.card}>
+      <div ref={cardRef} className={styles.card} tabIndex={-1}>
         <p>
           <span className={styles.dim}>{text.notFound}</span> {slug}
         </p>
@@ -71,7 +81,11 @@ export function ProjectCase({
   ]
 
   return (
-    <div className={full ? `${styles.card} ${styles.full}` : styles.card}>
+    <div
+      ref={cardRef}
+      className={full ? `${styles.card} ${styles.full}` : styles.card}
+      tabIndex={-1}
+    >
       <img
         className={styles.cover}
         src={assets.cover}
