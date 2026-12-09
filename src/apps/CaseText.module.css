@@ -1,0 +1,62 @@
+/* the case.md under a dashed line, read like a plain text file */
+.text {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--decor);
+}
+
+.text h4 {
+  margin-top: var(--space-3);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.text h5 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.text ul,
+.text ol {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: 2ch;
+}
+
+.text ul {
+  list-style: '- ';
+}
+
+.text li::marker {
+  color: var(--dim);
+}
+
+.text a {
+  color: var(--accent);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.text code {
+  padding: 0 var(--space-1);
+  background: var(--bg);
+}
+
+.text pre {
+  overflow-x: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--decor);
+  background: var(--bg);
+}
+
+.text pre code {
+  padding: 0;
+}
+
+.text blockquote {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--accent);
+  color: var(--dim);
+}

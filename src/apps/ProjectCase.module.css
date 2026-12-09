@@ -51,3 +51,15 @@
   padding-top: var(--space-3);
   border-top: 1px dashed var(--decor);
 }
+
+/* the full case fills the desktop; the text keeps a line length to read */
+.full {
+  max-width: 80ch;
+  margin-inline: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

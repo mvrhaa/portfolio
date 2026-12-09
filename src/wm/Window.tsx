@@ -5,7 +5,7 @@ import { Contact } from '@/apps/Contact'
 import { Mail } from '@/apps/Mail'
 import { ProjectCase } from '@/apps/ProjectCase'
 import { Projects } from '@/apps/Projects'
-import { projectSlug } from '@/apps/openProject'
+import { isFullCase, projectSlug } from '@/apps/openProject'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
@@ -115,7 +115,13 @@ function AppContent({ window, active }: WindowProps) {
     return <Projects frame={window} active={active} />
   }
   if (window.app === 'project') {
-    return <ProjectCase slug={projectSlug(window.props)} active={active} />
+    return (
+      <ProjectCase
+        slug={projectSlug(window.props)}
+        full={isFullCase(window.props)}
+        active={active}
+      />
+    )
   }
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />

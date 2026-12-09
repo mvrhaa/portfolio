@@ -64,6 +64,9 @@ export const strings = {
     prevLabel: 'previous project',
     next: 'next →',
     nextLabel: 'next project',
+    openFullCase: 'open full case',
+    backToCard: 'back to card',
+    loadingCase: 'loading the case…',
   },
   achievements: {
     label: 'achievements',

@@ -1,20 +1,29 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { strings } from '@/strings'
 import { Button } from '@/ui/Button'
 import { useWindowStore } from '@/wm/windowStore'
-import { neighbourSlug, openProject } from './openProject'
+import { neighbourSlug, openProject, showFullCase } from './openProject'
 import styles from './ProjectCase.module.css'
+
+// markdown is only needed once someone opens a full case
+const CaseText = lazy(() => import('./CaseText'))
 
 type ProjectCaseProps = {
   slug: string
   /** the card is the front window: ← and → flip through the projects */
   active?: boolean
+  /** the full case: the card and the story from case.md, maximized */
+  full?: boolean
 }
 
 /** The project card: cover, what it is, and the role, stack and year. */
-export function ProjectCase({ slug, active = false }: ProjectCaseProps) {
+export function ProjectCase({
+  slug,
+  active = false,
+  full = false,
+}: ProjectCaseProps) {
   const text = strings.project
   const openWindow = useWindowStore((state) => state.openWindow)
   const project = findProject(slug)
@@ -60,7 +69,7 @@ export function ProjectCase({ slug, active = false }: ProjectCaseProps) {
   ]
 
   return (
-    <div className={styles.card}>
+    <div className={full ? `${styles.card} ${styles.full}` : styles.card}>
       <img
         className={styles.cover}
         src={assets.cover}
@@ -80,6 +89,18 @@ export function ProjectCase({ slug, active = false }: ProjectCaseProps) {
           </div>
         ))}
       </dl>
+      {(assets.case || full) && (
+        <div className={styles.actions}>
+          <Button variant="primary" onClick={() => showFullCase(slug, !full)}>
+            {full ? text.backToCard : text.openFullCase}
+          </Button>
+        </div>
+      )}
+      {full && assets.case && (
+        <Suspense fallback={<p className={styles.dim}>{text.loadingCase}</p>}>
+          <CaseText source={assets.case} />
+        </Suspense>
+      )}
       {prev && next && projects.length > 1 && (
         <nav className={styles.pager} aria-label={text.pager}>
           <Button aria-label={text.prevLabel} onClick={() => openProject(prev)}>

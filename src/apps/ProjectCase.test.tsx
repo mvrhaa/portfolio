@@ -5,10 +5,14 @@ import { useWindowStore } from '@/wm/windowStore'
 import { neighbourSlug, openProject } from './openProject'
 import { ProjectCase } from './ProjectCase'
 
-function cardSlug() {
+function card() {
   return useWindowStore
     .getState()
-    .windows.find((window) => window.app === 'project')?.props?.slug
+    .windows.find((window) => window.app === 'project')
+}
+
+function cardSlug() {
+  return card()?.props?.slug
 }
 
 describe('neighbourSlug', () => {
@@ -132,5 +136,60 @@ describe('ProjectCase', () => {
       key: 'ArrowRight',
     })
     expect(cardSlug()).toBe('project-2')
+  })
+
+  it('opens the full case from case.md in a maximized window', async () => {
+    window.history.replaceState(null, '', '/p/project-2')
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'open full case' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 4, name: 'Problem' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('Project 2')).toHaveLength(1)
+    expect(card()).toEqual(
+      expect.objectContaining({
+        maximized: true,
+        props: { slug: 'project-2', full: true },
+      }),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'back to card' }))
+    expect(
+      screen.queryByRole('heading', { name: 'Problem' }),
+    ).not.toBeInTheDocument()
+    expect(card()).toEqual(
+      expect.objectContaining({
+        maximized: false,
+        props: { slug: 'project-2' },
+      }),
+    )
+  })
+
+  it('offers no full case for a project without case.md', () => {
+    render(<ProjectCase slug="project-1" />)
+
+    expect(
+      screen.queryByRole('button', { name: 'open full case' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('stays in the full case while flipping through projects', () => {
+    window.history.replaceState(null, '', '/p/project-2')
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'open full case' }))
+    fireEvent.click(screen.getByRole('button', { name: 'next project' }))
+
+    expect(card()).toEqual(
+      expect.objectContaining({
+        maximized: true,
+        props: { slug: 'project-3', full: true },
+      }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'back to card' }),
+    ).toBeInTheDocument()
   })
 })
