@@ -41,3 +41,13 @@
 .dim {
   color: var(--dim);
 }
+
+/* ← prev · 2 / 6 · next →, under a dashed line at the bottom of the card */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--decor);
+}

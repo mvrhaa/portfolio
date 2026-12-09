@@ -1,3 +1,4 @@
+import { projects } from '@/content/registry'
 import { useWindowStore, type WindowLayout } from '@/wm/windowStore'
 import { caseLayout } from './caseLayout'
 
@@ -15,4 +16,15 @@ export function openProject(slug: string, from?: WindowLayout) {
   const layout =
     from && caseLayout(from, globalThis.innerWidth, globalThis.innerHeight)
   return useWindowStore.getState().openWindow('project', { slug }, layout)
+}
+
+/**
+ * The project step places away in the list, going round from the last to
+ * the first and back; undefined for a slug that is not in the list.
+ */
+export function neighbourSlug(slug: string, step: number): string | undefined {
+  const index = projects.findIndex((project) => project.slug === slug)
+  if (index < 0) return undefined
+  const count = projects.length
+  return projects[(((index + step) % count) + count) % count].slug
 }

@@ -115,7 +115,7 @@ function AppContent({ window, active }: WindowProps) {
     return <Projects frame={window} active={active} />
   }
   if (window.app === 'project') {
-    return <ProjectCase slug={projectSlug(window.props)} />
+    return <ProjectCase slug={projectSlug(window.props)} active={active} />
   }
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />

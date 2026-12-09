@@ -59,6 +59,11 @@ export const strings = {
     stackSeparator: ' · ',
     notFound: 'no such project:',
     openExplorer: 'open C:\\projects',
+    pager: 'other projects',
+    prev: '← prev',
+    prevLabel: 'previous project',
+    next: 'next →',
+    nextLabel: 'next project',
   },
   achievements: {
     label: 'achievements',
