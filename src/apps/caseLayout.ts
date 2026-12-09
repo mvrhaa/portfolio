@@ -25,3 +25,23 @@ export function caseLayout(
 
   return { width, height, x, y }
 }
+
+/**
+ * Where a card opens by itself, from a link to a project: in the middle of
+ * the desktop, above the windows that open after the boot.
+ */
+export function centeredCaseLayout(
+  viewportWidth: number,
+  viewportHeight: number,
+): WindowLayout {
+  const deskHeight = viewportHeight - TASKBAR_HEIGHT
+  const width = Math.min(windowLayouts.project.width, viewportWidth)
+  const height = Math.min(windowLayouts.project.height, deskHeight)
+
+  return {
+    width,
+    height,
+    x: Math.round((viewportWidth - width) / 2),
+    y: Math.round((deskHeight - height) / 2),
+  }
+}

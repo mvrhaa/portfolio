@@ -7,6 +7,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { desktopApps, windowTitle } from '@/apps/apps'
+import { applyRoute } from '@/router/applyRoute'
+import { parseRoute } from '@/router/route'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import { defaultWindows } from './defaultWindows'
@@ -36,6 +38,8 @@ export function Desktop() {
 
   useEffect(() => {
     seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
+    // a link to a project opens its card over the starting windows
+    applyRoute(parseRoute(window.location.pathname))
   }, [seedWindows])
 
   const selecting = marquee !== null

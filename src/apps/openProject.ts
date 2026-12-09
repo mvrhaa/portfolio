@@ -1,6 +1,6 @@
 import { projects } from '@/content/registry'
 import { useWindowStore, type WindowLayout } from '@/wm/windowStore'
-import { caseLayout } from './caseLayout'
+import { caseLayout, centeredCaseLayout } from './caseLayout'
 
 /** The project a card window shows, from its props. */
 export function projectSlug(props?: Record<string, unknown>): string {
@@ -10,11 +10,14 @@ export function projectSlug(props?: Record<string, unknown>): string {
 /**
  * Shows a project in the project card. There is one card: when it is
  * already open it switches to this project and comes to the front. A new
- * card opens next to the window it was asked from, if there is one.
+ * card opens next to the window it was asked from, or in the middle of the
+ * desktop.
  */
 export function openProject(slug: string, from?: WindowLayout) {
-  const layout =
-    from && caseLayout(from, globalThis.innerWidth, globalThis.innerHeight)
+  const { innerWidth, innerHeight } = globalThis
+  const layout = from
+    ? caseLayout(from, innerWidth, innerHeight)
+    : centeredCaseLayout(innerWidth, innerHeight)
   return useWindowStore.getState().openWindow('project', { slug }, layout)
 }
 
