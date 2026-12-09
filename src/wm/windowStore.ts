@@ -8,7 +8,6 @@ export type DesktopWindow = {
   /** a short number for the terminal's ps and kill, never reused in a visit */
   pid: number
   app: string
-  title: string
   props?: Record<string, unknown>
   minimized: boolean
   maximized: boolean
@@ -153,7 +152,6 @@ export const useWindowStore = create<WindowStore>()(
                 id,
                 pid: state.nextPid,
                 app,
-                title: app,
                 props,
                 minimized: false,
                 maximized: false,
@@ -306,7 +304,7 @@ export const useWindowStore = create<WindowStore>()(
       name: 'murha-window-layout',
       // the layout lives for one visit only: a new visit starts clean
       storage: createJSONStorage(() => sessionStorage),
-      version: 1,
+      version: 2,
       partialize: (state) => ({
         windows: state.windows,
         activeWindowId: state.activeWindowId,
@@ -314,16 +312,18 @@ export const useWindowStore = create<WindowStore>()(
         nextPid: state.nextPid,
         seeded: state.seeded,
       }),
-      // version 0 saved windows without a pid
+      // version 0 saved windows without a pid; versions 0 and 1 saved a
+      // title too, which the title bar now works out from the app
       migrate: (persisted, version) => {
         const state = persisted as PersistedWindows
-        if (version > 0) return state
-
-        const windows = state.windows.map((window, index) => ({
-          ...window,
-          pid: index + 1,
-        }))
-        return { ...state, windows, nextPid: windows.length + 1 }
+        const windows = state.windows.map((saved, index) => {
+          const window: DesktopWindow & { title?: string } = { ...saved }
+          delete window.title
+          return version > 0 ? window : { ...window, pid: index + 1 }
+        })
+        return version > 0
+          ? { ...state, windows }
+          : { ...state, windows, nextPid: windows.length + 1 }
       },
     },
   ),

@@ -241,6 +241,30 @@ describe('window store', () => {
     expect(state.nextPid).toBe(3)
   })
 
+  it('drops the title that windows were saved with before', async () => {
+    const saved = { x: 0, y: 0, width: 1, height: 1, zIndex: 1 }
+    sessionStorage.setItem(
+      'murha-window-layout',
+      JSON.stringify({
+        version: 1,
+        state: {
+          windows: [{ ...saved, id: 'a', pid: 7, app: 'contact', title: 'x' }],
+          activeWindowId: 'a',
+          nextZIndex: 2,
+          nextPid: 8,
+          seeded: true,
+        },
+      }),
+    )
+
+    await useWindowStore.persist.rehydrate()
+
+    const [window] = useWindowStore.getState().windows
+    expect(window).not.toHaveProperty('title')
+    expect(window).toEqual(expect.objectContaining({ id: 'a', pid: 7 }))
+    expect(useWindowStore.getState().nextPid).toBe(8)
+  })
+
   it('forgets the layout on reboot, so the next desktop starts over', () => {
     useWindowStore.getState().openWindow('projects')
     forgetWindows()
