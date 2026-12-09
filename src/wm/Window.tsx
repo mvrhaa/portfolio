@@ -3,6 +3,8 @@ import { About } from '@/apps/About'
 import { Achievements } from '@/apps/Achievements'
 import { Contact } from '@/apps/Contact'
 import { Mail } from '@/apps/Mail'
+import { Projects } from '@/apps/Projects'
+import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
@@ -81,7 +83,7 @@ export function Window({ window, active }: WindowProps) {
       }}
     >
       <WindowChrome
-        title={window.title}
+        title={windowTitle(window.app)}
         className={styles.chrome}
         bodyClassName={window.app === 'terminal' ? styles.bareBody : undefined}
         onControl={handleControl}
@@ -107,6 +109,7 @@ function AppContent({ window, active }: WindowProps) {
   if (window.app === 'terminal') {
     return <Terminal windowId={window.id} active={active} />
   }
+  if (window.app === 'projects') return <Projects />
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />
   if (window.app === 'contact') return <Contact frame={window} />

@@ -1,0 +1,33 @@
+/* a folder listing: name, type and year in fixed columns, like a DIR */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  table-layout: fixed;
+}
+
+.table th {
+  padding: 0 var(--space-2) var(--space-2);
+  color: var(--dim);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table th:first-child {
+  width: 45%;
+}
+
+.table th:nth-child(2) {
+  width: 30%;
+}
+
+.table td {
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

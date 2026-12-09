@@ -1,3 +1,5 @@
+import { strings } from '@/strings'
+
 export type DesktopApp = {
   id: string
   label: string
@@ -14,6 +16,12 @@ export const desktopApps: readonly DesktopApp[] = [
   { id: 'contact', label: 'contact', glyph: '[]' },
   { id: 'achievements.txt', label: 'achievements.txt', glyph: '[]' },
 ]
+
+/** What the title bar and the taskbar button of an app's window say. */
+export function windowTitle(app: string): string {
+  if (app === 'projects') return strings.projects.title
+  return app
+}
 
 /** Finds an app by what someone typed: 'about.txt', 'about', 'projects/'… */
 export function resolveApp(name: string): DesktopApp | undefined {

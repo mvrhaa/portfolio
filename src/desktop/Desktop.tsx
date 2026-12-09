@@ -6,7 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { desktopApps } from '@/apps/apps'
+import { desktopApps, windowTitle } from '@/apps/apps'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
 import { defaultWindows } from './defaultWindows'
@@ -276,7 +276,7 @@ export function Desktop() {
               aria-pressed={window.id === activeWindowId}
               onClick={() => focusWindow(window.id)}
             >
-              {window.title}
+              {windowTitle(window.app)}
             </button>
           ))}
         </div>

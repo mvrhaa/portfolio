@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProjectAssets } from './assets'
-import { createProjectRegistry, loadProjectRegistry } from './registry'
+import { createProjectRegistry, findProject, projects } from './registry'
 
 const project = {
   slug: 'project-2',
@@ -57,15 +57,22 @@ describe('content/projects', () => {
     ),
   ].sort()
 
-  it('finds every project folder by itself, with no list in src/', async () => {
-    const projects = await loadProjectRegistry()
-
+  it('finds every project folder by itself, with no list in src/', () => {
     expect(projects.map((item) => item.slug).sort()).toEqual(folders)
   })
 
-  it('gives every project a cover from its own folder', async () => {
-    const projects = await loadProjectRegistry()
+  it('lists projects by their order', () => {
+    const orders = projects.map((item) => item.order)
 
+    expect(orders).toEqual([...orders].sort((a, b) => a - b))
+  })
+
+  it('finds a project by its slug', () => {
+    expect(findProject('project-2')?.title).toBe('Project 2')
+    expect(findProject('nope')).toBeUndefined()
+  })
+
+  it('gives every project a cover from its own folder', () => {
     for (const item of projects) {
       expect(createProjectAssets(item).cover).toContain(
         `/content/projects/${item.slug}/`,

@@ -41,6 +41,14 @@ export const strings = {
       ['Languages', 'Python, Java, SQL, Bash'],
     ],
   },
+  projects: {
+    /** the explorer's title bar, upper-cased like every title */
+    title: 'C:\\projects',
+    label: 'projects',
+    columns: { name: 'name', type: 'type', year: 'year' },
+    /** a project without tags */
+    noType: '—',
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',
