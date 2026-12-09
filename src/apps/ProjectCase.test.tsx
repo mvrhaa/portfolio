@@ -74,7 +74,7 @@ describe('ProjectCase', () => {
   })
 
   it('opens in its own window titled after the project', () => {
-    openProject('project-3')
+    window.history.replaceState(null, '', '/p/project-3')
     render(<Desktop />)
 
     expect(
@@ -89,7 +89,7 @@ describe('ProjectCase', () => {
   })
 
   it('flips to the next and the previous project with its buttons', () => {
-    openProject('project-2')
+    window.history.replaceState(null, '', '/p/project-2')
     render(<Desktop />)
 
     expect(screen.getByText('2 / 6')).toBeInTheDocument()
