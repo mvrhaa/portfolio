@@ -50,6 +50,16 @@ export const strings = {
     noType: '—',
     hint: 'double-click to open · arrows + enter work too',
   },
+  /** the project card, one project at a time */
+  project: {
+    /** after the slug in the title bar: project-2 — case */
+    titleSuffix: '— case',
+    cover: 'cover of',
+    facts: { role: 'role', stack: 'stack', year: 'year' },
+    stackSeparator: ' · ',
+    notFound: 'no such project:',
+    openExplorer: 'open C:\\projects',
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',

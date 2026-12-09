@@ -276,7 +276,7 @@ export function Desktop() {
               aria-pressed={window.id === activeWindowId}
               onClick={() => focusWindow(window.id)}
             >
-              {windowTitle(window.app)}
+              {windowTitle(window.app, window.props)}
             </button>
           ))}
         </div>

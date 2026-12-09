@@ -1,4 +1,5 @@
 import { strings } from '@/strings'
+import { projectSlug } from './openProject'
 
 export type DesktopApp = {
   id: string
@@ -18,8 +19,14 @@ export const desktopApps: readonly DesktopApp[] = [
 ]
 
 /** What the title bar and the taskbar button of an app's window say. */
-export function windowTitle(app: string): string {
+export function windowTitle(
+  app: string,
+  props?: Record<string, unknown>,
+): string {
   if (app === 'projects') return strings.projects.title
+  if (app === 'project') {
+    return `${projectSlug(props)} ${strings.project.titleSuffix}`
+  }
   return app
 }
 

@@ -3,7 +3,9 @@ import { About } from '@/apps/About'
 import { Achievements } from '@/apps/Achievements'
 import { Contact } from '@/apps/Contact'
 import { Mail } from '@/apps/Mail'
+import { ProjectCase } from '@/apps/ProjectCase'
 import { Projects } from '@/apps/Projects'
+import { projectSlug } from '@/apps/openProject'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { WindowChrome } from '@/ui/WindowChrome'
@@ -83,7 +85,7 @@ export function Window({ window, active }: WindowProps) {
       }}
     >
       <WindowChrome
-        title={windowTitle(window.app)}
+        title={windowTitle(window.app, window.props)}
         className={styles.chrome}
         bodyClassName={window.app === 'terminal' ? styles.bareBody : undefined}
         onControl={handleControl}
@@ -111,6 +113,9 @@ function AppContent({ window, active }: WindowProps) {
   }
   if (window.app === 'projects') {
     return <Projects frame={window} active={active} />
+  }
+  if (window.app === 'project') {
+    return <ProjectCase slug={projectSlug(window.props)} />
   }
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />

@@ -1,0 +1,43 @@
+.card {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+/* 16:9 like the covers, so the card does not jump while one loads */
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--decor);
+  background: var(--bg);
+  object-fit: cover;
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.summary {
+  margin-top: var(--space-2);
+}
+
+/* three columns, each under its own dashed line */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.fact {
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--fg);
+}
+
+.dim {
+  color: var(--dim);
+}
