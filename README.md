@@ -58,4 +58,4 @@ Every project has its own address, `/p/<slug>`, that opens the desktop with its 
 
 ## CI
 
-GitHub Actions runs lint, format check, typecheck, tests and build on every push to `main` and on every pull request.
+GitHub Actions runs lint, format check, typecheck, unit tests, content validation, build and the end-to-end tests on every push to `main` and on every pull request. The Playwright report is attached to every run as the `playwright-report` artifact.

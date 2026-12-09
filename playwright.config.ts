@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
+const preview = `npm run preview -- --port ${PORT} --strictPort`
 
 /*
  * End-to-end tests click through the production build, served the way
@@ -18,7 +19,8 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    // CI has just built dist/ in the step before; locally it is built here
+    command: process.env.CI ? preview : `npm run build && ${preview}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
