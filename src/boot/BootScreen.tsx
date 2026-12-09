@@ -4,6 +4,7 @@ import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
 import { BootAreas } from './BootAreas'
 import { BootLog } from './BootLog'
+import { bootLog } from './logEntries'
 import { BootProgress } from './BootProgress'
 import { EMBLEM_COLS, EMBLEM_LINES, EMBLEM_MASK, EMBLEM_ROWS } from './emblem'
 import { bootProgress } from './sequence'
@@ -14,7 +15,8 @@ import styles from './BootScreen.module.css'
 // like neofetch: the logo is printed in one go, then the info lines follow
 const LOGO_PAUSE_MS = 250
 const LOG_STEP_MS = 350
-const steps = [LOGO_PAUSE_MS, ...strings.boot.log.map(() => LOG_STEP_MS)]
+const log = bootLog()
+const steps = [LOGO_PAUSE_MS, ...log.map(() => LOG_STEP_MS)]
 const BOOT_MS = steps.reduce((sum, ms) => sum + ms, 0)
 
 const emblemSize = {
@@ -92,7 +94,7 @@ export function BootScreen({ onExit }: BootScreenProps) {
           </h1>
           <p className={styles.tagline}>{strings.boot.tagline}</p>
         </header>
-        <BootLog entries={strings.boot.log} shown={logShown} />
+        <BootLog entries={log} shown={logShown} />
         <button type="button" className={styles.prompt}>
           {strings.boot.pressAnyKey}
           <span className={styles.cursor} aria-hidden="true" />

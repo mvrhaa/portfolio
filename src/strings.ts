@@ -18,7 +18,8 @@ export const strings = {
     log: [
       { label: 'profile', status: 'OK' },
       { label: 'role: DevSecOps, CS student at PJATK', status: 'OK' },
-      { label: 'mounting /projects', status: '6 found' },
+      // {projects}: the number of folders in content/projects
+      { label: 'mounting /projects', status: '{projects} found' },
       { label: 'loading stack: aws docker linux python java', status: 'OK' },
     ],
   },
