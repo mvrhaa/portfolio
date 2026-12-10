@@ -295,8 +295,14 @@ describe('complete', () => {
   it('goes into projects/ to complete a project folder', () => {
     expect(complete('ls pro')).toEqual({ value: 'ls projects/', options: [] })
     expect(complete('open projects/')).toEqual({
-      value: 'open projects/project-',
+      value: 'open projects/',
       options: projects.map((project) => `projects/${project.slug}/`),
+    })
+    expect(complete('open projects/pro')).toEqual({
+      value: 'open projects/project-',
+      options: projects
+        .filter((project) => project.slug.startsWith('project-'))
+        .map((project) => `projects/${project.slug}/`),
     })
     expect(complete('open projects/project-2')).toEqual({
       value: 'open projects/project-2/',

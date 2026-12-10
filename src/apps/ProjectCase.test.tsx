@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { projects } from '@/content/registry'
 import { Desktop } from '@/desktop/Desktop'
 import { useWindowStore } from '@/wm/windowStore'
 import { neighbourSlug, openProject } from './openProject'
@@ -22,8 +23,10 @@ describe('neighbourSlug', () => {
   })
 
   it('goes round from the last to the first and back', () => {
-    expect(neighbourSlug('project-6', 1)).toBe('project-1')
-    expect(neighbourSlug('project-1', -1)).toBe('project-6')
+    const first = projects[0].slug
+    const last = projects[projects.length - 1].slug
+    expect(neighbourSlug(last, 1)).toBe(first)
+    expect(neighbourSlug(first, -1)).toBe(last)
   })
 
   it('has nothing for an unknown project', () => {
@@ -96,7 +99,12 @@ describe('ProjectCase', () => {
     window.history.replaceState(null, '', '/p/project-2')
     render(<Desktop />)
 
-    expect(screen.getByText('2 / 6')).toBeInTheDocument()
+    const position = projects.findIndex(
+      (project) => project.slug === 'project-2',
+    )
+    expect(
+      screen.getByText(`${position + 1} / ${projects.length}`),
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'next project' }))
     expect(cardSlug()).toBe('project-3')
     expect(
@@ -230,7 +238,9 @@ describe('ProjectCase', () => {
 
     fireEvent.keyDown(grid, { key: 'Enter' })
 
-    const card = screen.getByRole('region', { name: 'project-1 — case' })
+    const card = screen.getByRole('region', {
+      name: `${projects[0].slug} — case`,
+    })
     expect(card).toContainElement(document.activeElement as HTMLElement)
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
     expect(grid).toHaveAttribute(
