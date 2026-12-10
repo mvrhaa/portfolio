@@ -18,3 +18,10 @@ export function findView(name: string | undefined): View {
 }
 
 export type { ViewName }
+
+/** The view step places away, going round from the last to the first. */
+export function neighbourView(name: ViewName, step: number): View {
+  const index = views.findIndex((view) => view.name === name)
+  const count = views.length
+  return views[(((index + step) % count) + count) % count]
+}

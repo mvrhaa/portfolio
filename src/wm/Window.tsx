@@ -133,6 +133,7 @@ function AppContent({ window, active }: WindowProps) {
         <StatisticsWindow
           slug={statsSlug(window.props)}
           view={statsView(window.props)}
+          active={active}
         />
       </Suspense>
     )

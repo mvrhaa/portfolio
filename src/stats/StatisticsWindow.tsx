@@ -11,23 +11,27 @@ import {
   prepareCanvas,
   readPalette,
 } from './renderer'
+import { showStatsView } from './openStats'
 import { summaryLine } from './summary'
 import { useElementSize } from './useElementSize'
 import { useStats } from './useStats'
-import { findView } from './views'
-import type { Guide, ViewName } from './views/types'
+import { findView, neighbourView, views } from './views'
+import type { Guide, View, ViewName } from './views/types'
 import styles from './StatisticsWindow.module.css'
 
 type StatisticsWindowProps = {
   slug: string
-  /** the view to open with: clock when it is not given */
+  /** the view to show: clock when it is not given */
   view?: string
+  /** the front window: ← → and 1–4 switch the view */
+  active?: boolean
 }
 
 /** The git history of a project, drawn as points. */
 export default function StatisticsWindow({
   slug,
   view,
+  active = false,
 }: StatisticsWindowProps) {
   const text = strings.stats
   const state = useStats(slug)
@@ -40,7 +44,9 @@ export default function StatisticsWindow({
     )
   }
 
-  return <StatsPicture stats={state.stats} view={view} />
+  return (
+    <StatsPicture stats={state.stats} slug={slug} view={view} active={active} />
+  )
 }
 
 /** What is on the canvas now, where a morph to the next view starts. */
@@ -50,9 +56,17 @@ type Shown = {
   guides: readonly Guide[]
 }
 
-function StatsPicture({ stats, view }: { stats: Stats; view?: string }) {
+type StatsPictureProps = {
+  stats: Stats
+  slug: string
+  view?: string
+  active: boolean
+}
+
+function StatsPicture({ stats, slug, view, active }: StatsPictureProps) {
   const text = strings.stats
   const shown = findView(view)
+  const rootRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -132,11 +146,42 @@ function StatsPicture({ stats, view }: { stats: Stats; view?: string }) {
     return () => cancelAnimationFrame(frame)
   }, [layout, points, shown, width, height, reducedMotion])
 
+  // in front, the window takes the keyboard from the card it was opened
+  // from, so ← → switch views here instead of flipping projects there
+  useEffect(() => {
+    const root = rootRef.current
+    if (active && root && !root.contains(document.activeElement)) {
+      root.focus({ preventScroll: true })
+    }
+  }, [active])
+
+  useEffect(() => {
+    if (!active) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || isTyping(event.target)) return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      let next: View | undefined
+      if (event.key === 'ArrowLeft') next = neighbourView(shown.name, -1)
+      else if (event.key === 'ArrowRight') next = neighbourView(shown.name, 1)
+      else if (/^[1-9]$/.test(event.key)) next = views[Number(event.key) - 1]
+      if (!next) return
+      event.preventDefault()
+      showStatsView(slug, next.name)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [active, slug, shown])
+
   return (
-    <div className={styles.window}>
+    <div ref={rootRef} className={styles.window} tabIndex={-1}>
       <header className={styles.head}>
         <p>
-          <span className={styles.dim}>{text.prompt}</span>
+          <span className={styles.dim}>
+            {text.prompt} {text.viewFlag}
+          </span>{' '}
+          {shown.name}
         </p>
         <p className={styles.dim}>{text.views[shown.name].caption}</p>
       </header>
@@ -145,6 +190,20 @@ function StatsPicture({ stats, view }: { stats: Stats; view?: string }) {
         <canvas ref={canvasRef} className={styles.canvas} />
       </div>
       <footer className={styles.foot}>
+        <div className={styles.chips} role="group" aria-label={text.viewsLabel}>
+          {views.map((option, index) => (
+            <button
+              key={option.name}
+              type="button"
+              className={styles.chip}
+              aria-pressed={option.name === shown.name}
+              aria-keyshortcuts={String(index + 1)}
+              onClick={() => showStatsView(slug, option.name)}
+            >
+              {text.views[option.name].label}
+            </button>
+          ))}
+        </div>
         <Legend />
       </footer>
     </div>
@@ -164,5 +223,14 @@ function Legend() {
         {text.removed}
       </li>
     </ul>
+  )
+}
+
+/** Arrows and digits typed into a field stay there. */
+function isTyping(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   )
 }

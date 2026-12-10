@@ -65,3 +65,8 @@ export function openStats(slug: string, view?: string) {
   )
   return openWindow('stats', view ? { slug, view } : { slug }, layout)
 }
+
+/** Shows another view in the statistics window of a project. */
+export function showStatsView(slug: string, view: string) {
+  return useWindowStore.getState().openWindow('stats', { slug, view })
+}

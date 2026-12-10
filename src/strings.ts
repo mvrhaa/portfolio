@@ -82,6 +82,10 @@ export const strings = {
     /** the button on the project card */
     open: 'statistics',
     prompt: '$ signal',
+    /** after the prompt: $ signal --view clock */
+    viewFlag: '--view',
+    /** the row of view buttons under the picture */
+    viewsLabel: 'views: ← → or 1–4',
     loading: 'reading the git log…',
     missing: 'no statistics for',
     added: 'added',

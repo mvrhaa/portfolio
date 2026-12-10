@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useWindowStore } from '@/wm/windowStore'
-import { openStats, statsLayout, statsSlug, statsView } from './openStats'
+import {
+  openStats,
+  showStatsView,
+  statsLayout,
+  statsSlug,
+  statsView,
+} from './openStats'
 
 const card = { x: 900, y: 40, width: 600, height: 660 }
 
@@ -59,5 +65,19 @@ describe('openStats', () => {
   it('reads nothing from props that are not there', () => {
     expect(statsSlug(undefined)).toBe('')
     expect(statsView({ slug: 'murha-me' })).toBeUndefined()
+  })
+})
+
+describe('showStatsView', () => {
+  beforeEach(() => {
+    useWindowStore.getState().resetWindows()
+  })
+
+  it('changes the view of the open statistics', () => {
+    openStats('murha-me')
+    showStatsView('murha-me', 'modules')
+
+    const [stats] = useWindowStore.getState().windows
+    expect(stats.props).toEqual({ slug: 'murha-me', view: 'modules' })
   })
 })
