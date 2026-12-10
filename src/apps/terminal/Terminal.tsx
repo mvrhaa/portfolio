@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { openProject } from '@/apps/openProject'
 import { reboot } from '@/desktop/reboot'
+import { openStats } from '@/stats/openStats'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { useWindowStore } from '@/wm/windowStore'
@@ -60,6 +61,7 @@ function makeContext(
     terminalId,
     openApp: (app) => useWindowStore.getState().openWindow(app),
     openProject: (slug) => openProject(slug),
+    openStats: (slug, view) => openStats(slug, view),
     closeWindow: (id) => useWindowStore.getState().closeWindow(id),
     windows: processes,
     history: () => history,

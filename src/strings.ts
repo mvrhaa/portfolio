@@ -156,6 +156,10 @@ export const strings = {
     isDirectory: "is a directory, try 'open'",
     notText: "is not a text file, try 'open'",
     noSuchWindow: 'no such window, see ps',
+    missingProject: 'missing project, e.g.',
+    /** after the slug: project-2: no stats.json, see ls project-2 */
+    noStats: 'no stats.json, see ls',
+    noSuchView: 'no such view, try',
     missingTarget: 'missing pid or name, e.g.',
     noManual: 'no help for',
     noSuchEvent: 'event not found, see history',
@@ -203,8 +207,9 @@ export const strings = {
         details: [
           'With no name, lists everything on the desktop. Folders end with a slash. Every name works with open, text files also with cat.',
           'ls projects lists the project folders; open one with open.',
+          'ls <project> lists the files in one. A project with stats.json has statistics: see stats.',
         ],
-        examples: ['ls', 'ls projects'],
+        examples: ['ls', 'ls projects', 'ls murha-me'],
       },
       open: {
         usage: 'open <file…>',
@@ -252,6 +257,15 @@ export const strings = {
           'Takes numbers from ps or names from ls, as many as you like. Killing this terminal closes it, same as exit.',
         ],
         examples: ['kill 2', 'kill about.txt contact', 'kill 1|terminal'],
+      },
+      stats: {
+        usage: 'stats <project> [--view <name>]',
+        summary: 'draw the git history of a project',
+        details: [
+          'Opens the statistics window: every point is two or three changed lines, white added, red removed.',
+          'The views are clock, timeline, modules and lanes; ← → and 1–4 switch them in the window. Tab completes the projects that have statistics.',
+        ],
+        examples: ['stats murha-me', 'stats murha-me --view lanes'],
       },
       history: {
         usage: 'history',
