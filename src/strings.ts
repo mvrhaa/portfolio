@@ -89,6 +89,7 @@ export const strings = {
     /** what each view shows, on the right above the picture */
     views: {
       clock: { label: 'clock', caption: 'commits by hour of day' },
+      timeline: { label: 'timeline', caption: 'activity over time' },
     },
   },
   achievements: {

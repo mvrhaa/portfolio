@@ -1,8 +1,12 @@
 import { clockLayout } from './clock'
+import { timelineLayout } from './timeline'
 import type { View, ViewName } from './types'
 
 /** Every view, in the order ← and → go through them. */
-export const views: readonly View[] = [{ name: 'clock', layout: clockLayout }]
+export const views: readonly View[] = [
+  { name: 'clock', layout: clockLayout },
+  { name: 'timeline', layout: timelineLayout },
+]
 
 /** A view by name, or the first one for a name it does not know. */
 export function findView(name: string | undefined): View {
