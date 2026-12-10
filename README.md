@@ -20,19 +20,20 @@ The dev server runs at http://localhost:5173.
 
 ## Scripts
 
-| Command                         | What it does                                    |
-| ------------------------------- | ----------------------------------------------- |
-| `npm run dev`                   | start the dev server                            |
-| `npm run build`                 | typecheck and build into `dist/`                |
-| `npm run preview`               | serve the production build locally              |
-| `npm run lint`                  | run ESLint                                      |
-| `npm run typecheck`             | run the TypeScript compiler, no output          |
-| `npm test`                      | run unit tests with Vitest                      |
-| `npm run test:e2e`              | run end-to-end tests with Playwright            |
-| `npm run validate-content`      | check every project.json and text in `content/` |
-| `npm run new:project -- <slug>` | start a project folder from `templates/project` |
-| `npm run format`                | format all files with Prettier                  |
-| `npm run format:check`          | check formatting without writing                |
+| Command                          | What it does                                    |
+| -------------------------------- | ----------------------------------------------- |
+| `npm run dev`                    | start the dev server                            |
+| `npm run build`                  | typecheck and build into `dist/`                |
+| `npm run preview`                | serve the production build locally              |
+| `npm run lint`                   | run ESLint                                      |
+| `npm run typecheck`              | run the TypeScript compiler, no output          |
+| `npm test`                       | run unit tests with Vitest                      |
+| `npm run test:e2e`               | run end-to-end tests with Playwright            |
+| `npm run validate-content`       | check every project.json and text in `content/` |
+| `npm run new:project -- <slug>`  | start a project folder from `templates/project` |
+| `npm run stats -- <slug> <repo>` | write a project's `stats.json` from its git log |
+| `npm run format`                 | format all files with Prettier                  |
+| `npm run format:check`           | check formatting without writing                |
 
 The first `npm run test:e2e` needs a browser: `npx playwright install chromium`.
 

@@ -6,3 +6,5 @@ playwright-report
 blob-report
 package-lock.json
 .tsupgrader
+# written by npm run stats, a commit per line
+content/projects/*/stats.json

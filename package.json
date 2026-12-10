@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "new:project": "tsx scripts/new-project.ts",
+    "stats": "tsx scripts/git-stats.ts",
     "typecheck": "tsc -b",
     "validate-content": "tsx scripts/validate-content.ts",
     "test": "vitest run",
