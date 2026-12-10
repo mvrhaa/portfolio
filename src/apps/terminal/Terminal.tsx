@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
+import { openProject } from '@/apps/openProject'
 import { reboot } from '@/desktop/reboot'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
@@ -58,6 +59,7 @@ function makeContext(
   return {
     terminalId,
     openApp: (app) => useWindowStore.getState().openWindow(app),
+    openProject: (slug) => openProject(slug),
     closeWindow: (id) => useWindowStore.getState().closeWindow(id),
     windows: processes,
     history: () => history,

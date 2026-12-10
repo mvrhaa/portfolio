@@ -1,4 +1,5 @@
 import { desktopApps, resolveApp } from '@/apps/apps'
+import { findProject, projects } from '@/content/registry'
 import { about } from '@/content/texts'
 import { strings } from '@/strings'
 import { formatUptime, systemInfo, systemTitle } from './system'
@@ -22,6 +23,7 @@ export type CommandContext = {
   /** the window this terminal is in */
   terminalId: string
   openApp: (app: string) => void
+  openProject: (slug: string) => void
   closeWindow: (id: string) => void
   windows: () => readonly Process[]
   /** what was typed in this terminal, oldest first, this command included */
@@ -91,7 +93,13 @@ export const commands: readonly Command[] = [
   },
   {
     name: 'ls',
-    run: () => print(text(desktopApps.map((app) => app.label).join('  '))),
+    completes: 'file',
+    run: (args) => {
+      if (args.length === 0) {
+        return print(text(desktopApps.map((app) => app.label).join('  ')))
+      }
+      return print(...args.map(listFile))
+    },
   },
   {
     name: 'open',
@@ -103,7 +111,9 @@ export const commands: readonly Command[] = [
       const lines: TerminalLine[] = []
       for (const name of args) {
         const app = resolveApp(name)
+        const project = app ? undefined : resolveProject(name)
         if (app) context.openApp(app.id)
+        else if (project) context.openProject(project)
         else lines.push(error(`open: ${name}: ${t.noSuchFile}`))
       }
       return print(...lines)
@@ -259,8 +269,39 @@ function manual(command: Command): TerminalLine[] {
   return lines
 }
 
+/** The projects folder, as ls prints it: projects/ */
+const PROJECTS_DIR = desktopApps.find((app) => app.id === 'projects')!.label
+
+/**
+ * A project by its folder, the way a shell would take it: project-2,
+ * project-2/ or projects/project-2. Read from content/projects, so a new
+ * project works here without touching the terminal.
+ */
+function resolveProject(name: string): string | undefined {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(new RegExp(`^${PROJECTS_DIR}`), '')
+    .replace(/\/+$/, '')
+  return findProject(slug)?.slug
+}
+
+function listFile(name: string): TerminalLine {
+  const app = resolveApp(name)
+  if (app?.id === 'projects') {
+    return text(projects.map((project) => `${project.slug}/`).join('  '))
+  }
+  if (app) return text(app.label)
+
+  const project = resolveProject(name)
+  if (project) return text(`${project}/`)
+  return error(`ls: ${name}: ${t.noSuchFile}`)
+}
+
 function catFile(name: string): TerminalLine[] {
   const app = resolveApp(name)
+  const project = app ? undefined : resolveProject(name)
+  if (project) return [error(`${project}/: ${t.isDirectory}`)]
   if (!app) return [error(`${name}: ${t.noSuchFile}`)]
   if (app.folder) return [error(`${app.label}: ${t.isDirectory}`)]
   if (app.id === 'about.txt') return aboutLines()
@@ -344,7 +385,7 @@ function runOne(
 }
 
 /**
- * After open, cat, grep or kill a | that is followed by a name rather than
+ * After ls, open, cat, grep or kill a | that is followed by a name rather than
  * a command lists one more name, as the usage reads: kill 1|terminal
  * closes both windows instead of piping into a command that does not exist.
  */
@@ -444,17 +485,22 @@ export function complete(
   const kind = findCommand(parts[0])?.completes
   if (!kind) return { value: input, options: [] }
 
+  const word = parts.at(-1) ?? ''
   const candidates = {
-    file: desktopApps.map((app) => app.label),
+    file: fileNames(word),
     command: commandNames,
     window: openWindows,
   }[kind]
   const head = parts.slice(0, -1).join(' ')
-  return completeWord(
-    parts.at(-1) ?? '',
-    candidates,
-    (word) => `${head} ${word}`,
-  )
+  return completeWord(word, candidates, (match) => `${head} ${match}`)
+}
+
+/** Names on the desktop, or the project folders once inside projects/. */
+function fileNames(word: string): string[] {
+  if (word.startsWith(PROJECTS_DIR)) {
+    return projects.map((project) => `${PROJECTS_DIR}${project.slug}/`)
+  }
+  return desktopApps.map((app) => app.label)
 }
 
 function completeWord(

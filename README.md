@@ -20,33 +20,42 @@ The dev server runs at http://localhost:5173.
 
 ## Scripts
 
-| Command                | What it does                           |
-| ---------------------- | -------------------------------------- |
-| `npm run dev`          | start the dev server                   |
-| `npm run build`        | typecheck and build into `dist/`       |
-| `npm run preview`      | serve the production build locally     |
-| `npm run lint`         | run ESLint                             |
-| `npm run typecheck`    | run the TypeScript compiler, no output |
-| `npm test`             | run unit tests with Vitest             |
-| `npm run test:e2e`     | run end-to-end tests with Playwright   |
-| `npm run format`       | format all files with Prettier         |
-| `npm run format:check` | check formatting without writing       |
+| Command                         | What it does                                    |
+| ------------------------------- | ----------------------------------------------- |
+| `npm run dev`                   | start the dev server                            |
+| `npm run build`                 | typecheck and build into `dist/`                |
+| `npm run preview`               | serve the production build locally              |
+| `npm run lint`                  | run ESLint                                      |
+| `npm run typecheck`             | run the TypeScript compiler, no output          |
+| `npm test`                      | run unit tests with Vitest                      |
+| `npm run test:e2e`              | run end-to-end tests with Playwright            |
+| `npm run validate-content`      | check every project.json and text in `content/` |
+| `npm run new:project -- <slug>` | start a project folder from `templates/project` |
+| `npm run format`                | format all files with Prettier                  |
+| `npm run format:check`          | check formatting without writing                |
+
+The first `npm run test:e2e` needs a browser: `npx playwright install chromium`.
 
 ## Project structure
 
 ```
 content/      projects and texts as data
+templates/    the folder new:project copies
 scripts/      build and content scripts
 deploy/       server and nginx configs
+e2e/          end-to-end tests (Playwright)
 src/
   boot/       boot screen
   desktop/    desktop, icons, taskbar
   wm/         window manager
-  apps/       windows: projects, about, contact, terminal
+  apps/       windows: projects, project card, about, contact, terminal
+  router/     /p/<slug> links and the browser history
   demos/      project demos
   content/    content schema and registry
 ```
 
+Every project has its own address, `/p/<slug>`, that opens the desktop with its card in front.
+
 ## CI
 
-GitHub Actions runs lint, format check, typecheck, tests and build on every push to `main` and on every pull request.
+GitHub Actions runs lint, format check, typecheck, unit tests, content validation, build and the end-to-end tests on every push to `main` and on every pull request. The Playwright report is attached to every run as the `playwright-report` artifact.

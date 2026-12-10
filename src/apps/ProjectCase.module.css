@@ -5,6 +5,11 @@
   line-height: var(--leading);
 }
 
+/* focused only to take the keyboard; its buttons show their own focus */
+.card:focus {
+  outline: none;
+}
+
 /* 16:9 like the covers, so the card does not jump while one loads */
 .cover {
   display: block;

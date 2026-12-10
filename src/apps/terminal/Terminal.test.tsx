@@ -161,4 +161,16 @@ describe('Terminal', () => {
 
     expect(log()).toBeEmptyDOMElement()
   })
+
+  it('opens a project card by its folder name', () => {
+    renderReady()
+
+    type('open project-3')
+
+    expect(
+      useWindowStore
+        .getState()
+        .windows.find((window) => window.app === 'project'),
+    ).toEqual(expect.objectContaining({ props: { slug: 'project-3' } }))
+  })
 })
