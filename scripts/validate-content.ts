@@ -1,6 +1,6 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
-import { projectSchema, textSchemas } from '../src/content/schema'
+import { projectSchema, statsSchema, textSchemas } from '../src/content/schema'
 
 export async function validateContent(projectsDirectory: string) {
   const entries = await readdir(projectsDirectory, { withFileTypes: true })
@@ -63,6 +63,11 @@ export async function validateContent(projectsDirectory: string) {
       )
     }
 
+    const statsError = await validateStats(
+      resolve(projectDirectory, 'stats.json'),
+    )
+    if (statsError) errors.push(`${directory.name}/stats.json: ${statsError}`)
+
     if (slugs.has(result.data.slug)) {
       errors.push(
         `${directory.name}/project.json: duplicate slug "${result.data.slug}"`,
@@ -76,6 +81,24 @@ export async function validateContent(projectsDirectory: string) {
   }
 
   return projectDirectories.length
+}
+
+/** stats.json is optional; when it is there it must match the schema. */
+async function validateStats(path: string): Promise<string | undefined> {
+  if (!(await fileExists(path))) return undefined
+
+  let record: unknown
+  try {
+    record = JSON.parse(await readFile(path, 'utf8'))
+  } catch (error) {
+    return `invalid JSON: ${error instanceof Error ? error.message : String(error)}`
+  }
+
+  const result = statsSchema.safeParse(record)
+  if (result.success) return undefined
+  return result.error.issues
+    .map((issue) => `${issue.path.join('.') || 'stats'}: ${issue.message}`)
+    .join('; ')
 }
 
 async function fileExists(path: string) {

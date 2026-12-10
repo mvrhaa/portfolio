@@ -101,6 +101,38 @@ describe('validateContent', () => {
     )
   })
 
+  it('accepts a valid stats.json next to the project', async () => {
+    const root = await createProjectDirectory('project-one', validProject)
+    await writeFile(
+      join(root, 'project-one', 'stats.json'),
+      JSON.stringify({
+        from: '2026-12-06T12:59:56+01:00',
+        folders: ['boot/'],
+        types: ['ts'],
+        commits: [[0, [[0, 0, 3, 1]]]],
+      }),
+    )
+
+    await expect(validateContent(root)).resolves.toBe(1)
+  })
+
+  it('rejects a broken stats.json with the file path in the error', async () => {
+    const root = await createProjectDirectory('project-one', validProject)
+    await writeFile(
+      join(root, 'project-one', 'stats.json'),
+      JSON.stringify({
+        from: 'yesterday',
+        folders: [],
+        types: [],
+        commits: [],
+      }),
+    )
+
+    await expect(validateContent(root)).rejects.toThrow(
+      /project-one\/stats\.json: from:/,
+    )
+  })
+
   it('accepts a project made by new:project as it is', async () => {
     const root = await mkdtemp(join(tmpdir(), 'portfolio-content-'))
     tempDirectories.push(root)

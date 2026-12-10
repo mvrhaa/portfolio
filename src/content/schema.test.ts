@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { projectSchema } from './schema'
+import { projectSchema, statsSchema } from './schema'
 
 const validProject = {
   slug: 'project-2',
@@ -110,5 +110,51 @@ describe('projectSchema', () => {
         links: { live: 'http://example.com', repo: 'https://example.com' },
       }).success,
     ).toBe(true)
+  })
+})
+
+const validStats = {
+  from: '2026-12-06T12:59:56+01:00',
+  folders: ['boot/', 'misc'],
+  types: ['ts', 'other'],
+  commits: [
+    [0, [[0, 0, 120, 4]]],
+    [12, [[1, 1, 18, 9]]],
+  ],
+}
+
+describe('statsSchema', () => {
+  it('parses a valid stats.json', () => {
+    expect(statsSchema.parse(validStats)).toEqual(validStats)
+  })
+
+  it('needs the time zone of the first commit', () => {
+    expect(() =>
+      statsSchema.parse({ ...validStats, from: '2026-12-06 12:59' }),
+    ).toThrow()
+  })
+
+  it('rejects a folder or type that is not in the lists', () => {
+    const result = statsSchema.safeParse({
+      ...validStats,
+      commits: [[0, [[2, 0, 1, 0]]]],
+    })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].path).toEqual(['commits', 0, 1, 0])
+  })
+
+  it('rejects commits out of order and negative numbers', () => {
+    expect(
+      statsSchema.safeParse({
+        ...validStats,
+        commits: [validStats.commits[1], validStats.commits[0]],
+      }).success,
+    ).toBe(false)
+    expect(
+      statsSchema.safeParse({
+        ...validStats,
+        commits: [[0, [[0, 0, -1, 0]]]],
+      }).success,
+    ).toBe(false)
   })
 })

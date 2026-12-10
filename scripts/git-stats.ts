@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { access, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
+import { statsSchema, type Stats } from '../src/content/schema'
 
 /** One file of a commit: how many of its lines were added and removed. */
 export type FileChange = { path: string; added: number; removed: number }
@@ -10,22 +11,6 @@ export type LogCommit = { date: string; changes: FileChange[] }
 
 /** [folder, type, lines added, lines removed], by index into the lists */
 export type StatsChange = [number, number, number, number]
-
-/** [minutes after from, the changes of the commit] */
-export type StatsCommit = [number, StatsChange[]]
-
-/**
- * content/projects/<slug>/stats.json: the history of a repository as times
- * and numbers only. No messages, authors or emails, so a private
- * repository can be shown too.
- */
-export type Stats = {
-  /** the first commit, with its time zone offset */
-  from: string
-  folders: string[]
-  types: string[]
-  commits: StatsCommit[]
-}
 
 export const ROOT_FOLDER = 'root'
 export const MISC_FOLDER = 'misc'
@@ -271,7 +256,7 @@ export async function writeStats(
     )
   }
 
-  const stats = buildStats(await readLog(repo))
+  const stats = statsSchema.parse(buildStats(await readLog(repo)))
   const path = resolve(projectDirectory, 'stats.json')
   await writeFile(path, formatStats(stats))
   return { path, stats }
