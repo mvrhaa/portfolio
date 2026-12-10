@@ -91,6 +91,7 @@ export const strings = {
       clock: { label: 'clock', caption: 'commits by hour of day' },
       timeline: { label: 'timeline', caption: 'activity over time' },
       modules: { label: 'modules', caption: 'lines by folder' },
+      lanes: { label: 'lanes', caption: 'file types over time' },
     },
   },
   achievements: {

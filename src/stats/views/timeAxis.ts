@@ -8,8 +8,10 @@ export const PAUSE_MINUTES = 180
 const MIN_SPAN_MINUTES = 45
 /** the width of a folded pause */
 export const BREAK_WIDTH = 18
-/** labels closer than this to the one before are left out */
-const LABEL_SPACING = 96
+/** a label closer than this to the end of the one before is left out */
+const LABEL_SPACING = 18
+/** about how wide dec 06 12:59 is in the labels' font */
+const LABEL_WIDTH = 78
 
 type Segment = {
   start: number
@@ -86,7 +88,8 @@ export function timeAxisGuides(
 ): Guide[] {
   const clock = wallClock(stats)
   const guides: Guide[] = []
-  let lastLabel = -Infinity
+  const end = axis.segments.at(-1)?.x1 ?? 0
+  let lastLabelEnd = -Infinity
 
   axis.segments.forEach((segment, index) => {
     guides.push(
@@ -103,14 +106,17 @@ export function timeAxisGuides(
         baseline: 'middle',
       })
     }
-    if (segment.x0 - lastLabel >= LABEL_SPACING) {
-      lastLabel = segment.x0
+    // a label near the end keeps inside the picture, ending where the axis does
+    const fits = segment.x0 + LABEL_WIDTH <= end
+    const start = fits ? segment.x0 : end - LABEL_WIDTH
+    if (start - lastLabelEnd >= LABEL_SPACING) {
+      lastLabelEnd = start + LABEL_WIDTH
       guides.push({
         kind: 'text',
-        x: segment.x0,
+        x: fits ? segment.x0 : end,
         y: y + 8,
         text: formatDayTime(clock(segment.start)),
-        align: 'left',
+        align: fits ? 'left' : 'right',
         baseline: 'top',
       })
     }
