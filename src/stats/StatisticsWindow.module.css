@@ -113,3 +113,35 @@
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* the point under the pointer, ringed */
+.marker {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--fg);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* what that point is, in the top left corner of the picture */
+.readout {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-1);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+/* read out to screen readers, never shown */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import type { Stats } from '@/content/schema'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
@@ -12,6 +19,7 @@ import {
   readPalette,
 } from './renderer'
 import { showStatsView } from './openStats'
+import { describeStats, pointGrid, readout } from './readout'
 import { summaryLine } from './summary'
 import { useElementSize } from './useElementSize'
 import { useStats } from './useStats'
@@ -73,6 +81,8 @@ function StatsPicture({ stats, slug, view, active }: StatsPictureProps) {
   const onCanvas = useRef<Shown | null>(null)
   const { width, height } = useElementSize(stageRef)
   const points = useMemo(() => buildPoints(stats), [stats])
+  const [hovered, setHovered] = useState(-1)
+  const summaryId = useId()
   // a minimized window is 0 × 0: nothing is laid out or drawn
   const layout = useMemo(
     () =>
@@ -146,6 +156,25 @@ function StatsPicture({ stats, slug, view, active }: StatsPictureProps) {
     return () => cancelAnimationFrame(frame)
   }, [layout, points, shown, width, height, reducedMotion])
 
+  const findPoint = useMemo(
+    () => (layout ? pointGrid(layout.positions) : null),
+    [layout],
+  )
+
+  function hover(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!findPoint) return
+    const box = event.currentTarget.getBoundingClientRect()
+    setHovered(findPoint(event.clientX - box.left, event.clientY - box.top))
+  }
+
+  const marker =
+    layout && hovered >= 0 && hovered < points.count
+      ? {
+          left: layout.positions[2 * hovered],
+          top: layout.positions[2 * hovered + 1],
+        }
+      : undefined
+
   // in front, the window takes the keyboard from the card it was opened
   // from, so ← → switch views here instead of flipping projects there
   useEffect(() => {
@@ -186,9 +215,31 @@ function StatsPicture({ stats, slug, view, active }: StatsPictureProps) {
         <p className={styles.dim}>{text.views[shown.name].caption}</p>
       </header>
       <p className={styles.summary}>{summaryLine(stats)}</p>
-      <div ref={stageRef} className={styles.stage}>
-        <canvas ref={canvasRef} className={styles.canvas} />
+      <div
+        ref={stageRef}
+        className={styles.stage}
+        onPointerMove={hover}
+        onPointerLeave={() => setHovered(-1)}
+      >
+        <canvas
+          ref={canvasRef}
+          className={styles.canvas}
+          role="img"
+          aria-label={text.views[shown.name].caption}
+          aria-describedby={summaryId}
+        />
+        {marker && (
+          <>
+            <span className={styles.marker} style={marker} aria-hidden="true" />
+            <p className={styles.readout} aria-hidden="true">
+              {readout(stats, points, hovered)}
+            </p>
+          </>
+        )}
       </div>
+      <p id={summaryId} className={styles.srOnly}>
+        {describeStats(stats)}
+      </p>
       <footer className={styles.foot}>
         <div className={styles.chips} role="group" aria-label={text.viewsLabel}>
           {views.map((option, index) => (

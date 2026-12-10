@@ -46,6 +46,17 @@ describe('StatisticsWindow', () => {
     )
   })
 
+  it('describes the picture to screen readers', async () => {
+    render(<StatisticsWindow slug="murha-me" />)
+
+    const picture = await screen.findByRole('img', {
+      name: 'commits by hour of day',
+    })
+    expect(picture).toHaveAccessibleDescription(
+      /^\d+ commits, .*Most changed folders: .*Busiest hour: /,
+    )
+  })
+
   it('switches the view with the buttons under the picture', async () => {
     openStats('murha-me')
     render(<StatisticsWindow slug="murha-me" />)
