@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { Stats } from '@/content/schema'
 import { strings } from '@/strings'
 import { buildPoints } from './points'
-import { drawGuides, drawPoints, prepareCanvas, readPalette } from './renderer'
+import {
+  drawGuides,
+  drawLabels,
+  drawPoints,
+  prepareCanvas,
+  readPalette,
+} from './renderer'
 import { summaryLine } from './summary'
 import { useElementSize } from './useElementSize'
 import { useStats } from './useStats'
@@ -51,6 +57,7 @@ function StatsPicture({ stats, view }: { stats: Stats; view?: string }) {
     const layout = shown.layout(stats, points, width, height)
     drawGuides(context, layout.guides, palette)
     drawPoints(context, points, layout.positions, palette)
+    drawLabels(context, layout.guides, palette)
   }, [stats, points, shown, width, height])
 
   return (

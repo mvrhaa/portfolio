@@ -1,4 +1,5 @@
 import { clockLayout } from './clock'
+import { modulesLayout } from './modules'
 import { timelineLayout } from './timeline'
 import type { View, ViewName } from './types'
 
@@ -6,6 +7,7 @@ import type { View, ViewName } from './types'
 export const views: readonly View[] = [
   { name: 'clock', layout: clockLayout },
   { name: 'timeline', layout: timelineLayout },
+  { name: 'modules', layout: modulesLayout },
 ]
 
 /** A view by name, or the first one for a name it does not know. */

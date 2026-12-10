@@ -3,6 +3,8 @@ import type { Guide } from './views/types'
 
 /** The colours and type of the drawing, read from the site's tokens. */
 export type Palette = {
+  /** behind labels, so they read over the points */
+  background: string
   added: string
   removed: string
   /** rings, axes and outlines */
@@ -18,6 +20,7 @@ export function readPalette(element: Element): Palette {
   const token = (name: string, fallback: string) =>
     style.getPropertyValue(name).trim() || fallback
   return {
+    background: token('--bg', '#0a0a0a'),
     added: token('--fg', '#ece9e2'),
     removed: token('--accent', '#c8362c'),
     guide: token('--decor', '#5a5a5a'),
@@ -112,7 +115,7 @@ export function fieldLayout(
 export const LABEL_SIZE = 10
 
 /**
- * Draws the rings, axes, outlines and labels of a view, under the points.
+ * Draws the rings, axes and outlines of a view, under the points.
  * alpha fades them while the points move from one view to another.
  */
 export function drawGuides(
@@ -123,22 +126,14 @@ export function drawGuides(
 ) {
   if (alpha <= 0) return
   context.save()
-  context.lineWidth = 1
-  context.font = `${LABEL_SIZE}px ${palette.font}`
+  context.strokeStyle = palette.guide
 
   for (const guide of guides) {
-    if (guide.kind === 'text') {
-      context.globalAlpha = alpha
-      context.fillStyle = guide.strong ? palette.added : palette.label
-      context.textAlign = guide.align ?? 'left'
-      context.textBaseline = guide.baseline ?? 'alphabetic'
-      context.fillText(guide.text, guide.x, guide.y)
-      continue
-    }
+    if (guide.kind === 'text') continue
 
-    context.globalAlpha = alpha * ('faint' in guide && guide.faint ? 0.5 : 1)
-    context.strokeStyle = palette.guide
-    context.lineWidth = 'faint' in guide && guide.faint ? 0.6 : 1
+    const faint = guide.kind === 'line' && guide.faint
+    context.globalAlpha = alpha * (faint ? 0.5 : 1)
+    context.lineWidth = faint ? 0.6 : 1
     context.setLineDash(guide.dashed ? [2, 3] : [])
     context.beginPath()
     if (guide.kind === 'circle') {
@@ -150,6 +145,44 @@ export function drawGuides(
       }
     }
     context.stroke()
+  }
+
+  context.restore()
+}
+
+/**
+ * Draws the labels of a view over the points, each on a patch of the
+ * background so it reads wherever it lands.
+ */
+export function drawLabels(
+  context: CanvasRenderingContext2D,
+  guides: readonly Guide[],
+  palette: Palette,
+  alpha = 1,
+) {
+  if (alpha <= 0) return
+  context.save()
+  context.font = `${LABEL_SIZE}px ${palette.font}`
+
+  for (const guide of guides) {
+    if (guide.kind !== 'text') continue
+
+    context.textAlign = guide.align ?? 'left'
+    context.textBaseline = guide.baseline ?? 'alphabetic'
+    const metrics = context.measureText(guide.text)
+    const left = guide.x - metrics.actualBoundingBoxLeft - 2
+    const top = guide.y - metrics.actualBoundingBoxAscent - 1
+    context.globalAlpha = alpha * 0.9
+    context.fillStyle = palette.background
+    context.fillRect(
+      left,
+      top,
+      metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight + 4,
+      metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + 2,
+    )
+    context.globalAlpha = alpha
+    context.fillStyle = guide.strong ? palette.added : palette.label
+    context.fillText(guide.text, guide.x, guide.y)
   }
 
   context.restore()

@@ -7,6 +7,7 @@ import {
 } from './renderer'
 
 const palette: Palette = {
+  background: 'black',
   added: 'white',
   removed: 'red',
   guide: 'grey',

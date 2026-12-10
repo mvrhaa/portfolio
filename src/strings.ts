@@ -90,6 +90,7 @@ export const strings = {
     views: {
       clock: { label: 'clock', caption: 'commits by hour of day' },
       timeline: { label: 'timeline', caption: 'activity over time' },
+      modules: { label: 'modules', caption: 'lines by folder' },
     },
   },
   achievements: {
