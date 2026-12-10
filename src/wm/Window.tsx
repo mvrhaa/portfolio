@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { lazy, Suspense, useRef, type CSSProperties } from 'react'
 import { About } from '@/apps/About'
 import { Achievements } from '@/apps/Achievements'
 import { Contact } from '@/apps/Contact'
@@ -8,6 +8,7 @@ import { Projects } from '@/apps/Projects'
 import { isFullCase, projectSlug } from '@/apps/openProject'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
+import { statsSlug, statsView } from '@/stats/openStats'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
 import { useWindowDrag } from './useWindowDrag'
@@ -15,6 +16,9 @@ import { useWindowResize } from './useWindowResize'
 import type { DesktopWindow } from './windowStore'
 import { useWindowStore } from './windowStore'
 import styles from './Window.module.css'
+
+// the statistics and their drawing code load only when they are opened
+const StatisticsWindow = lazy(() => import('@/stats/StatisticsWindow'))
 
 type WindowProps = {
   window: DesktopWindow
@@ -121,6 +125,17 @@ function AppContent({ window, active }: WindowProps) {
         full={isFullCase(window.props)}
         active={active}
       />
+    )
+  }
+  if (window.app === 'stats') {
+    return (
+      <Suspense fallback={null}>
+        <StatisticsWindow
+          slug={statsSlug(window.props)}
+          view={statsView(window.props)}
+          active={active}
+        />
+      </Suspense>
     )
   }
   if (window.app === 'about.txt') return <About />

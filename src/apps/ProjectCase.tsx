@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
+import { hasStats } from '@/content/stats'
+import { openStats } from '@/stats/openStats'
 import { strings } from '@/strings'
 import { Button, ExternalButton } from '@/ui/Button'
 import { Tag } from '@/ui/Tag'
@@ -73,6 +75,7 @@ export function ProjectCase({
   }
 
   const assets = createProjectAssets(project)
+  const withStats = hasStats(slug)
   const { live, repo } = project.links
   const facts = [
     [text.facts.role, project.role],
@@ -108,11 +111,16 @@ export function ProjectCase({
           </div>
         ))}
       </dl>
-      {(assets.case || full || live || repo) && (
+      {(assets.case || full || withStats || live || repo) && (
         <div className={styles.actions}>
           {(assets.case || full) && (
             <Button variant="primary" onClick={() => showFullCase(slug, !full)}>
               {full ? text.backToCard : text.openFullCase}
+            </Button>
+          )}
+          {withStats && (
+            <Button onClick={() => openStats(slug)}>
+              {strings.stats.open}
             </Button>
           )}
           {live && <ExternalButton href={live}>{text.live}</ExternalButton>}

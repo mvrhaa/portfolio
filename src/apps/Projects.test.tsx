@@ -11,6 +11,10 @@ function rows() {
     .slice(1)
 }
 
+function rowOf(slug: string) {
+  return rows()[projects.findIndex((project) => project.slug === slug)]
+}
+
 function selectedRow() {
   return rows().find((row) => row.getAttribute('aria-selected') === 'true')
 }
@@ -147,7 +151,7 @@ describe('Projects', () => {
     openProject('project-4')
     render(<Projects />)
 
-    expect(selectedRow()).toBe(rows()[3])
+    expect(selectedRow()).toBe(rowOf('project-4'))
   })
 
   it('follows the card when it switches to another project', () => {
@@ -156,12 +160,12 @@ describe('Projects', () => {
     act(() => {
       openProject('project-5')
     })
-    expect(selectedRow()).toBe(rows()[4])
+    expect(selectedRow()).toBe(rowOf('project-5'))
 
     act(() => {
       openProject('project-2')
     })
-    expect(selectedRow()).toBe(rows()[1])
+    expect(selectedRow()).toBe(rowOf('project-2'))
   })
 
   it('keeps its own selection when the card closes', () => {
@@ -177,6 +181,6 @@ describe('Projects', () => {
         .windows.find((window) => window.app === 'project')!
       useWindowStore.getState().closeWindow(card.id)
     })
-    expect(selectedRow()).toBe(rows()[3])
+    expect(selectedRow()).toBe(rowOf('project-4'))
   })
 })

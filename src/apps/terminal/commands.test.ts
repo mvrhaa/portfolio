@@ -20,6 +20,7 @@ function makeContext(overrides: Partial<CommandContext> = {}): CommandContext {
     terminalId: 'terminal-id',
     openApp: vi.fn(),
     openProject: vi.fn(),
+    openStats: vi.fn(),
     closeWindow: vi.fn(),
     windows: () => openWindows,
     history: () => ['whoami', 'ls'],
@@ -295,8 +296,14 @@ describe('complete', () => {
   it('goes into projects/ to complete a project folder', () => {
     expect(complete('ls pro')).toEqual({ value: 'ls projects/', options: [] })
     expect(complete('open projects/')).toEqual({
-      value: 'open projects/project-',
+      value: 'open projects/',
       options: projects.map((project) => `projects/${project.slug}/`),
+    })
+    expect(complete('open projects/pro')).toEqual({
+      value: 'open projects/project-',
+      options: projects
+        .filter((project) => project.slug.startsWith('project-'))
+        .map((project) => `projects/${project.slug}/`),
     })
     expect(complete('open projects/project-2')).toEqual({
       value: 'open projects/project-2/',
@@ -343,9 +350,74 @@ describe('projects in the terminal', () => {
     expect(context.openProject).not.toHaveBeenCalled()
   })
 
+  it('lists the files of a project, stats.json among them', () => {
+    expect(texts('ls murha-me')).toEqual([
+      'project.json  cover.webp  case.md  stats.json',
+    ])
+    expect(texts('ls projects/project-1/')).toEqual([
+      'project.json  cover.webp',
+    ])
+  })
+
   it('treats a project as a folder in cat', () => {
     expect(texts('cat project-2')).toEqual([
       "cat: project-2/: is a directory, try 'open'",
+    ])
+  })
+})
+
+describe('stats', () => {
+  it('opens the statistics of a project, in a view if one is named', () => {
+    const context = makeContext()
+
+    expect(texts('stats murha-me', context)).toEqual([])
+    expect(texts('stats projects/murha-me/ --view lanes', context)).toEqual([])
+    expect(texts('stats --view=modules murha-me', context)).toEqual([])
+
+    expect(vi.mocked(context.openStats).mock.calls).toEqual([
+      ['murha-me', undefined],
+      ['murha-me', 'lanes'],
+      ['murha-me', 'modules'],
+    ])
+  })
+
+  it('says what is wrong instead of opening', () => {
+    const context = makeContext()
+
+    expect(texts('stats', context)).toEqual([
+      'stats: missing project, e.g. stats murha-me',
+    ])
+    expect(texts('stats nope', context)).toEqual([
+      'stats: nope: no such file, see ls',
+    ])
+    expect(texts('stats project-2', context)).toEqual([
+      'stats: project-2: no stats.json, see ls project-2',
+    ])
+    expect(texts('stats murha-me --view pie', context)).toEqual([
+      'stats: --view: no such view, try clock, timeline, modules, lanes',
+    ])
+    expect(texts('stats murha-me --view', context)).toEqual([
+      'stats: --view: no such view, try clock, timeline, modules, lanes',
+    ])
+    expect(context.openStats).not.toHaveBeenCalled()
+  })
+
+  it('completes the projects with statistics, then the views', () => {
+    expect(complete('stats m')).toEqual({
+      value: 'stats murha-me ',
+      options: [],
+    })
+    expect(complete('stats murha-me --view t')).toEqual({
+      value: 'stats murha-me --view timeline ',
+      options: [],
+    })
+  })
+
+  it('is in help', () => {
+    expect(texts('help | grep stats')).toEqual([
+      expect.stringMatching(
+        /^ {2}stats <project> \[--view <name>\] +draw the git history of a project$/,
+      ),
     ])
   })
 })

@@ -1,0 +1,20 @@
+{
+  "slug": "murha-me",
+  "title": "murha.me",
+  "year": 2026,
+  "tags": ["web", "security"],
+  "role": "Design and code",
+  "stack": ["React", "TypeScript", "Vite"],
+  "summary": "Personal portfolio styled as a small OS: a boot screen first, then a desktop with windows for projects, about and contact.",
+  "links": {
+    "live": "https://murha.me/",
+    "repo": "https://github.com/mvrhaa/portfolio"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "none"
+  },
+  "status": "in-progress",
+  "order": 0
+}

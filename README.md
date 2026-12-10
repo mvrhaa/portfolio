@@ -20,19 +20,20 @@ The dev server runs at http://localhost:5173.
 
 ## Scripts
 
-| Command                         | What it does                                    |
-| ------------------------------- | ----------------------------------------------- |
-| `npm run dev`                   | start the dev server                            |
-| `npm run build`                 | typecheck and build into `dist/`                |
-| `npm run preview`               | serve the production build locally              |
-| `npm run lint`                  | run ESLint                                      |
-| `npm run typecheck`             | run the TypeScript compiler, no output          |
-| `npm test`                      | run unit tests with Vitest                      |
-| `npm run test:e2e`              | run end-to-end tests with Playwright            |
-| `npm run validate-content`      | check every project.json and text in `content/` |
-| `npm run new:project -- <slug>` | start a project folder from `templates/project` |
-| `npm run format`                | format all files with Prettier                  |
-| `npm run format:check`          | check formatting without writing                |
+| Command                          | What it does                                    |
+| -------------------------------- | ----------------------------------------------- |
+| `npm run dev`                    | start the dev server                            |
+| `npm run build`                  | typecheck and build into `dist/`                |
+| `npm run preview`                | serve the production build locally              |
+| `npm run lint`                   | run ESLint                                      |
+| `npm run typecheck`              | run the TypeScript compiler, no output          |
+| `npm test`                       | run unit tests with Vitest                      |
+| `npm run test:e2e`               | run end-to-end tests with Playwright            |
+| `npm run validate-content`       | check every project.json and text in `content/` |
+| `npm run new:project -- <slug>`  | start a project folder from `templates/project` |
+| `npm run stats -- <slug> <repo>` | write a project's `stats.json` from its git log |
+| `npm run format`                 | format all files with Prettier                  |
+| `npm run format:check`           | check formatting without writing                |
 
 The first `npm run test:e2e` needs a browser: `npx playwright install chromium`.
 
@@ -50,12 +51,21 @@ src/
   wm/         window manager
   apps/       windows: projects, project card, about, contact, terminal
   router/     /p/<slug> links and the browser history
+  stats/      statistics: a project's git history drawn on a canvas
   demos/      project demos
   content/    content schema and registry
 ```
 
 Every project has its own address, `/p/<slug>`, that opens the desktop with its card in front.
 
+## Statistics
+
+A project with a `stats.json` in its folder gets a `[ statistics ]` button on its card, and `stats <slug>` in the terminal opens the same window. It draws the project's git history as points, one for every two or three changed lines, white for added and red for removed, in four views: clock, timeline, modules and lanes. `←` `→` and `1`–`4` switch them.
+
+`npm run stats -- <slug> <path/to/repo>` writes the file from `git log --numstat`. It keeps only times and line counts, no commit messages, authors or emails, so a private repository can be shown too. Lock files, build output and generated files are left out.
+
 ## CI
 
 GitHub Actions runs lint, format check, typecheck, unit tests, content validation, build and the end-to-end tests on every push to `main` and on every pull request. The Playwright report is attached to every run as the `playwright-report` artifact.
+
+CI checks out the full history and runs `npm run stats -- murha-me .` before the build, so the site's own statistics always end at the commit being built.

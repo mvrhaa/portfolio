@@ -55,6 +55,50 @@ export const projectSchema = z.object({
 
 export type Project = z.infer<typeof projectSchema>
 
+const count = z.number().int().min(0)
+
+/**
+ * content/projects/<slug>/stats.json, written by npm run stats from the
+ * project's git log: when each commit was and how many lines it changed
+ * where. Only times and numbers, no messages or authors.
+ */
+export const statsSchema = z
+  .object({
+    /** the first commit, with its time zone offset */
+    from: z.iso.datetime({ offset: true }),
+    folders: z.array(z.string().min(1)).min(1),
+    types: z.array(z.string().min(1)).min(1),
+    /** [minutes after from, [[folder, type, added, removed]…]], oldest first */
+    commits: z
+      .array(
+        z.tuple([count, z.array(z.tuple([count, count, count, count])).min(1)]),
+      )
+      .min(1),
+  })
+  .superRefine((stats, context) => {
+    stats.commits.forEach(([minutes, changes], index) => {
+      const previous = stats.commits[index - 1]
+      if (previous && minutes < previous[0]) {
+        context.addIssue({
+          code: 'custom',
+          path: ['commits', index, 0],
+          message: 'commits must be oldest first',
+        })
+      }
+      changes.forEach(([folder, type], change) => {
+        if (folder >= stats.folders.length || type >= stats.types.length) {
+          context.addIssue({
+            code: 'custom',
+            path: ['commits', index, 1, change],
+            message: 'folder or type is not in the lists',
+          })
+        }
+      })
+    })
+  })
+
+export type Stats = z.infer<typeof statsSchema>
+
 const text = z.string().min(1)
 
 /** content/about.json: the about.txt window and `cat about.txt`. */

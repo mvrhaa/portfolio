@@ -1,5 +1,7 @@
 import { desktopApps, resolveApp } from '@/apps/apps'
+import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
+import { hasStats } from '@/content/stats'
 import { about } from '@/content/texts'
 import { strings } from '@/strings'
 import { formatUptime, systemInfo, systemTitle } from './system'
@@ -24,6 +26,8 @@ export type CommandContext = {
   terminalId: string
   openApp: (app: string) => void
   openProject: (slug: string) => void
+  /** the statistics window of a project, in one of its views */
+  openStats: (slug: string, view?: string) => void
   closeWindow: (id: string) => void
   windows: () => readonly Process[]
   /** what was typed in this terminal, oldest first, this command included */
@@ -45,7 +49,7 @@ type Command = {
   name: CommandName
   aliases?: readonly string[]
   /** what Tab completes after the command name */
-  completes?: 'file' | 'command' | 'window'
+  completes?: 'file' | 'command' | 'window' | 'stats'
   /** stdin holds what the command before it in a pipe printed */
   run: (
     args: string[],
@@ -190,6 +194,24 @@ export const commands: readonly Command[] = [
     },
   },
   {
+    name: 'stats',
+    completes: 'stats',
+    run: (args, context) => {
+      const { project, view, error: problem } = parseStatsArgs(args)
+      if (problem) return print(error(`stats: ${problem}`))
+      if (!project)
+        return print(error(`stats: ${t.missingProject} stats murha-me`))
+
+      const slug = resolveProject(project)
+      if (!slug) return print(error(`stats: ${project}: ${t.noSuchFile}`))
+      if (!hasStats(slug)) {
+        return print(error(`stats: ${slug}: ${t.noStats} ${slug}`))
+      }
+      context.openStats(slug, view)
+      return print()
+    },
+  },
+  {
     name: 'history',
     run: (_args, context) => {
       const history = context.history()
@@ -294,8 +316,60 @@ function listFile(name: string): TerminalLine {
   if (app) return text(app.label)
 
   const project = resolveProject(name)
-  if (project) return text(`${project}/`)
+  if (project) return text(projectFiles(project).join('  '))
   return error(`ls: ${name}: ${t.noSuchFile}`)
+}
+
+/**
+ * What a project folder holds, as ls shows it: a stats.json in it means
+ * the project has statistics.
+ */
+function projectFiles(slug: string): string[] {
+  const project = findProject(slug)!
+  const assets = createProjectAssets(project)
+  return [
+    'project.json',
+    project.cover,
+    ...(assets.case ? ['case.md'] : []),
+    ...(assets.gallery.length > 0 ? ['gallery/'] : []),
+    ...(hasStats(slug) ? ['stats.json'] : []),
+  ]
+}
+
+const VIEW_FLAG = '--view'
+/** the views by name, without loading the code that draws them */
+const VIEW_NAMES = Object.keys(strings.stats.views)
+
+/** stats <project> [--view <name>], the flag before or after the name */
+function parseStatsArgs(args: string[]): {
+  project?: string
+  view?: string
+  error?: string
+} {
+  let project: string | undefined
+  let view: string | undefined
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (arg === VIEW_FLAG || arg.startsWith(`${VIEW_FLAG}=`)) {
+      view = arg === VIEW_FLAG ? args[++i] : arg.slice(VIEW_FLAG.length + 1)
+      if (!view || !VIEW_NAMES.includes(view)) {
+        return {
+          error: `${VIEW_FLAG}: ${t.noSuchView} ${VIEW_NAMES.join(', ')}`,
+        }
+      }
+    } else if (!project) {
+      project = arg
+    }
+  }
+  return { project, view }
+}
+
+/** The projects that have statistics, for Tab after stats. */
+function statsProjects(): string[] {
+  return projects
+    .filter((project) => hasStats(project.slug))
+    .map((project) => project.slug)
 }
 
 function catFile(name: string): TerminalLine[] {
@@ -486,11 +560,15 @@ export function complete(
   if (!kind) return { value: input, options: [] }
 
   const word = parts.at(-1) ?? ''
-  const candidates = {
-    file: fileNames(word),
-    command: commandNames,
-    window: openWindows,
-  }[kind]
+  const afterFlag = kind === 'stats' && parts.at(-2) === VIEW_FLAG
+  const candidates = afterFlag
+    ? VIEW_NAMES
+    : {
+        file: fileNames(word),
+        command: commandNames,
+        window: openWindows,
+        stats: statsProjects(),
+      }[kind]
   const head = parts.slice(0, -1).join(' ')
   return completeWord(word, candidates, (match) => `${head} ${match}`)
 }
