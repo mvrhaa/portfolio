@@ -51,11 +51,18 @@ src/
   wm/         window manager
   apps/       windows: projects, project card, about, contact, terminal
   router/     /p/<slug> links and the browser history
+  stats/      statistics: a project's git history drawn on a canvas
   demos/      project demos
   content/    content schema and registry
 ```
 
 Every project has its own address, `/p/<slug>`, that opens the desktop with its card in front.
+
+## Statistics
+
+A project with a `stats.json` in its folder gets a `[ statistics ]` button on its card, and `stats <slug>` in the terminal opens the same window. It draws the project's git history as points, one for every two or three changed lines, white for added and red for removed, in four views: clock, timeline, modules and lanes. `←` `→` and `1`–`4` switch them.
+
+`npm run stats -- <slug> <path/to/repo>` writes the file from `git log --numstat`. It keeps only times and line counts, no commit messages, authors or emails, so a private repository can be shown too. Lock files, build output and generated files are left out.
 
 ## CI
 
