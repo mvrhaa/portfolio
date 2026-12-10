@@ -8,7 +8,7 @@ import { Projects } from '@/apps/Projects'
 import { isFullCase, projectSlug } from '@/apps/openProject'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
-import { statsSlug } from '@/stats/openStats'
+import { statsSlug, statsView } from '@/stats/openStats'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
 import { useWindowDrag } from './useWindowDrag'
@@ -130,7 +130,10 @@ function AppContent({ window, active }: WindowProps) {
   if (window.app === 'stats') {
     return (
       <Suspense fallback={null}>
-        <StatisticsWindow slug={statsSlug(window.props)} />
+        <StatisticsWindow
+          slug={statsSlug(window.props)}
+          view={statsView(window.props)}
+        />
       </Suspense>
     )
   }

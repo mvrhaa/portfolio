@@ -1,0 +1,12 @@
+import { clockLayout } from './clock'
+import type { View, ViewName } from './types'
+
+/** Every view, in the order ← and → go through them. */
+export const views: readonly View[] = [{ name: 'clock', layout: clockLayout }]
+
+/** A view by name, or the first one for a name it does not know. */
+export function findView(name: string | undefined): View {
+  return views.find((view) => view.name === name) ?? views[0]
+}
+
+export type { ViewName }

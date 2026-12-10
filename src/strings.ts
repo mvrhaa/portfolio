@@ -86,6 +86,10 @@ export const strings = {
     missing: 'no statistics for',
     added: 'added',
     removed: 'removed',
+    /** what each view shows, on the right above the picture */
+    views: {
+      clock: { label: 'clock', caption: 'commits by hour of day' },
+    },
   },
   achievements: {
     label: 'achievements',

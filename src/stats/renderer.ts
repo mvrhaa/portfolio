@@ -1,4 +1,5 @@
 import type { Points } from './points'
+import type { Guide } from './views/types'
 
 /** The colours and type of the drawing, read from the site's tokens. */
 export type Palette = {
@@ -105,4 +106,51 @@ export function fieldLayout(
     positions[2 * i + 1] = top + Math.floor(i / columns) * step
   }
   return positions
+}
+
+/** labels on the picture, in CSS pixels */
+export const LABEL_SIZE = 10
+
+/**
+ * Draws the rings, axes, outlines and labels of a view, under the points.
+ * alpha fades them while the points move from one view to another.
+ */
+export function drawGuides(
+  context: CanvasRenderingContext2D,
+  guides: readonly Guide[],
+  palette: Palette,
+  alpha = 1,
+) {
+  if (alpha <= 0) return
+  context.save()
+  context.lineWidth = 1
+  context.font = `${LABEL_SIZE}px ${palette.font}`
+
+  for (const guide of guides) {
+    if (guide.kind === 'text') {
+      context.globalAlpha = alpha
+      context.fillStyle = guide.strong ? palette.added : palette.label
+      context.textAlign = guide.align ?? 'left'
+      context.textBaseline = guide.baseline ?? 'alphabetic'
+      context.fillText(guide.text, guide.x, guide.y)
+      continue
+    }
+
+    context.globalAlpha = alpha * ('faint' in guide && guide.faint ? 0.5 : 1)
+    context.strokeStyle = palette.guide
+    context.lineWidth = 'faint' in guide && guide.faint ? 0.6 : 1
+    context.setLineDash(guide.dashed ? [2, 3] : [])
+    context.beginPath()
+    if (guide.kind === 'circle') {
+      context.arc(guide.x, guide.y, guide.r, 0, Math.PI * 2)
+    } else {
+      context.moveTo(guide.path[0], guide.path[1])
+      for (let i = 2; i < guide.path.length; i += 2) {
+        context.lineTo(guide.path[i], guide.path[i + 1])
+      }
+    }
+    context.stroke()
+  }
+
+  context.restore()
 }
