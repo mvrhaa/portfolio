@@ -26,9 +26,11 @@ export type Points = {
   type: Uint16Array
   /** 1 for a removed line, 0 for an added one */
   removed: Uint8Array
-  /** two fixed random numbers in [0, 1) per point, for scatter and delay */
+  /** two fixed random numbers in [0, 1) per point, to scatter it in a view */
   seed: Float32Array
   seed2: Float32Array
+  /** one more, for how late it leaves when the view changes */
+  delay: Float32Array
 }
 
 /** A small seeded generator: the same history gives the same picture. */
@@ -68,6 +70,7 @@ export function buildPoints(stats: Stats): Points {
     removed: new Uint8Array(count),
     seed: new Float32Array(count),
     seed2: new Float32Array(count),
+    delay: new Float32Array(count),
   }
 
   const next = random()
@@ -85,6 +88,7 @@ export function buildPoints(stats: Stats): Points {
         points.removed[i] = k < addedPoints ? 0 : 1
         points.seed[i] = next()
         points.seed2[i] = next()
+        points.delay[i] = next()
       }
     })
   })
