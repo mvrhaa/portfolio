@@ -17,4 +17,4 @@ A list of links and a CV say little about how someone works. I wanted a place th
 
 ## Result
 
-A fully static site that needs no backend, so there is almost nothing to break into.
+A fully static site that needs no backend, so there is almost nothing to break into. Its statistics window shows how it was built, drawn from its own git history.

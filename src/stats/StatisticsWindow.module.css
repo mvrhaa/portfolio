@@ -1,0 +1,33 @@
+/* a prompt line, the totals, then the picture taking the rest of the window */
+.window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.summary {
+  color: var(--dim);
+  font-size: var(--text-xs);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+  border: 1px solid var(--decor);
+  background: var(--bg);
+}

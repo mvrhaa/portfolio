@@ -75,6 +75,16 @@ export const strings = {
     repo: 'repo',
     inProgress: 'in progress',
   },
+  /** the statistics window: a project's git history drawn as points */
+  stats: {
+    /** after the slug in the title bar: murha-me — statistics */
+    titleSuffix: '— statistics',
+    /** the button on the project card */
+    open: 'statistics',
+    prompt: '$ signal',
+    loading: 'reading the git log…',
+    missing: 'no statistics for',
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',

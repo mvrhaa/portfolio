@@ -249,6 +249,37 @@ describe('ProjectCase', () => {
     )
   })
 
+  it('offers statistics only for a project with a stats.json', () => {
+    const { rerender } = render(<ProjectCase slug="project-2" />)
+    expect(
+      screen.queryByRole('button', { name: 'statistics' }),
+    ).not.toBeInTheDocument()
+
+    rerender(<ProjectCase slug="murha-me" />)
+    fireEvent.click(screen.getByRole('button', { name: 'statistics' }))
+
+    expect(useWindowStore.getState().windows).toEqual([
+      expect.objectContaining({ app: 'stats', props: { slug: 'murha-me' } }),
+    ])
+  })
+
+  it('opens the statistics in a window titled after the project', async () => {
+    window.history.replaceState(null, '', '/p/murha-me')
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'statistics' }))
+
+    expect(
+      screen.getByRole('button', { name: 'murha-me — statistics' }),
+    ).toBeInTheDocument()
+    const stats = screen.getByRole('region', {
+      name: 'murha-me — statistics',
+    })
+    expect(
+      await within(stats).findByText(/^\d+ commits · /),
+    ).toBeInTheDocument()
+  })
+
   it('leaves focus where it is when it is already inside the card', () => {
     openProject('project-2')
     const { rerender } = render(<ProjectCase slug="project-2" />)

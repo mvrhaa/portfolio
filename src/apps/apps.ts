@@ -1,3 +1,4 @@
+import { statsSlug } from '@/stats/openStats'
 import { strings } from '@/strings'
 import { projectSlug } from './openProject'
 
@@ -27,6 +28,7 @@ export function windowTitle(
   if (app === 'project') {
     return `${projectSlug(props)} ${strings.project.titleSuffix}`
   }
+  if (app === 'stats') return `${statsSlug(props)} ${strings.stats.titleSuffix}`
   return app
 }
 
