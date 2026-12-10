@@ -84,6 +84,8 @@ export const strings = {
     prompt: '$ signal',
     loading: 'reading the git log…',
     missing: 'no statistics for',
+    added: 'added',
+    removed: 'removed',
   },
   achievements: {
     label: 'achievements',

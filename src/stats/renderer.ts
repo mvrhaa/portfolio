@@ -1,0 +1,108 @@
+import type { Points } from './points'
+
+/** The colours and type of the drawing, read from the site's tokens. */
+export type Palette = {
+  added: string
+  removed: string
+  /** rings, axes and outlines */
+  guide: string
+  /** labels on the picture */
+  label: string
+  font: string
+}
+
+/** Reads the palette from the CSS custom properties around an element. */
+export function readPalette(element: Element): Palette {
+  const style = getComputedStyle(element)
+  const token = (name: string, fallback: string) =>
+    style.getPropertyValue(name).trim() || fallback
+  return {
+    added: token('--fg', '#ece9e2'),
+    removed: token('--accent', '#c8362c'),
+    guide: token('--decor', '#5a5a5a'),
+    label: token('--dim', '#8a8780'),
+    font: style.fontFamily || 'monospace',
+  }
+}
+
+/** the side of a point in CSS pixels */
+export const POINT_SIZE = 1.6
+
+/**
+ * Sizes the canvas for the screen it is on: as many device pixels as the
+ * box has CSS pixels times the pixel ratio, so the points stay sharp on a
+ * retina screen. Returns the context to draw with, in CSS pixels, or null
+ * when there is nothing to draw on: a minimized window has no size.
+ */
+export function prepareCanvas(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  pixelRatio: number,
+): CanvasRenderingContext2D | null {
+  if (width <= 0 || height <= 0) return null
+
+  const ratio = Math.max(1, pixelRatio || 1)
+  const deviceWidth = Math.round(width * ratio)
+  const deviceHeight = Math.round(height * ratio)
+  if (canvas.width !== deviceWidth) canvas.width = deviceWidth
+  if (canvas.height !== deviceHeight) canvas.height = deviceHeight
+
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  context.setTransform(ratio, 0, 0, ratio, 0, 0)
+  context.clearRect(0, 0, width, height)
+  return context
+}
+
+/**
+ * Draws every point as a small square at its x, y in positions: the added
+ * lines in one colour, then the removed ones over them in the other. Two
+ * passes keep the fill colour from changing thousands of times a frame.
+ */
+export function drawPoints(
+  context: CanvasRenderingContext2D,
+  points: Pick<Points, 'count' | 'removed'>,
+  positions: Float32Array,
+  palette: Palette,
+) {
+  const half = POINT_SIZE / 2
+  for (const pass of [0, 1]) {
+    context.fillStyle = pass === 0 ? palette.added : palette.removed
+    for (let i = 0; i < points.count; i++) {
+      if (points.removed[i] !== pass) continue
+      context.fillRect(
+        positions[2 * i] - half,
+        positions[2 * i + 1] - half,
+        POINT_SIZE,
+        POINT_SIZE,
+      )
+    }
+  }
+}
+
+/**
+ * Where the points wait before a view is drawn: a plain grid in the order
+ * of the commits, filling the middle of the box.
+ */
+export function fieldLayout(
+  points: Pick<Points, 'count'>,
+  width: number,
+  height: number,
+): Float32Array {
+  const positions = new Float32Array(points.count * 2)
+  const columns = Math.max(
+    1,
+    Math.ceil(Math.sqrt((points.count * width) / Math.max(1, height))),
+  )
+  const rows = Math.max(1, Math.ceil(points.count / columns))
+  const step = Math.min(width / (columns + 1), height / (rows + 1))
+  const left = (width - (columns - 1) * step) / 2
+  const top = (height - (rows - 1) * step) / 2
+
+  for (let i = 0; i < points.count; i++) {
+    positions[2 * i] = left + (i % columns) * step
+    positions[2 * i + 1] = top + Math.floor(i / columns) * step
+  }
+  return positions
+}
