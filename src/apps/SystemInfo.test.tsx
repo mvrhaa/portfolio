@@ -24,7 +24,9 @@ describe('SystemInfo', () => {
     expect(
       screen.getByText(`${shortCommit} · ${build.builtAt}`),
     ).toBeInTheDocument()
-    expect(screen.getByText(/ghcr\.io\/mvrhaa\/portfolio:/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/^ghcr\.io\/mvrhaa\/portfolio:/),
+    ).toBeInTheDocument()
   })
 
   it('shows the lighthouse budgets of lighthouserc.json', () => {
