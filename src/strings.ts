@@ -426,7 +426,7 @@ export const strings = {
         usage: 'now',
         summary: 'what I am doing right now',
         details: [
-          'Prints now.json: what I study, work on and learn, and what I am looking for. open now.json shows the same in a window.',
+          'Prints now.json: what I study, work on and learn. open now.json shows the same in a window.',
         ],
         examples: ['now', 'now | grep looking'],
       },

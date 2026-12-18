@@ -429,12 +429,15 @@ function aboutLines(): TerminalLine[] {
 /** now.json as key and value, the keys padded to one width. */
 function nowLines(): TerminalLine[] {
   const { rows } = strings.now
-  return pairs([
+  const facts: [string, string | undefined][] = [
     [rows.studying, now.studying],
     [rows.workingOn, now.workingOn],
     [rows.learning, now.learning.join(' · ')],
     [rows.lookingFor, now.lookingFor],
-  ])
+  ]
+  return pairs(
+    facts.filter((fact): fact is [string, string] => Boolean(fact[1])),
+  )
 }
 
 /** ls experience/: an entry a line, newest first, like the window. */

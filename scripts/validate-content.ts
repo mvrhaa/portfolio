@@ -179,6 +179,26 @@ async function fileExists(path: string) {
   }
 }
 
+// what templates and examples say until someone writes the real thing
+const PLACEHOLDER =
+  /\b20XX\b|\b(?:Role|Company|Project) \d+\b|What you did there|Lorem ipsum/i
+
+/** The first text in a parsed JSON file that is still a placeholder. */
+export function findPlaceholder(value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    return PLACEHOLDER.test(value) ? value : undefined
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = findPlaceholder(item)
+      if (found) return found
+    }
+  } else if (value && typeof value === 'object') {
+    return findPlaceholder(Object.values(value))
+  }
+  return undefined
+}
+
 /** Checks about.json, now.json and experience.json next to projects/. */
 export async function validateTexts(contentDirectory: string) {
   const errors: string[] = []
@@ -194,6 +214,11 @@ export async function validateTexts(contentDirectory: string) {
         `${file}: ${error instanceof Error ? error.message : String(error)}`,
       )
       continue
+    }
+
+    const placeholder = findPlaceholder(record)
+    if (placeholder) {
+      errors.push(`${file}: still a placeholder: "${placeholder}"`)
     }
 
     const result = schema.safeParse(record)

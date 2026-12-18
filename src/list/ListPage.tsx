@@ -46,8 +46,12 @@ export function ListPage() {
             <dd>{now.workingOn}</dd>
             <dt>{rows.learning}</dt>
             <dd>{now.learning.join(', ')}</dd>
-            <dt>{rows.lookingFor}</dt>
-            <dd>{now.lookingFor}</dd>
+            {now.lookingFor && (
+              <>
+                <dt>{rows.lookingFor}</dt>
+                <dd>{now.lookingFor}</dd>
+              </>
+            )}
           </dl>
         </section>
 
