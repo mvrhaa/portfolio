@@ -26,5 +26,7 @@ variable "required_checks" {
     "gitleaks",
     "analyze (javascript-typescript)",
     "analyze (actions)",
+    "terraform",
+    "checkov",
   ]
 }
