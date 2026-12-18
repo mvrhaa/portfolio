@@ -183,6 +183,36 @@ export const strings = {
       volunteering: 'volunteering',
     },
   },
+  /** the system.info window: how this copy of the site was built and checked */
+  systemInfo: {
+    title: 'system.info',
+    label: 'how this site is built and checked',
+    rows: {
+      build: 'build',
+      hosting: 'hosting',
+      image: 'image',
+      checks: 'every PR',
+      lighthouse: 'lighthouse',
+      scans: 'scan it',
+    },
+    hosting: 'GitHub Pages · https · strict Content Security Policy',
+    imageName: 'ghcr.io/mvrhaa/portfolio',
+    imageNote: 'signed with cosign · SBOM attested · Trivy clean',
+    checks:
+      'lint · types · unit tests · end-to-end on desktop and phone · Semgrep · Gitleaks',
+    lighthouseNote: 'at least, on a phone, or the build fails',
+    scans: [
+      {
+        label: 'SSL Labs',
+        href: 'https://www.ssllabs.com/ssltest/analyze.html?d=murha.me',
+      },
+      {
+        label: 'Observatory',
+        href: 'https://developer.mozilla.org/en-US/observatory/analyze?host=murha.me',
+      },
+      { label: 'security.txt', href: '/.well-known/security.txt' },
+    ],
+  },
   /** the now.json window: what is going on right now */
   now: {
     title: "now — what I'm doing",
@@ -243,6 +273,11 @@ export const strings = {
     hint: "type 'help' to see what you can do",
     user: 'guest',
     host: 'murha.me',
+    /** what uname prints: the name of this "system" */
+    system: 'MurhaOS',
+    /** after uname -a, where the rest is */
+    unameHint: 'open system.info for the image, the checks and the scans',
+    unknownOption: 'unknown option, try',
     logo: 'Minotaur logo',
     neofetch: [
       ['Shell', 'msh'],
@@ -297,6 +332,15 @@ export const strings = {
           'You browse as guest. Pipe the name into neofetch and it goes on the card.',
         ],
         examples: ['whoami', 'whoami | neofetch'],
+      },
+      uname: {
+        usage: 'uname [-a]',
+        summary: 'print the name of the system, or everything about it',
+        details: [
+          'With no option, prints the name. With -a, also the host, the commit this copy was built from and when.',
+          'open system.info shows the rest: the image, the checks and the scans.',
+        ],
+        examples: ['uname', 'uname -a'],
       },
       neofetch: {
         usage: 'neofetch',

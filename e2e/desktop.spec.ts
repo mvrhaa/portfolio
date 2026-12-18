@@ -14,6 +14,7 @@ const icons = [
 const files = [
   ['now', "now — what I'm doing"],
   ['cv.pdf', 'cv.pdf'],
+  ['system.info', 'system.info'],
 ] as const
 
 async function desktop(page: Page) {

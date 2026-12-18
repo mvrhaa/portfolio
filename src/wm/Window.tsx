@@ -6,6 +6,7 @@ import { Cv } from '@/apps/Cv'
 import { Experience } from '@/apps/Experience'
 import { Mail } from '@/apps/Mail'
 import { Now } from '@/apps/Now'
+import { SystemInfo } from '@/apps/SystemInfo'
 import { ProjectCase } from '@/apps/ProjectCase'
 import { Projects } from '@/apps/Projects'
 import { isFullCase, projectSlug } from '@/apps/openProject'
@@ -165,6 +166,7 @@ function AppContent({ window, active }: WindowProps) {
   if (window.app === 'about.txt') return <About />
   if (window.app === 'achievements.txt') return <Achievements />
   if (window.app === 'now.json') return <Now />
+  if (window.app === 'system.info') return <SystemInfo />
   if (window.app === 'experience') return <Experience />
   if (window.app === 'cv.pdf') return <Cv />
   if (window.app === 'contact') return <Contact frame={window} />

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { build, shortCommit } from '@/build'
 import { projects } from '@/content/registry'
 import {
   commands,
@@ -69,6 +70,15 @@ describe('runCommand', () => {
     expect(texts('help nope')).toEqual(['help: no help for nope'])
   })
 
+  it('names the system with uname, and tells all with -a', () => {
+    expect(texts('uname')).toEqual(['MurhaOS'])
+    expect(texts('uname -a')).toEqual([
+      `MurhaOS murha.me ${shortCommit} ${build.builtAt} browser`,
+      'open system.info for the image, the checks and the scans',
+    ])
+    expect(texts('uname -x')).toEqual(['uname: unknown option, try uname -a'])
+  })
+
   it('prints the visitor for whoami and the card for neofetch', () => {
     expect(texts('whoami')).toEqual(['guest'])
     expect(runCommand('neofetch', makeContext()).lines).toEqual([
@@ -114,7 +124,7 @@ describe('runCommand', () => {
 
   it('lists the desktop with ls', () => {
     expect(texts('ls')).toEqual([
-      'projects/  experience/  about.txt  terminal  contact  achievements.txt  cv.pdf  now.json',
+      'projects/  experience/  about.txt  terminal  contact  achievements.txt  cv.pdf  now.json  system.info',
     ])
   })
 
@@ -282,6 +292,7 @@ describe('complete', () => {
         'achievements.txt',
         'cv.pdf',
         'now.json',
+        'system.info',
       ],
     })
   })

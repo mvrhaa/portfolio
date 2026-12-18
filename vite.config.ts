@@ -5,6 +5,8 @@ import { demosServer } from './scripts/demos-server.ts'
 import { contentPlugin } from './scripts/content-plugin.ts'
 import { previewPages } from './scripts/preview-pages.ts'
 import { cspPlugin } from './scripts/csp.ts'
+import { readFileSync } from 'node:fs'
+import { buildInfo, lighthouseBudgets } from './scripts/build-info.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,6 +17,12 @@ export default defineConfig({
     previewPages(),
     cspPlugin(),
   ],
+  define: {
+    __BUILD__: JSON.stringify({
+      ...buildInfo(),
+      budgets: lighthouseBudgets(readFileSync('lighthouserc.json', 'utf8')),
+    }),
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
