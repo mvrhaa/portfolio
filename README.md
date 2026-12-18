@@ -1,5 +1,8 @@
 # murha.me
 
+[![ci](https://github.com/mvrhaa/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/mvrhaa/portfolio/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mvrhaa/portfolio/badge)](https://scorecard.dev/viewer/?uri=github.com/mvrhaa/portfolio)
+
 Personal portfolio styled as a small operating system: a boot screen first, then a desktop with windows for projects, about, contact and a terminal.
 
 Built with Vite, React and TypeScript. The site is fully static.
@@ -140,7 +143,7 @@ Last, Lighthouse scores `/`, `/list` and a project page three times each as a ph
 
 Every action in the workflow is pinned to a commit SHA, with its version in a comment; dependabot opens a PR every Monday for npm packages, actions and base images, and only for releases at least a week old.
 
-`.github/workflows/security.yml` runs Semgrep (the code, the Dockerfile and the workflows) and Gitleaks (the whole git history) on every pull request, on `main` and every Monday. A wrong finding is marked `nosemgrep` where it is, with the reason.
+`.github/workflows/security.yml` runs Semgrep (the code, the Dockerfile and the workflows) and Gitleaks (the whole git history) on every pull request, on `main` and every Monday. A wrong finding is marked `nosemgrep` where it is, with the reason. CodeQL analyzes the TypeScript and the workflows, and OpenSSF Scorecard rates how the repository is kept (the badge above); their findings and Trivy's go to the Security tab.
 
 CI checks out the full history and runs `npm run stats -- murha-me .` before the build, so the site's own statistics always end at the commit being built.
 
