@@ -16,10 +16,13 @@ function cardSlug() {
   return card()?.props?.slug
 }
 
+// three projects in a row, whatever content/ holds
+const [first, second, third] = projects
+
 describe('neighbourSlug', () => {
   it('steps through the projects in their order', () => {
-    expect(neighbourSlug('project-2', 1)).toBe('project-3')
-    expect(neighbourSlug('project-2', -1)).toBe('project-1')
+    expect(neighbourSlug(second.slug, 1)).toBe(third.slug)
+    expect(neighbourSlug(second.slug, -1)).toBe(first.slug)
   })
 
   it('goes round from the last to the first and back', () => {
@@ -96,35 +99,30 @@ describe('ProjectCase', () => {
   })
 
   it('flips to the next and the previous project with its buttons', () => {
-    window.history.replaceState(null, '', '/p/project-2')
+    window.history.replaceState(null, '', `/p/${second.slug}`)
     render(<Desktop />)
 
-    const position = projects.findIndex(
-      (project) => project.slug === 'project-2',
-    )
-    expect(
-      screen.getByText(`${position + 1} / ${projects.length}`),
-    ).toBeInTheDocument()
+    expect(screen.getByText(`2 / ${projects.length}`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'next project' }))
-    expect(cardSlug()).toBe('project-3')
+    expect(cardSlug()).toBe(third.slug)
     expect(
-      screen.getByRole('heading', { name: 'Project 3' }),
+      screen.getByRole('heading', { name: third.title }),
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'previous project' }))
     fireEvent.click(screen.getByRole('button', { name: 'previous project' }))
-    expect(cardSlug()).toBe('project-1')
+    expect(cardSlug()).toBe(first.slug)
   })
 
   it('flips with ← and → while it is the front window', () => {
-    openProject('project-2')
-    render(<ProjectCase slug="project-2" active />)
+    openProject(second.slug)
+    render(<ProjectCase slug={second.slug} active />)
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(cardSlug()).toBe('project-3')
+    expect(cardSlug()).toBe(third.slug)
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
-    expect(cardSlug()).toBe('project-1')
+    expect(cardSlug()).toBe(first.slug)
   })
 
   it('leaves the arrows alone behind another window or in a field', () => {

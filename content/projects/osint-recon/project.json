@@ -1,0 +1,41 @@
+{
+  "slug": "osint-recon",
+  "title": "osint-recon",
+  "year": 2026,
+  "tags": ["security", "osint", "ml"],
+  "role": "Design and code",
+  "stack": ["Python", "httpx", "Playwright", "SQLite", "Flask", "fastembed"],
+  "summary": "An OSINT crawler that maps a site you may test: emails, subdomains, stack and links, then answers questions about them in plain language. Ships with its own test range.",
+  "links": {
+    "repo": "https://github.com/mvrhaa/web-crawler"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "gallery",
+    "images": [
+      {
+        "file": "01.webp",
+        "caption": "a new crawl: say what you want from the site, and only that is kept"
+      },
+      {
+        "file": "02.webp",
+        "caption": "live: the spider walks over the pages it opens"
+      },
+      {
+        "file": "03.webp",
+        "caption": "every finding marked on the page where it was found"
+      },
+      {
+        "file": "04.webp",
+        "caption": "the answer to the request, with where each one came from"
+      },
+      {
+        "file": "05.webp",
+        "caption": "the benchmark against the artifacts planted in the test range"
+      }
+    ]
+  },
+  "status": "published",
+  "order": 2
+}
