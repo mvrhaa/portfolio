@@ -182,7 +182,7 @@ describe('ProjectCase', () => {
   })
 
   it('stays in the full case while flipping through projects', () => {
-    window.history.replaceState(null, '', '/p/project-2')
+    window.history.replaceState(null, '', `/p/${second.slug}`)
     render(<Desktop />)
 
     fireEvent.click(screen.getByRole('button', { name: 'open full case' }))
@@ -191,7 +191,7 @@ describe('ProjectCase', () => {
     expect(card()).toEqual(
       expect.objectContaining({
         maximized: true,
-        props: { slug: 'project-3', full: true },
+        props: { slug: third.slug, full: true },
       }),
     )
     expect(
