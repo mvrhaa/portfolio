@@ -11,6 +11,7 @@ import { isTyping } from '@/lib/isTyping'
 import { NARROW } from '@/lib/useMediaQuery'
 import { goTo } from '@/router/goTo'
 import { routePath } from '@/router/route'
+import { strings } from '@/strings'
 import { useHistorySync } from '@/router/useHistorySync'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
@@ -193,6 +194,10 @@ export function Desktop() {
       onPointerUp={endMarquee}
       onPointerCancel={endMarquee}
     >
+      {/* the first Tab: everything on the site as plain text, no windows */}
+      <a className={styles.skipLink} href={routePath({ name: 'list' })}>
+        {strings.list.skipLink}
+      </a>
       <nav
         ref={(element) => {
           surfaceRefs.current[1] = element

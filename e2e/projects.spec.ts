@@ -15,14 +15,14 @@ test('boot, projects, a project, the next one and back', async ({ page }) => {
   const explorer = page.getByRole('grid', { name: 'projects' })
   await explorer.getByRole('row', { name: /^project-2\// }).dblclick()
 
-  const card = page.getByRole('region', { name: 'project-2 — case' })
+  const card = page.getByRole('dialog', { name: 'project-2 — case' })
   await expect(card.getByRole('heading', { name: 'Project 2' })).toBeVisible()
   await expect(page).toHaveURL(/\/p\/project-2$/)
 
   await card.getByRole('button', { name: 'next project' }).click()
   await expect(
     page
-      .getByRole('region', { name: 'project-3 — case' })
+      .getByRole('dialog', { name: 'project-3 — case' })
       .getByRole('heading', { name: 'Project 3' }),
   ).toBeVisible()
   await expect(page).toHaveURL(/\/p\/project-3$/)
@@ -35,7 +35,7 @@ test('boot, projects, a project, the next one and back', async ({ page }) => {
 test('a link to a project opens it straight away', async ({ page }) => {
   await page.goto('/p/project-4')
 
-  const card = page.getByRole('region', { name: 'project-4 — case' })
+  const card = page.getByRole('dialog', { name: 'project-4 — case' })
   await expect(card.getByRole('heading', { name: 'Project 4' })).toBeVisible()
   // no boot screen for whoever was sent a link
   await expect(page.getByRole('main', { name: 'desktop' })).toBeVisible()

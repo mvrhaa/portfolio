@@ -38,7 +38,7 @@ describe('windows on a phone', () => {
       screen.getByRole('button', { name: 'Open about.txt' }),
     )
 
-    const sheet = screen.getByRole('region', { name: 'about.txt' })
+    const sheet = screen.getByRole('dialog', { name: 'about.txt' })
     const frame = sheet.closest('article')!
     // no position of its own: the sheet takes the screen
     expect(frame.style.left).toBe('')

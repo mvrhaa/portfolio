@@ -77,7 +77,7 @@ describe('App', () => {
 
     expect(screen.getByRole('main', { name: 'desktop' })).toBeInTheDocument()
     expect(
-      screen.getByRole('region', { name: 'project-2 — case' }),
+      screen.getByRole('dialog', { name: 'project-2 — case' }),
     ).toBeInTheDocument()
     const { windows, activeWindowId } = useWindowStore.getState()
     const card = windows.find((window) => window.app === 'project')!

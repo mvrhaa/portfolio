@@ -16,10 +16,10 @@ test('statistics open from the card and → switches the view', async ({
 }) => {
   await page.goto('/p/murha-me')
 
-  const card = page.getByRole('region', { name: 'murha-me — case' })
+  const card = page.getByRole('dialog', { name: 'murha-me — case' })
   await card.getByRole('button', { name: 'statistics' }).click()
 
-  const stats = page.getByRole('region', { name: 'murha-me — statistics' })
+  const stats = page.getByRole('dialog', { name: 'murha-me — statistics' })
   const clock = stats.getByRole('img', { name: 'commits by hour of day' })
   await expect(clock).toBeVisible()
   await expect(stats.getByText(/^\d+ commits · /)).toBeVisible()
@@ -52,7 +52,7 @@ test('statistics open from the terminal in the view asked for', async ({
   await input.fill('stats murha-me --view modules')
   await input.press('Enter')
 
-  const stats = page.getByRole('region', { name: 'murha-me — statistics' })
+  const stats = page.getByRole('dialog', { name: 'murha-me — statistics' })
   await expect(
     stats.getByRole('img', { name: 'lines by folder' }),
   ).toBeVisible()
@@ -67,7 +67,7 @@ test('a project without stats.json has no statistics button', async ({
 }) => {
   await page.goto('/p/project-2')
 
-  const card = page.getByRole('region', { name: 'project-2 — case' })
+  const card = page.getByRole('dialog', { name: 'project-2 — case' })
   await expect(card.getByRole('heading', { name: 'Project 2' })).toBeVisible()
   await expect(card.getByRole('button', { name: 'statistics' })).toHaveCount(0)
 })

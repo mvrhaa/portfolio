@@ -147,6 +147,8 @@ export const strings = {
     contact: 'contact',
     cv: 'cv.pdf',
     inProgress: 'in progress',
+    /** the first thing Tab reaches on the desktop */
+    skipLink: 'skip to the plain list',
   },
   /** the cv.pdf window and the C key */
   cv: {

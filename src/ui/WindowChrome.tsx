@@ -41,7 +41,13 @@ export function WindowChrome({
   const classes = [styles.window, className].filter(Boolean).join(' ')
 
   return (
-    <section className={classes} aria-labelledby={titleId}>
+    <section
+      className={classes}
+      // a window on the desktop: not modal, the others stay usable
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+    >
       <header
         className={styles.titlebar}
         data-draggable={dragHandlers ? 'true' : undefined}

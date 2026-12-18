@@ -85,7 +85,7 @@ describe('ProjectCase', () => {
     render(<Desktop />)
 
     expect(
-      screen.getByRole('region', { name: 'project-3 — case' }),
+      screen.getByRole('dialog', { name: 'project-3 — case' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'project-3 — case' }),
@@ -238,7 +238,7 @@ describe('ProjectCase', () => {
 
     fireEvent.keyDown(grid, { key: 'Enter' })
 
-    const card = screen.getByRole('region', {
+    const card = screen.getByRole('dialog', {
       name: `${projects[0].slug} — case`,
     })
     expect(card).toContainElement(document.activeElement as HTMLElement)
@@ -272,7 +272,7 @@ describe('ProjectCase', () => {
     expect(
       screen.getByRole('button', { name: 'murha-me — statistics' }),
     ).toBeInTheDocument()
-    const stats = screen.getByRole('region', {
+    const stats = screen.getByRole('dialog', {
       name: 'murha-me — statistics',
     })
     expect(
@@ -300,7 +300,7 @@ describe('ProjectCase', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'run demo' }))
 
-    const demo = screen.getByRole('region', { name: 'project-6 — demo' })
+    const demo = screen.getByRole('dialog', { name: 'project-6 — demo' })
     expect(
       await within(demo).findByLabelText('try a password'),
     ).toBeInTheDocument()
