@@ -19,7 +19,9 @@ RUN npm ci --no-audit --no-fund
 # content/projects/murha-me/stats.json is written by CI from git before
 # the build, so the image needs no git history
 COPY . .
-RUN npm run build
+# which commit system.info and uname -a name: there is no .git in here
+ARG SITE_COMMIT=dev
+RUN SITE_COMMIT="$SITE_COMMIT" npm run build
 
 FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 

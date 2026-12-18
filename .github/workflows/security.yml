@@ -1,0 +1,52 @@
+name: security
+
+# Static analysis and a search for secrets, on every pull request, on main
+# and every Monday (new rules find old code). Both tools run from their
+# own images, pinned by digest.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the code, the Dockerfile and the workflows themselves; a finding
+      # that is wrong is marked nosemgrep where it is, with the reason
+      - run: >-
+          semgrep scan --error --metrics off
+          --config p/default --config p/typescript --config p/react
+          --config p/dockerfile --config p/github-actions
+          --exclude node_modules --exclude dist
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # every commit, not only the last one: a key removed later is
+          # still in the history
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Search the history for secrets
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git . --no-banner --redact --exit-code 1

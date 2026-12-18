@@ -38,6 +38,7 @@ export const windowLayouts: Record<string, WindowLayout> = {
   gmail: { width: 360, height: 96, x: 396, y: 228 },
   'achievements.txt': { width: 560, height: 340, x: 316, y: 96 },
   'now.json': { width: 560, height: 200, x: 344, y: 120 },
+  'system.info': { width: 640, height: 300, x: 320, y: 96 },
   'cv.pdf': { width: 640, height: 640, x: 300, y: 16 },
 }
 

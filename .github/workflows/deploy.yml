@@ -6,6 +6,7 @@ name: deploy
 on:
   push:
     branches: [main]
+  # checkov:skip=CKV_GHA_7:the one input picks a commit to roll back to, and only one already on main is built
   workflow_dispatch:
     inputs:
       sha:

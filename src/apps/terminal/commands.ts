@@ -3,6 +3,7 @@ import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { hasStats } from '@/content/stats'
 import { about, experience, now } from '@/content/texts'
+import { build, shortCommit } from '@/build'
 import { strings } from '@/strings'
 import { formatUptime, systemInfo, systemTitle } from './system'
 
@@ -85,6 +86,21 @@ export const commands: readonly Command[] = [
   {
     name: 'whoami',
     run: () => print(text(t.user)),
+  },
+  {
+    name: 'uname',
+    run: ([option, ...rest]) => {
+      if (option === undefined) return print(text(t.system))
+      if (option !== '-a' || rest.length > 0) {
+        return print(error(`uname: ${t.unknownOption} uname -a`))
+      }
+      return print(
+        text(
+          [t.system, t.host, shortCommit, build.builtAt, 'browser'].join(' '),
+        ),
+        muted(t.unameHint),
+      )
+    },
   },
   {
     name: 'neofetch',
@@ -413,12 +429,15 @@ function aboutLines(): TerminalLine[] {
 /** now.json as key and value, the keys padded to one width. */
 function nowLines(): TerminalLine[] {
   const { rows } = strings.now
-  return pairs([
+  const facts: [string, string | undefined][] = [
     [rows.studying, now.studying],
     [rows.workingOn, now.workingOn],
     [rows.learning, now.learning.join(' · ')],
     [rows.lookingFor, now.lookingFor],
-  ])
+  ]
+  return pairs(
+    facts.filter((fact): fact is [string, string] => Boolean(fact[1])),
+  )
 }
 
 /** ls experience/: an entry a line, newest first, like the window. */

@@ -149,7 +149,8 @@ export const nowSchema = z.object({
   studying: text,
   workingOn: text,
   learning: z.array(text).min(1),
-  lookingFor: text,
+  /** left out: the row is not shown */
+  lookingFor: text.optional(),
 })
 
 /** content/experience.json: the experience/ timeline, newest first. */

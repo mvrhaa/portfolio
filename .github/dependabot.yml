@@ -1,6 +1,7 @@
 # Weekly update PRs, so CI tells whether a new version breaks the site
 # before it lands. Minor and patch versions come in one PR per ecosystem;
-# a major version gets a PR of its own.
+# a major version gets a PR of its own. A release is taken only once it
+# is a week old: a hijacked package is usually caught and pulled by then.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +9,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       minor-and-patch:
@@ -20,6 +23,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -32,5 +37,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: docker
