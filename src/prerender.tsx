@@ -7,6 +7,7 @@ import { renderToString } from 'react-dom/server'
 import { projects } from '@/content/registry'
 import { ListPage } from '@/list/ListPage'
 import { ProjectArticle } from '@/list/ProjectArticle'
+import { NotFound } from '@/notfound/NotFound'
 import listStyles from '@/list/ListPage.module.css'
 import { routePath, type Route } from '@/router/route'
 import { routeTitle } from '@/router/title'
@@ -22,6 +23,20 @@ export type Page = {
   url: string
   /** what goes in #root before the app starts */
   body: string
+}
+
+/**
+ * 404.html: what the server sends for an address the site does not have.
+ * Not in the sitemap.
+ */
+export function notFoundPage(): Page {
+  return {
+    path: '/404',
+    title: strings.notFound.pageTitle,
+    description: SITE_DESCRIPTION,
+    url: `${SITE_URL}/404`,
+    body: renderToString(<NotFound path="" />),
+  }
 }
 
 /** Every address the site has, with what a crawler should read there. */

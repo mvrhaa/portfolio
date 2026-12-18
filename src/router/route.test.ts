@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRoute, routePath } from './route'
+import { isKnownPath, parseRoute, routePath } from './route'
 
 describe('parseRoute', () => {
   it('reads /p/<slug> as a project', () => {
@@ -48,5 +48,19 @@ describe('routePath', () => {
     const route = { name: 'project', slug: 'a b/c' } as const
 
     expect(parseRoute(routePath(route))).toEqual(route)
+  })
+})
+
+describe('isKnownPath', () => {
+  it('knows the desktop, the list and the project addresses', () => {
+    for (const path of ['/', '', '/index.html', '/list', '/list/', '/p/x']) {
+      expect(isKnownPath(path)).toBe(true)
+    }
+  })
+
+  it('knows nothing else', () => {
+    for (const path of ['/p', '/p/a/b', '/lists', '/admin', '/.env']) {
+      expect(isKnownPath(path)).toBe(false)
+    }
   })
 })

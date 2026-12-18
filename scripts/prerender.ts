@@ -91,13 +91,26 @@ export function robots(siteUrl: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
 }
 
-/** Writes every page into dist/ from the built index.html. */
-export async function prerender(distDirectory: string, pages: Page[]) {
+/**
+ * Writes every page into dist/ from the built index.html, then 404.html,
+ * sitemap.xml and robots.txt.
+ */
+export async function prerender(
+  distDirectory: string,
+  pages: Page[],
+  notFound?: Page,
+) {
   const template = await readFile(join(distDirectory, 'index.html'), 'utf8')
   for (const page of pages) {
     const file = pageFile(distDirectory, page.path)
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, fillPage(template, page))
+  }
+  if (notFound) {
+    await writeFile(
+      join(distDirectory, '404.html'),
+      fillPage(template, notFound),
+    )
   }
   const siteUrl = new URL(pages[0].url).origin
   await writeFile(join(distDirectory, 'sitemap.xml'), sitemap(pages))
@@ -112,12 +125,12 @@ if (
   try {
     // built by vite build --ssr in npm run build, just before this
     const entry = resolve('node_modules/.prerender/prerender.js')
-    const { pages } = (await import(pathToFileURL(entry).href)) as {
-      pages: () => Page[]
-    }
-    const count = await prerender(resolve('dist'), pages())
+    const { pages, notFoundPage } = (await import(
+      pathToFileURL(entry).href
+    )) as { pages: () => Page[]; notFoundPage: () => Page }
+    const count = await prerender(resolve('dist'), pages(), notFoundPage())
     console.log(
-      `Prerendered ${count} pages, sitemap.xml and robots.txt into dist/.`,
+      `Prerendered ${count} pages, 404.html, sitemap.xml and robots.txt into dist/.`,
     )
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))

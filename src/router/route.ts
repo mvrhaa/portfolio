@@ -30,3 +30,13 @@ function decode(segment: string) {
     return segment
   }
 }
+
+/**
+ * Whether the site has a page at this address: the desktop, the list or a
+ * project. Anything else gets the 404 page. A project that is not in the
+ * registry still opens the desktop, whose card says so.
+ */
+export function isKnownPath(pathname: string): boolean {
+  if (['/', '', '/index.html'].includes(pathname)) return true
+  return LIST_PATH.test(pathname) || PROJECT_PATH.test(pathname)
+}

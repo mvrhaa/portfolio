@@ -152,6 +152,16 @@ export const strings = {
     /** under a project on its own page, without JavaScript */
     allProjects: '← all projects',
   },
+  /** the 404 page: an address the site does not have */
+  notFound: {
+    title: 'Bad command or file name',
+    explain:
+      'There is nothing at this address. It may have moved, or the link has a typo.',
+    waysBack: 'ways back',
+    desktop: 'open the desktop',
+    list: 'see every project',
+    pageTitle: '404 · murha.me',
+  },
   /** the cv.pdf window and the C key */
   cv: {
     title: 'cv.pdf',
