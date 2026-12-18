@@ -1,7 +1,0 @@
-[
-  { "id": 1041, "severity": "high", "rule": "ssh: 40 failed logins in 60 s", "host": "web-01", "at": "2026-12-09T23:12:00Z" },
-  { "id": 1040, "severity": "medium", "rule": "sudo used by a new user", "host": "build-02", "at": "2026-12-09T21:47:00Z" },
-  { "id": 1039, "severity": "low", "rule": "package with a known CVE installed", "host": "web-02", "at": "2026-12-09T18:05:00Z" },
-  { "id": 1038, "severity": "high", "rule": "outbound traffic to a blocked range", "host": "db-01", "at": "2026-12-09T16:30:00Z" },
-  { "id": 1037, "severity": "low", "rule": "certificate expires in 14 days", "host": "proxy-01", "at": "2026-12-09T09:00:00Z" }
-]

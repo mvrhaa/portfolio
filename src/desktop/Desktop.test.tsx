@@ -68,7 +68,7 @@ describe('Desktop', () => {
     useWindowStore.getState().openWindow('projects')
     render(<Desktop />)
 
-    const windowRegion = screen.getByRole('region', { name: 'C:\\projects' })
+    const windowRegion = screen.getByRole('dialog', { name: 'C:\\projects' })
     fireEvent.click(screen.getByRole('button', { name: 'maximize' }))
     expect(windowRegion.closest('article')).toHaveAttribute(
       'data-active',
@@ -123,7 +123,7 @@ describe('Desktop', () => {
     fireEvent.keyDown(prompt, { key: 'Enter' })
 
     act(() => useWindowStore.getState().minimizeWindow(id))
-    expect(screen.queryByRole('region', { name: 'terminal' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'terminal' })).toBeNull()
 
     act(() => useWindowStore.getState().focusWindow(id))
     expect(screen.getByRole('log')).toHaveTextContent('guest@murha.me:~$ ls')

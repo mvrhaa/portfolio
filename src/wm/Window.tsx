@@ -9,6 +9,7 @@ import { Now } from '@/apps/Now'
 import { ProjectCase } from '@/apps/ProjectCase'
 import { Projects } from '@/apps/Projects'
 import { isFullCase, projectSlug } from '@/apps/openProject'
+import { useNarrow } from '@/lib/useMediaQuery'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
 import { demoSlug } from '@/demos/openDemo'
@@ -43,9 +44,12 @@ export function Window({ window, active }: WindowProps) {
   const finishLaunch = useWindowStore((state) => state.finishLaunch)
   const dragHandlers = useWindowDrag(window, frameRef)
   const resizeHandlers = useWindowResize(window)
+  // on a phone every window is a sheet over the whole screen: nothing to
+  // drag or resize, and back closes it
+  const sheet = useNarrow()
 
   const position = (
-    window.maximized
+    window.maximized || sheet
       ? { zIndex: window.zIndex }
       : {
           zIndex: window.zIndex,
@@ -66,7 +70,11 @@ export function Window({ window, active }: WindowProps) {
     if (control === 'maximize') toggleMaximizeWindow(window.id)
   }
 
-  const classes = [styles.window, window.maximized && styles.maximized]
+  const classes = [
+    styles.window,
+    window.maximized && styles.maximized,
+    sheet && styles.sheet,
+  ]
     .filter(Boolean)
     .join(' ')
 
@@ -99,11 +107,14 @@ export function Window({ window, active }: WindowProps) {
         className={styles.chrome}
         bodyClassName={window.app === 'terminal' ? styles.bareBody : undefined}
         onControl={handleControl}
-        dragHandlers={dragHandlers}
+        controls={sheet ? ['close'] : undefined}
+        onBack={sheet ? () => closeWindow(window.id) : undefined}
+        dragHandlers={sheet ? undefined : dragHandlers}
       >
         <AppContent window={window} active={active} />
       </WindowChrome>
       {!window.maximized &&
+        !sheet &&
         EDGES.map((edge) => (
           <div
             key={edge}

@@ -46,11 +46,11 @@ describe('Projects', () => {
   it('greys out a project in progress, with no type or year yet', () => {
     render(<Projects />)
 
-    const row = rows()[projects.findIndex((p) => p.slug === 'project-6')]
+    const row = rows()[projects.findIndex((p) => p.slug === 'murha-me')]
     expect(row).toHaveAttribute('data-status', 'in-progress')
     expect(
       [...row.querySelectorAll('td')].map((cell) => cell.textContent),
-    ).toEqual(['project-6/', 'in progress', '—'])
+    ).toEqual(['murha-me/', 'in progress', '—'])
   })
 
   it('has name, type and year columns', () => {
@@ -148,30 +148,30 @@ describe('Projects', () => {
   })
 
   it('starts on the project the card shows', () => {
-    openProject('project-4')
+    openProject('phantasm')
     render(<Projects />)
 
-    expect(selectedRow()).toBe(rowOf('project-4'))
+    expect(selectedRow()).toBe(rowOf('phantasm'))
   })
 
   it('follows the card when it switches to another project', () => {
     render(<Projects />)
 
     act(() => {
-      openProject('project-5')
+      openProject('broken-link-checker')
     })
-    expect(selectedRow()).toBe(rowOf('project-5'))
+    expect(selectedRow()).toBe(rowOf('broken-link-checker'))
 
     act(() => {
-      openProject('project-2')
+      openProject('minibank')
     })
-    expect(selectedRow()).toBe(rowOf('project-2'))
+    expect(selectedRow()).toBe(rowOf('minibank'))
   })
 
   it('keeps its own selection when the card closes', () => {
     render(<Projects />)
     act(() => {
-      openProject('project-3')
+      openProject(projects[2].slug)
     })
     fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' })
 
@@ -181,6 +181,7 @@ describe('Projects', () => {
         .windows.find((window) => window.app === 'project')!
       useWindowStore.getState().closeWindow(card.id)
     })
-    expect(selectedRow()).toBe(rowOf('project-4'))
+    // the row after it, whatever content/ holds
+    expect(selectedRow()).toBe(rowOf(projects[3].slug))
   })
 })

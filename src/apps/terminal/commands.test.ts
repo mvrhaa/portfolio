@@ -98,15 +98,17 @@ describe('runCommand', () => {
     ])
   })
 
-  it('prints the achievements with their credly links, marking what is still in progress', () => {
+  it('prints the achievements with their credly links', () => {
     expect(texts('cat achievements')).toEqual([
       '- 1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
       '- AWS Academy Graduate, Cloud Foundations',
       '  https://www.credly.com/go/WZQGixyS',
       '- IBM SkillsBuild, Cybersecurity Fundamentals',
       '  https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
-      '- Red Hat Academy, Linux Fundamentals [in progress]',
-      '- AWS Academy, Cloud Architecting [in progress]',
+      '- Red Hat Academy, Linux Fundamentals',
+      '  https://www.credly.com/badges/90508b1b-481d-4329-9330-f6867c31f199',
+      '- AWS Academy Graduate, Cloud Architecting',
+      '  https://www.credly.com/badges/1bb9fc62-f1d2-4bee-8ee5-e5fd3b99cf92',
     ])
   })
 
@@ -306,14 +308,14 @@ describe('complete', () => {
       value: 'open projects/',
       options: projects.map((project) => `projects/${project.slug}/`),
     })
-    expect(complete('open projects/pro')).toEqual({
-      value: 'open projects/project-',
+    expect(complete('open projects/m')).toEqual({
+      value: 'open projects/m',
       options: projects
-        .filter((project) => project.slug.startsWith('project-'))
+        .filter((project) => project.slug.startsWith('m'))
         .map((project) => `projects/${project.slug}/`),
     })
-    expect(complete('open projects/project-2')).toEqual({
-      value: 'open projects/project-2/',
+    expect(complete('open projects/minibank')).toEqual({
+      value: 'open projects/minibank/',
       options: [],
     })
   })
@@ -336,13 +338,13 @@ describe('projects in the terminal', () => {
   it('opens a project card by its folder name', () => {
     const context = makeContext()
 
-    runCommand('open project-2 project-3/ projects/project-4', context)
+    runCommand('open minibank curvelq/ projects/phantasm', context)
 
     expect(context.openProject).toHaveBeenCalledTimes(3)
     expect(vi.mocked(context.openProject).mock.calls).toEqual([
-      ['project-2'],
-      ['project-3'],
-      ['project-4'],
+      ['minibank'],
+      ['curvelq'],
+      ['phantasm'],
     ])
     expect(context.openApp).not.toHaveBeenCalled()
   })
@@ -361,14 +363,14 @@ describe('projects in the terminal', () => {
     expect(texts('ls murha-me')).toEqual([
       'project.json  cover.webp  case.md  stats.json',
     ])
-    expect(texts('ls projects/project-1/')).toEqual([
-      'project.json  cover.webp',
+    expect(texts('ls projects/osint-recon/')).toEqual([
+      'project.json  cover.webp  case.md  gallery/  stats.json',
     ])
   })
 
   it('treats a project as a folder in cat', () => {
-    expect(texts('cat project-2')).toEqual([
-      "cat: project-2/: is a directory, try 'open'",
+    expect(texts('cat minibank')).toEqual([
+      "cat: minibank/: is a directory, try 'open'",
     ])
   })
 })
@@ -397,9 +399,6 @@ describe('stats', () => {
     expect(texts('stats nope', context)).toEqual([
       'stats: nope: no such file, see ls',
     ])
-    expect(texts('stats project-2', context)).toEqual([
-      'stats: project-2: no stats.json, see ls project-2',
-    ])
     expect(texts('stats murha-me --view pie', context)).toEqual([
       'stats: --view: no such view, try clock, timeline, modules, lanes',
     ])
@@ -410,10 +409,12 @@ describe('stats', () => {
   })
 
   it('completes the projects with statistics, then the views', () => {
-    expect(complete('stats m')).toEqual({
+    expect(complete('stats mu')).toEqual({
       value: 'stats murha-me ',
       options: [],
     })
+    // every project with a stats.json is a choice
+    expect(complete('stats m').options).toEqual(['murha-me', 'minibank'])
     expect(complete('stats murha-me --view t')).toEqual({
       value: 'stats murha-me --view timeline ',
       options: [],

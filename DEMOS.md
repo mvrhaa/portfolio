@@ -1,16 +1,16 @@
 # Demos
 
-A project can run inside the site: its card gets a `[ run demo ]` button that opens a demo window next to it. What runs depends on `demo.type` in the project's `project.json`. There is a template for every kind of project, and a working example of each among the placeholder projects.
+A project can run inside the site: its card gets a `[ run demo ]` button that opens a demo window next to it. What runs depends on `demo.type` in the project's `project.json`. There is a template for every kind of project; the last column names a project on the site that uses it.
 
-| type        | for                                                    | files                              | example     |
-| ----------- | ------------------------------------------------------ | ---------------------------------- | ----------- |
-| `iframe`    | a frontend, a game, a landing page: anything static    | `public/demos/<slug>/`             | `project-1` |
-| `iframe`    | the same, when it needs an API: JSON fixtures instead  | `public/demos/<slug>/fixtures/`    | `project-2` |
-| `terminal`  | a CLI, a backend or API, a bot, scripts                | `public/demos/<slug>/demo.cast`    | `project-3` |
-| `video`     | something heavy, with a GPU or outside services        | `public/demos/<slug>/demo.webm`    | `project-4` |
-| `gallery`   | designs, research, data and ML, reports                | `content/projects/<slug>/gallery/` | `project-5` |
-| `component` | a small interactive piece, written for this site       | `src/demos/components/<entry>.tsx` | `project-6` |
-| `none`      | nothing to show live: the card, the case and the links | —                                  | `murha-me`  |
+| type        | for                                                    | files                              | example    |
+| ----------- | ------------------------------------------------------ | ---------------------------------- | ---------- |
+| `iframe`    | a frontend, a game, a landing page: anything static    | `public/demos/<slug>/`             | —          |
+| `iframe`    | the same, when it needs an API: JSON fixtures instead  | `public/demos/<slug>/fixtures/`    | —          |
+| `terminal`  | a CLI, a backend or API, a bot, scripts                | `public/demos/<slug>/demo.cast`    | —          |
+| `video`     | something heavy, with a GPU or outside services        | `public/demos/<slug>/demo.webm`    | `lod-qaoa` |
+| `gallery`   | designs, research, data and ML, reports                | `content/projects/<slug>/gallery/` | `curvelq`  |
+| `component` | a small interactive piece, written for this site       | `src/demos/components/<entry>.tsx` | —          |
+| `none`      | nothing to show live: the card, the case and the links | —                                  | `murha-me` |
 
 `npm run validate-content` (and so every build) fails when a demo's files are not where its `project.json` says. Paths in `project.json` are relative to the demo's folder: no leading `/`, no `..`, no other sites.
 
@@ -62,7 +62,7 @@ export async function get<T>(path: string): Promise<T> {
 }
 ```
 
-Build the demo with `VITE_DEMO=1 npx vite build --base=./`, put the answers the screens need in `public/fixtures/` of the project (so they end up in `dist/fixtures/`), and import as usual. Writes (`POST`, `PUT`…) change only what the demo keeps in memory. `public/demos/project-2/api.js` is a plain-script example of the same client.
+Build the demo with `VITE_DEMO=1 npx vite build --base=./`, put the answers the screens need in `public/fixtures/` of the project (so they end up in `dist/fixtures/`), and import as usual. Writes (`POST`, `PUT`…) change only what the demo keeps in memory.
 
 ## terminal: a recorded session
 
@@ -114,7 +114,7 @@ ffmpeg -ss 2 -i demo.webm -frames:v 1 -c:v libwebp -quality 80 poster.webp
 ## component: a piece of React
 
 ```json
-"demo": { "type": "component", "entry": "password-strength" }
+"demo": { "type": "component", "entry": "my-demo" }
 ```
 
 For something small and interactive that is easier to rewrite than to embed: a calculator, a visualisation, a form that checks something. Write it in `src/demos/components/<entry>.tsx` with a default export:

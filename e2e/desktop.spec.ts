@@ -41,7 +41,7 @@ test('every icon on the desktop opens its window', async ({ page }) => {
 
   for (const [label, title] of icons) {
     await page.getByRole('button', { name: `Open ${label}` }).dblclick()
-    await expect(page.getByRole('region', { name: title })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible()
     await inFront(page, title)
   }
 })
@@ -59,7 +59,7 @@ test('every icon opens with open in the terminal too', async ({ page }) => {
       .click()
     await input.fill(`open ${label}`)
     await input.press('Enter')
-    await expect(page.getByRole('region', { name: title })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible()
     await inFront(page, title)
   }
 })
@@ -67,7 +67,7 @@ test('every icon opens with open in the terminal too', async ({ page }) => {
 test('now, contact and cv answer in the terminal', async ({ page }) => {
   await desktop(page)
   await page.getByRole('button', { name: 'Open terminal' }).dblclick()
-  const terminal = page.getByRole('region', { name: 'terminal' })
+  const terminal = page.getByRole('dialog', { name: 'terminal' })
   const input = terminal.getByRole('textbox', { name: 'terminal command' })
 
   await input.fill('now')
@@ -95,14 +95,14 @@ test('now opens from the start menu, the cv with the C key', async ({
     .getByRole('navigation', { name: 'Start menu' })
     .getByRole('button', { name: 'now.json' })
     .click()
-  const now = page.getByRole('region', { name: "now — what I'm doing" })
+  const now = page.getByRole('dialog', { name: "now — what I'm doing" })
   await expect(now.getByText('looking for')).toBeVisible()
 
   await page.getByRole('main', { name: 'desktop' }).click({
     position: { x: 5, y: 5 },
   })
   await page.keyboard.press('c')
-  const cv = page.getByRole('region', { name: 'cv.pdf' })
+  const cv = page.getByRole('dialog', { name: 'cv.pdf' })
   await expect(cv).toBeVisible()
   // no cv.pdf in the repository: the window says so instead of a blank page
   await expect(cv.getByRole('status')).toContainText('cv.pdf is not on this')

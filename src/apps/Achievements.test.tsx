@@ -4,19 +4,18 @@ import { About } from './About'
 import { Achievements } from './Achievements'
 
 describe('Achievements', () => {
-  it('lists every achievement and marks the courses in progress', () => {
+  it('lists every achievement, all of them done', () => {
     render(<Achievements />)
 
     const items = within(
       screen.getByRole('list', { name: 'achievements' }),
     ).getAllByRole('listitem')
     expect(items).toHaveLength(5)
-    expect(items[3]).toHaveTextContent(
-      'Red Hat Academy, Linux Fundamentals [in progress]',
-    )
+    expect(items[3]).toHaveTextContent('Red Hat Academy, Linux Fundamentals')
     expect(items[4]).toHaveTextContent(
-      'AWS Academy, Cloud Architecting [in progress]',
+      'AWS Academy Graduate, Cloud Architecting',
     )
+    expect(screen.queryByText('[in progress]')).toBeNull()
     expect(screen.queryByText(/I led a team/)).toBeNull()
   })
 
@@ -27,6 +26,8 @@ describe('Achievements', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'https://www.credly.com/go/WZQGixyS',
       'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
+      'https://www.credly.com/badges/90508b1b-481d-4329-9330-f6867c31f199',
+      'https://www.credly.com/badges/1bb9fc62-f1d2-4bee-8ee5-e5fd3b99cf92',
     ])
     for (const link of links) {
       expect(link).toHaveAttribute('target', '_blank')

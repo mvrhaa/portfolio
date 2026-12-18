@@ -59,7 +59,7 @@ const demoSchema = z.discriminatedUnion('type', [
       ),
   }),
   // a frontend that needs an API is an iframe demo whose build reads JSON
-  // fixtures instead: public/demos/project-2 is the example, DEMOS.md how
+  // fixtures instead: DEMOS.md shows how
 ])
 
 export const projectSchema = z.object({

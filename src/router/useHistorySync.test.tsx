@@ -21,14 +21,14 @@ describe('useHistorySync', () => {
     const start = window.history.length
 
     act(() => {
-      openProject('project-2')
+      openProject('minibank')
     })
-    expect(window.location.pathname).toBe('/p/project-2')
+    expect(window.location.pathname).toBe('/p/minibank')
 
     act(() => {
-      openProject('project-3')
+      openProject('curvelq')
     })
-    expect(window.location.pathname).toBe('/p/project-3')
+    expect(window.location.pathname).toBe('/p/curvelq')
 
     act(() => useWindowStore.getState().closeWindow(card()!.id))
     expect(window.location.pathname).toBe('/')
@@ -38,7 +38,7 @@ describe('useHistorySync', () => {
   it('leaves the address alone while windows move', () => {
     render(<Desktop />)
     act(() => {
-      openProject('project-2')
+      openProject('minibank')
     })
     const entries = window.history.length
 
@@ -48,22 +48,22 @@ describe('useHistorySync', () => {
     })
 
     expect(window.history.length).toBe(entries)
-    expect(window.location.pathname).toBe('/p/project-2')
+    expect(window.location.pathname).toBe('/p/minibank')
   })
 
   it('goes back and forward through the projects that were open', async () => {
     render(<Desktop />)
     act(() => {
-      openProject('project-2')
+      openProject('minibank')
     })
     act(() => {
-      openProject('project-3')
+      openProject('curvelq')
     })
 
     act(() => window.history.back())
-    await waitFor(() => expect(card()?.props).toEqual({ slug: 'project-2' }))
+    await waitFor(() => expect(card()?.props).toEqual({ slug: 'minibank' }))
     expect(
-      screen.getByRole('heading', { name: 'Project 2' }),
+      screen.getByRole('heading', { name: 'minibank' }),
     ).toBeInTheDocument()
 
     act(() => window.history.back())
@@ -71,11 +71,11 @@ describe('useHistorySync', () => {
     expect(window.location.pathname).toBe('/')
 
     act(() => window.history.forward())
-    await waitFor(() => expect(card()?.props).toEqual({ slug: 'project-2' }))
+    await waitFor(() => expect(card()?.props).toEqual({ slug: 'minibank' }))
   })
 
   it('lets the address decide on load', () => {
-    openProject('project-2')
+    openProject('minibank')
     render(<Desktop />)
 
     expect(card()).toBeUndefined()
@@ -92,8 +92,28 @@ describe('useHistorySync', () => {
     expect(window.location.pathname).toBe('/somewhere')
 
     act(() => {
-      openProject('project-1')
+      openProject('osint-recon')
     })
-    expect(window.location.pathname).toBe('/p/project-1')
+    expect(window.location.pathname).toBe('/p/osint-recon')
+  })
+})
+
+describe('the tab title', () => {
+  beforeEach(() => {
+    useWindowStore.getState().resetWindows()
+    useWindowStore.setState({ seeded: true })
+  })
+
+  it('follows the project card', () => {
+    render(<Desktop />)
+    expect(document.title).toBe('Ruslan Murha — portfolio · murha.me')
+
+    act(() => {
+      openProject('minibank')
+    })
+    expect(document.title).toBe('minibank — Ruslan Murha · murha.me')
+
+    act(() => useWindowStore.getState().closeWindow(card()!.id))
+    expect(document.title).toBe('Ruslan Murha — portfolio · murha.me')
   })
 })

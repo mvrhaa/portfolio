@@ -1,3 +1,6 @@
+/** A line of achievements.txt: a link to the badge once it is earned. */
+type Achievement = { title: string; href?: string; inProgress?: boolean }
+
 export const strings = {
   boot: {
     name: 'ruslan.murha',
@@ -15,6 +18,8 @@ export const strings = {
     progressLabel: 'boot progress',
     playsOnce: 'plays once, next visits open straight to projects',
     pressAnyKey: 'Press any key to boot',
+    /** on a touch screen, where there are no keys */
+    tapToBoot: 'Tap to boot',
     log: [
       { label: 'profile', status: 'OK' },
       { label: 'role: DevSecOps, CS student at PJATK', status: 'OK' },
@@ -56,7 +61,7 @@ export const strings = {
   },
   /** the project card, one project at a time */
   project: {
-    /** after the slug in the title bar: project-2 — case */
+    /** after the slug in the title bar: minibank — case */
     titleSuffix: '— case',
     cover: 'cover of',
     facts: { role: 'role', stack: 'stack', year: 'year' },
@@ -100,7 +105,7 @@ export const strings = {
   },
   /** the demo window: a project running inside the site */
   demo: {
-    /** after the slug in the title bar: project-1 — demo */
+    /** after the slug in the title bar: lod-qaoa — demo */
     titleSuffix: '— demo',
     /** the button on the project card */
     open: 'run demo',
@@ -128,6 +133,34 @@ export const strings = {
     galleryPager: 'pictures',
     prevPicture: 'previous picture',
     nextPicture: 'next picture',
+  },
+  /** /list: the whole site as one plain page */
+  list: {
+    navLabel: 'sections',
+    desktop: 'desktop version',
+    backToDesktop: '← back to the desktop version',
+    about: 'about',
+    now: 'now',
+    projects: 'projects',
+    experience: 'experience',
+    achievements: 'achievements',
+    contact: 'contact',
+    cv: 'cv.pdf',
+    inProgress: 'in progress',
+    /** the first thing Tab reaches on the desktop */
+    skipLink: 'skip to the plain list',
+    /** under a project on its own page, without JavaScript */
+    allProjects: '← all projects',
+  },
+  /** the 404 page: an address the site does not have */
+  notFound: {
+    title: 'Bad command or file name',
+    explain:
+      'There is nothing at this address. It may have moved, or the link has a typo.',
+    waysBack: 'ways back',
+    desktop: 'open the desktop',
+    list: 'see every project',
+    pageTitle: '404 · murha.me',
   },
   /** the cv.pdf window and the C key */
   cv: {
@@ -178,9 +211,15 @@ export const strings = {
         title: 'IBM SkillsBuild, Cybersecurity Fundamentals',
         href: 'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
       },
-      { title: 'Red Hat Academy, Linux Fundamentals', inProgress: true },
-      { title: 'AWS Academy, Cloud Architecting', inProgress: true },
-    ],
+      {
+        title: 'Red Hat Academy, Linux Fundamentals',
+        href: 'https://www.credly.com/badges/90508b1b-481d-4329-9330-f6867c31f199',
+      },
+      {
+        title: 'AWS Academy Graduate, Cloud Architecting',
+        href: 'https://www.credly.com/badges/1bb9fc62-f1d2-4bee-8ee5-e5fd3b99cf92',
+      },
+    ] as Achievement[],
   },
   contact: {
     email: 'murha.rrr@gmail.com',
@@ -220,7 +259,7 @@ export const strings = {
     notText: "is not a text file, try 'open'",
     noSuchWindow: 'no such window, see ps',
     missingProject: 'missing project, e.g.',
-    /** after the slug: project-2: no stats.json, see ls project-2 */
+    /** after the slug: minibank: no stats.json, see ls minibank */
     noStats: 'no stats.json, see ls',
     noSuchView: 'no such view, try',
     missingTarget: 'missing pid or name, e.g.',
@@ -283,10 +322,10 @@ export const strings = {
         summary: 'open one or more windows',
         details: [
           'Takes names from ls, as many as you like. The extension and the slash can be left out: open about is open about.txt.',
-          'A project opens by its folder from ls projects: open project-2, or Tab through projects/.',
+          'A project opens by its folder from ls projects: open minibank, or Tab through projects/.',
           'A window that is already open comes to the front instead of opening twice.',
         ],
-        examples: ['open about.txt', 'open projects contact', 'open project-2'],
+        examples: ['open about.txt', 'open projects contact', 'open minibank'],
       },
       cat: {
         usage: 'cat <file…>',

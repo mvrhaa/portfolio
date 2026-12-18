@@ -215,6 +215,7 @@
   padding: var(--space-3) var(--space-4);
   color: var(--fg);
   text-align: left;
+  text-decoration: none;
 }
 
 .startMenuItem:hover,
@@ -233,4 +234,37 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* a phone: the taskbar scrolls sideways through the open sheets */
+@media (max-width: 767px) {
+  .openWindows {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .taskButton {
+    min-width: 96px;
+  }
+
+  /* sheets have no layout to reset */
+  .resetLayout {
+    display: none;
+  }
+}
+
+/* out of sight until the keyboard reaches it */
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100002;
+  padding: var(--space-2) var(--space-3);
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus-visible {
+  transform: none;
 }

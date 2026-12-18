@@ -2,10 +2,12 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { demosServer } from './scripts/demos-server.ts'
+import { contentPlugin } from './scripts/content-plugin.ts'
+import { previewPages } from './scripts/preview-pages.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), demosServer()],
+  plugins: [react(), contentPlugin(), demosServer(), previewPages()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

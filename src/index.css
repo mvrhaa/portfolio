@@ -16,3 +16,10 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* whatever the keyboard is on shows it, wherever a component has no
+   outline of its own */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

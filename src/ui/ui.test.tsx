@@ -29,7 +29,7 @@ describe('ui primitives', () => {
     render(<WindowChrome title="PROJECT-2 — CASE">body</WindowChrome>)
 
     expect(
-      screen.getByRole('region', { name: 'PROJECT-2 — CASE' }),
+      screen.getByRole('dialog', { name: 'PROJECT-2 — CASE' }),
     ).toHaveTextContent('body')
     expect(screen.getAllByRole('button')).toHaveLength(3)
   })

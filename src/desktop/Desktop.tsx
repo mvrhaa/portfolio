@@ -8,6 +8,10 @@ import {
 } from 'react'
 import { desktopApps, desktopIcons, windowTitle } from '@/apps/apps'
 import { isTyping } from '@/lib/isTyping'
+import { NARROW } from '@/lib/useMediaQuery'
+import { goTo } from '@/router/goTo'
+import { routePath } from '@/router/route'
+import { strings } from '@/strings'
 import { useHistorySync } from '@/router/useHistorySync'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
@@ -37,7 +41,11 @@ export function Desktop() {
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   useEffect(() => {
-    seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
+    // a phone starts on the icons: windows there are sheets over everything
+    const narrow = window.matchMedia?.(NARROW).matches ?? false
+    seedWindows(
+      narrow ? [] : defaultWindows(window.innerWidth, window.innerHeight),
+    )
   }, [seedWindows])
   // after the seeding, so a link to a project opens its card on top
   useHistorySync()
@@ -68,14 +76,18 @@ export function Desktop() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeWindowId, closeWindow])
 
-  // C opens the CV from anywhere on the desktop, unless it is typed in a field
+  // from anywhere on the desktop, unless it is typed in a field: C opens
+  // the CV, L the plain list of everything
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat) return
       if (event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.key.toLowerCase() !== 'c' || isTyping(event.target)) return
+      if (isTyping(event.target)) return
+      const key = event.key.toLowerCase()
+      if (key === 'c') openWindow('cv.pdf')
+      else if (key === 'l') goTo(routePath({ name: 'list' }))
+      else return
       event.preventDefault()
-      openWindow('cv.pdf')
     }
 
     window.addEventListener('keydown', handleKeyDown)
@@ -182,6 +194,10 @@ export function Desktop() {
       onPointerUp={endMarquee}
       onPointerCancel={endMarquee}
     >
+      {/* the first Tab: everything on the site as plain text, no windows */}
+      <a className={styles.skipLink} href={routePath({ name: 'list' })}>
+        {strings.list.skipLink}
+      </a>
       <nav
         ref={(element) => {
           surfaceRefs.current[1] = element
@@ -259,6 +275,12 @@ export function Desktop() {
                 {app.label}
               </button>
             ))}
+            <a
+              className={styles.startMenuItem}
+              href={routePath({ name: 'list' })}
+            >
+              Plain list
+            </a>
             <button
               type="button"
               className={styles.startMenuItem}

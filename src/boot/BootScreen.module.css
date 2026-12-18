@@ -8,6 +8,8 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  /* a tap boots at once: no double-tap zoom waiting for a second tap */
+  touch-action: manipulation;
 }
 
 .footer {
