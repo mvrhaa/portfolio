@@ -138,7 +138,9 @@ GitHub Actions runs `npm audit` on the packages that ship to the browser, then l
 
 Last, Lighthouse scores `/`, `/list` and a project page three times each as a phone. The build fails below 90 for performance, best practices and SEO, below 95 for accessibility, or when the first load takes more than 200 KB of JavaScript. The budgets are in `lighthouserc.json`, the reports in the `lighthouse` artifact.
 
-Every action in the workflow is pinned to a commit SHA, with its version in a comment; dependabot opens a PR every Monday for npm packages and actions.
+Every action in the workflow is pinned to a commit SHA, with its version in a comment; dependabot opens a PR every Monday for npm packages, actions and base images, and only for releases at least a week old.
+
+`.github/workflows/security.yml` runs Semgrep (the code, the Dockerfile and the workflows) and Gitleaks (the whole git history) on every pull request, on `main` and every Monday. A wrong finding is marked `nosemgrep` where it is, with the reason.
 
 CI checks out the full history and runs `npm run stats -- murha-me .` before the build, so the site's own statistics always end at the commit being built.
 
