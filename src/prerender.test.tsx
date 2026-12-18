@@ -16,7 +16,7 @@ describe('pages', () => {
 
     expect(page.title).toBe('minibank — Ruslan Murha · murha.me')
     expect(page.description).toMatch(/^A banking REST API/)
-    expect(page.url).toBe('https://murha.me/p/minibank')
+    expect(page.url).toBe('https://murha.me/p/minibank/')
   })
 
   it('builds the list as it is, the rest for when JavaScript is off', () => {
