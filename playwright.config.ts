@@ -17,7 +17,19 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /mobile\.spec\.ts$/,
+    },
+    {
+      // a phone: a narrow screen with touch, where windows are sheets
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /mobile\.spec\.ts$/,
+    },
+  ],
   webServer: {
     // CI has just built dist/ in the step before; locally it is built here
     command: process.env.CI ? preview : `npm run build && ${preview}`,
