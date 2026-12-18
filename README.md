@@ -167,3 +167,23 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
 ```
 
 `deploy/nginx/` holds the server config the image uses; `scripts/csp.test.ts` keeps its Content Security Policy the same as the one in the pages.
+
+### The published image
+
+CI builds the image for amd64 and arm64 on every pull request, scans it with Trivy (it fails on any HIGH or CRITICAL vulnerability that has a fix) and runs the end-to-end tests against it. `main` and version tags then push it to `ghcr.io/mvrhaa/portfolio`, sign it with cosign, keyless, through GitHub's OIDC token, and attest an SPDX SBOM to the same digest. A version tag also gets a GitHub release with the SBOM attached.
+
+```sh
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges ghcr.io/mvrhaa/portfolio:main
+```
+
+Check that an image was built by this repository's workflow, and read its SBOM:
+
+```sh
+cosign verify ghcr.io/mvrhaa/portfolio:main \
+  --certificate-identity-regexp '^https://github.com/mvrhaa/portfolio/\.github/workflows/image\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify-attestation --type spdxjson ghcr.io/mvrhaa/portfolio:main \
+  --certificate-identity-regexp '^https://github.com/mvrhaa/portfolio/\.github/workflows/image\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
