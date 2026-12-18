@@ -2,7 +2,7 @@ import { desktopApps, resolveApp } from '@/apps/apps'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { hasStats } from '@/content/stats'
-import { about } from '@/content/texts'
+import { about, experience, now } from '@/content/texts'
 import { strings } from '@/strings'
 import { formatUptime, systemInfo, systemTitle } from './system'
 
@@ -102,7 +102,7 @@ export const commands: readonly Command[] = [
       if (args.length === 0) {
         return print(text(desktopApps.map((app) => app.label).join('  ')))
       }
-      return print(...args.map(listFile))
+      return print(...args.flatMap(listFile))
     },
   },
   {
@@ -212,6 +212,21 @@ export const commands: readonly Command[] = [
     },
   },
   {
+    name: 'now',
+    run: () => print(...nowLines()),
+  },
+  {
+    name: 'contact',
+    run: () => print(...contactLines()),
+  },
+  {
+    name: 'cv',
+    run: (_args, context) => {
+      context.openApp('cv.pdf')
+      return print(muted(t.cvOpened))
+    },
+  },
+  {
     name: 'history',
     run: (_args, context) => {
       const history = context.history()
@@ -308,11 +323,12 @@ function resolveProject(name: string): string | undefined {
   return findProject(slug)?.slug
 }
 
-function listFile(name: string): TerminalLine {
+function listFile(name: string): TerminalLine | TerminalLine[] {
   const app = resolveApp(name)
   if (app?.id === 'projects') {
     return text(projects.map((project) => `${project.slug}/`).join('  '))
   }
+  if (app?.id === 'experience') return experienceLines()
   if (app) return text(app.label)
 
   const project = resolveProject(name)
@@ -380,6 +396,7 @@ function catFile(name: string): TerminalLine[] {
   if (app.folder) return [error(`${app.label}: ${t.isDirectory}`)]
   if (app.id === 'about.txt') return aboutLines()
   if (app.id === 'achievements.txt') return achievementsLines()
+  if (app.id === 'now.json') return nowLines()
   return [error(`${app.label}: ${t.notText}`)]
 }
 
@@ -391,6 +408,45 @@ function aboutLines(): TerminalLine[] {
     text(''),
     text(about.speaks),
   ]
+}
+
+/** now.json as key and value, the keys padded to one width. */
+function nowLines(): TerminalLine[] {
+  const { rows } = strings.now
+  return pairs([
+    [rows.studying, now.studying],
+    [rows.workingOn, now.workingOn],
+    [rows.learning, now.learning.join(' · ')],
+    [rows.lookingFor, now.lookingFor],
+  ])
+}
+
+/** ls experience/: an entry a line, newest first, like the window. */
+function experienceLines(): TerminalLine[] {
+  return pairs(
+    experience.map((entry): [string, string] => [
+      entry.period,
+      `${entry.title} · ${entry.place}`,
+    ]),
+  )
+}
+
+/** The address and the links of contact, to copy from right here. */
+function contactLines(): TerminalLine[] {
+  const { email, mailLabel, links } = strings.contact
+  return [
+    ...pairs([
+      [mailLabel, email],
+      ...links.map((link): [string, string] => [link.label, link.href]),
+    ]),
+    text(''),
+    muted(t.contactWindow),
+  ]
+}
+
+function pairs(rows: [string, string][]): TerminalLine[] {
+  const width = Math.max(...rows.map(([name]) => name.length))
+  return rows.map(([name, value]) => text(`${name.padEnd(width)}   ${value}`))
 }
 
 function achievementsLines(): TerminalLine[] {
@@ -469,7 +525,9 @@ function joinNames(parts: string[]): string[] {
     const takes =
       previous && findCommand(tokenize(previous)[0] ?? '')?.completes
     const [name] = tokenize(part)
-    if ((takes === 'file' || takes === 'window') && !findCommand(name)) {
+    // contact and cv are commands and files too: after these, a file
+    const isName = !findCommand(name) || resolveApp(name) !== undefined
+    if ((takes === 'file' || takes === 'window') && isName) {
       stages[stages.length - 1] = `${previous} ${part}`
     } else {
       stages.push(part)

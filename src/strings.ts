@@ -229,6 +229,10 @@ export const strings = {
     missingPattern: 'missing text to look for, e.g.',
     nothingToSearch: 'nothing to search: pipe text in or name a file',
     pipeSyntax: "syntax error near '|'",
+    /** after cv opens its window */
+    cvOpened: 'opening cv.pdf · C opens it from anywhere on the desktop',
+    /** under the contact links */
+    contactWindow: 'open contact for the window, gmail in it writes to me',
     helpFooter: [
       'a | b passes what a prints to b, e.g. ps | grep terminal',
       'Tab completes · ↑ ↓ go through history · help <command> explains one',
@@ -272,7 +276,7 @@ export const strings = {
           'ls projects lists the project folders; open one with open.',
           'ls <project> lists the files in one. A project with stats.json has statistics: see stats.',
         ],
-        examples: ['ls', 'ls projects', 'ls murha-me'],
+        examples: ['ls', 'ls projects', 'ls experience', 'ls murha-me'],
       },
       open: {
         usage: 'open <file…>',
@@ -290,7 +294,7 @@ export const strings = {
         details: [
           'Only text files print. Folders, contact and the terminal open in a window instead: use open.',
         ],
-        examples: ['cat about.txt'],
+        examples: ['cat about.txt', 'cat now.json'],
       },
       grep: {
         usage: 'grep <text> [file…]',
@@ -329,6 +333,30 @@ export const strings = {
           'The views are clock, timeline, modules and lanes; ← → and 1–4 switch them in the window. Tab completes the projects that have statistics.',
         ],
         examples: ['stats murha-me', 'stats murha-me --view lanes'],
+      },
+      now: {
+        usage: 'now',
+        summary: 'what I am doing right now',
+        details: [
+          'Prints now.json: what I study, work on and learn, and what I am looking for. open now.json shows the same in a window.',
+        ],
+        examples: ['now', 'now | grep looking'],
+      },
+      contact: {
+        usage: 'contact',
+        summary: 'print my address and links',
+        details: [
+          'Email, LinkedIn, GitHub and Telegram, to copy from the terminal. open contact opens the contact window instead.',
+        ],
+        examples: ['contact', 'contact | grep github'],
+      },
+      cv: {
+        usage: 'cv',
+        summary: 'open my CV',
+        details: [
+          'Opens cv.pdf in a window, with a download button. The C key does the same anywhere on the desktop.',
+        ],
+        examples: ['cv'],
       },
       history: {
         usage: 'history',

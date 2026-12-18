@@ -202,6 +202,8 @@ describe('pipes and grep', () => {
 
     expect(texts('open about | contact', context)).toEqual([])
     expect(context.openApp).toHaveBeenCalledWith('contact')
+    // a pipe into contact after a command that takes no names
+    expect(texts('whoami | contact')[0]).toMatch(/^gmail/)
 
     expect(texts('cat about.txt|grep quantum')).toEqual([
       "Besides security, I'm also interested in software engineering and quantum computing.",
@@ -251,7 +253,10 @@ describe('complete', () => {
   })
 
   it('shows every match when the start is shared', () => {
-    expect(complete('c')).toEqual({ value: 'c', options: ['cat', 'clear'] })
+    expect(complete('c')).toEqual({
+      value: 'c',
+      options: ['cat', 'contact', 'cv', 'clear'],
+    })
     expect(complete('h')).toEqual({ value: 'h', options: ['help', 'history'] })
   })
 
@@ -420,6 +425,58 @@ describe('stats', () => {
       expect.stringMatching(
         /^ {2}stats <project> \[--view <name>\] +draw the git history of a project$/,
       ),
+    ])
+  })
+})
+
+describe('now, contact and cv', () => {
+  it('prints now.json with now and with cat', () => {
+    const lines = texts('now')
+
+    expect(lines).toHaveLength(4)
+    expect(lines[0]).toMatch(/^studying {3,}\S/)
+    expect(lines[3]).toMatch(/^looking for {3}\S/)
+    expect(texts('cat now.json')).toEqual(lines)
+    expect(texts('cat now')).toEqual(lines)
+  })
+
+  it('keeps only the line asked for through a pipe', () => {
+    expect(texts('now | grep looking')).toEqual([texts('now')[3]])
+  })
+
+  it('prints the address and every link of contact', () => {
+    const lines = texts('contact')
+
+    expect(lines[0]).toMatch(/^gmail\s+murha\.rrr@gmail\.com$/)
+    expect(lines.join('\n')).toContain('https://github.com/mvrhaa')
+    expect(texts('contact | grep github')).toEqual([
+      expect.stringMatching(/^github\s+https:\/\/github\.com\/mvrhaa$/),
+    ])
+  })
+
+  it('opens the cv window with cv', () => {
+    const context = makeContext()
+
+    expect(texts('cv', context)).toEqual([
+      'opening cv.pdf · C opens it from anywhere on the desktop',
+    ])
+    expect(context.openApp).toHaveBeenCalledWith('cv.pdf')
+  })
+
+  it('lists experience/ with ls and opens it with open', () => {
+    const context = makeContext()
+
+    expect(texts('ls experience/')[0]).toMatch(/·/)
+    texts('open experience/', context)
+    expect(context.openApp).toHaveBeenCalledWith('experience')
+    expect(texts('cat experience')).toEqual([
+      "cat: experience/: is a directory, try 'open'",
+    ])
+  })
+
+  it('does not print a pdf', () => {
+    expect(texts('cat cv.pdf')).toEqual([
+      "cat: cv.pdf: is not a text file, try 'open'",
     ])
   })
 })

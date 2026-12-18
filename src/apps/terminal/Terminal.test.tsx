@@ -147,7 +147,7 @@ describe('Terminal', () => {
     fireEvent.keyDown(input(), { key: 'Tab' })
 
     expect(input()).toHaveValue('c')
-    expect(log()).toHaveTextContent('cat clear')
+    expect(log()).toHaveTextContent('cat contact cv clear')
 
     fireEvent.change(input(), { target: { value: 'kill te' } })
     fireEvent.keyDown(input(), { key: 'Tab' })
