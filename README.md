@@ -141,3 +141,11 @@ Last, Lighthouse scores `/`, `/list` and a project page three times each as a ph
 Every action in the workflow is pinned to a commit SHA, with its version in a comment; dependabot opens a PR every Monday for npm packages and actions.
 
 CI checks out the full history and runs `npm run stats -- murha-me .` before the build, so the site's own statistics always end at the commit being built.
+
+## Deploy
+
+Every push to `main` is published to https://murha.me by GitHub Pages in about two minutes (`.github/workflows/deploy.yml`): the site is built, unit tested and uploaded, and Pages serves the new version at once. `public/CNAME` holds the domain.
+
+**Rollback**: Actions → _deploy_ → _Run workflow_, with the full SHA of a commit on `main`. That commit is built and published instead. Only commits on `main` are accepted, and only `main` may deploy at all.
+
+How Pages, the environment and the DNS at Namecheap are set up once is in [deploy/github-pages.md](deploy/github-pages.md).

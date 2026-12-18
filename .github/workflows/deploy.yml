@@ -1,0 +1,81 @@
+name: deploy
+
+# Every push to main is built and published to GitHub Pages, at
+# https://murha.me. Run it by hand with a commit SHA to roll back: that
+# commit is built and published instead, if it is on main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: >-
+          Roll back: the full SHA of a commit on main to publish. Empty: the
+          newest commit on main.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# one deploy at a time; a newer one waits instead of cutting one short
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the whole history: the site's own statistics are read from it,
+          # and a rollback has to find its commit on main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the commit to publish
+        env:
+          # through the environment, never pasted into the script: it is
+          # typed by a person
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [[ -z "$SHA" ]]; then exit 0; fi
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character commit SHA"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::$SHA is not on main: only what was merged is published"
+            exit 1
+          fi
+          git checkout --detach "$SHA"
+          echo "::notice::Rolling back to $SHA"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run stats -- murha-me .
+      # prebuild validates the content; the rest was checked by ci on the PR
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # the environment Pages publishes through; in its settings only main
+    # may deploy, which a workflow edited on another branch cannot change
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
