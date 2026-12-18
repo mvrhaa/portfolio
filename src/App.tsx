@@ -4,6 +4,7 @@ import { getStorage, markBooted, shouldShowBoot } from '@/boot/bootOnce'
 import { Desktop } from '@/desktop/Desktop'
 import { ListPage } from '@/list/ListPage'
 import { parseRoute } from '@/router/route'
+import { routeTitle } from '@/router/title'
 
 type Screen = 'boot' | 'desktop' | 'list'
 
@@ -22,6 +23,8 @@ function App() {
 
   useEffect(() => {
     if (screen === 'boot') markBooted(getStorage())
+    // the desktop names the tab after what is open, see useHistorySync
+    if (screen === 'list') document.title = routeTitle({ name: 'list' })
   }, [screen])
 
   if (screen === 'list') return <ListPage />

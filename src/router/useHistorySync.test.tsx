@@ -97,3 +97,23 @@ describe('useHistorySync', () => {
     expect(window.location.pathname).toBe('/p/project-1')
   })
 })
+
+describe('the tab title', () => {
+  beforeEach(() => {
+    useWindowStore.getState().resetWindows()
+    useWindowStore.setState({ seeded: true })
+  })
+
+  it('follows the project card', () => {
+    render(<Desktop />)
+    expect(document.title).toBe('Ruslan Murha — portfolio · murha.me')
+
+    act(() => {
+      openProject('project-2')
+    })
+    expect(document.title).toBe('Project 2 — Ruslan Murha · murha.me')
+
+    act(() => useWindowStore.getState().closeWindow(card()!.id))
+    expect(document.title).toBe('Ruslan Murha — portfolio · murha.me')
+  })
+})
