@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+// no compiled validators: zod would probe for them with new Function, and
+// the site's Content Security Policy blocks eval (scripts/csp.ts)
+z.config({ jitless: true })
+
 /**
  * A file of the demo, inside public/demos/<slug>/: a plain relative path,
  * never an address on another site or a way out of the folder.
@@ -145,7 +149,8 @@ export const nowSchema = z.object({
   studying: text,
   workingOn: text,
   learning: z.array(text).min(1),
-  lookingFor: text,
+  /** left out: the row is not shown */
+  lookingFor: text.optional(),
 })
 
 /** content/experience.json: the experience/ timeline, newest first. */

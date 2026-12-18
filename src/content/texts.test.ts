@@ -13,8 +13,11 @@ describe('window texts', () => {
     expect(() => aboutSchema.parse({ ...about, bio: [] })).toThrow()
   })
 
-  it('rejects a now with a missing field', () => {
-    expect(() => nowSchema.parse({ ...now, lookingFor: undefined })).toThrow()
+  it('rejects a now with a missing field, but not without looking for', () => {
+    expect(() => nowSchema.parse({ ...now, studying: undefined })).toThrow()
+    expect(() =>
+      nowSchema.parse({ ...now, lookingFor: undefined }),
+    ).not.toThrow()
   })
 
   it('rejects an experience entry of an unknown kind', () => {

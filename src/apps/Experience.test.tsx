@@ -28,11 +28,12 @@ describe('Experience', () => {
     expect(within(first).getByText(entry.place)).toBeInTheDocument()
     expect(within(first).getByText(entry.kind)).toBeInTheDocument()
 
-    const withSummary = experience.findIndex((item) => item.summary)
-    expect(
-      within(screen.getAllByRole('listitem')[withSummary]).getByText(
-        experience[withSummary].summary!,
-      ),
-    ).toBeInTheDocument()
+    // a summary is optional: every entry that has one shows it
+    const items = screen.getAllByRole('listitem')
+    experience.forEach((item, index) => {
+      if (item.summary) {
+        expect(within(items[index]).getByText(item.summary)).toBeInTheDocument()
+      }
+    })
   })
 })

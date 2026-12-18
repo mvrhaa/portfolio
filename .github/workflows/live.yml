@@ -1,0 +1,32 @@
+name: live
+
+# Checks https://murha.me from the outside, as a visitor or a scanner sees
+# it: https and redirects, the certificate, the page's policy,
+# security.txt, CAA, DNSSEC and every page in the sitemap. After every
+# deploy, every Monday morning, and by hand.
+on:
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Pages may take a minute to serve a fresh deploy everywhere
+      - run: npm run check-live || { sleep 60; npm run check-live; }

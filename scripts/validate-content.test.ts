@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createProject } from './new-project'
-import { validateContent, validateTexts } from './validate-content'
+import {
+  findPlaceholder,
+  validateContent,
+  validateTexts,
+} from './validate-content'
 
 const tempDirectories: string[] = []
 
@@ -157,7 +161,7 @@ describe('validateTexts', () => {
       lookingFor: 'Role',
     },
     'experience.json': [
-      { period: '20XX', title: 'Role', place: 'Company', kind: 'work' },
+      { period: '2025', title: 'Engineer', place: 'Acme', kind: 'work' },
     ],
   }
 
@@ -184,6 +188,19 @@ describe('validateTexts', () => {
     const root = await createContentDirectory(texts)
 
     await expect(validateTexts(root)).resolves.toBe(3)
+  })
+
+  it('rejects a placeholder left in a text', async () => {
+    const root = await createContentDirectory({
+      ...texts,
+      'experience.json': [
+        { period: '20XX — now', title: 'Role 1', place: 'Acme', kind: 'work' },
+      ],
+    })
+
+    await expect(validateTexts(root)).rejects.toThrow(
+      'experience.json: still a placeholder: "20XX — now"',
+    )
   })
 
   it('names the broken file and field', async () => {
@@ -271,5 +288,13 @@ describe('validateContent with demos', () => {
     )
     await writeFile(join(directories.components, 'widget.tsx'), '')
     await expect(validateContent(root, directories)).resolves.toBe(1)
+  })
+})
+
+describe('findPlaceholder', () => {
+  it('finds template text anywhere in a file', () => {
+    expect(findPlaceholder({ a: [{ b: 'Company 2' }] })).toBe('Company 2')
+    expect(findPlaceholder(['from 20XX'])).toBe('from 20XX')
+    expect(findPlaceholder({ role: 'Role', year: 2026 })).toBeUndefined()
   })
 })

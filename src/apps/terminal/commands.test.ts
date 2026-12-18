@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { build, shortCommit } from '@/build'
 import { projects } from '@/content/registry'
 import {
   commands,
@@ -69,6 +70,15 @@ describe('runCommand', () => {
     expect(texts('help nope')).toEqual(['help: no help for nope'])
   })
 
+  it('names the system with uname, and tells all with -a', () => {
+    expect(texts('uname')).toEqual(['MurhaOS'])
+    expect(texts('uname -a')).toEqual([
+      `MurhaOS murha.me ${shortCommit} ${build.builtAt} browser`,
+      'open system.info for the image, the checks and the scans',
+    ])
+    expect(texts('uname -x')).toEqual(['uname: unknown option, try uname -a'])
+  })
+
   it('prints the visitor for whoami and the card for neofetch', () => {
     expect(texts('whoami')).toEqual(['guest'])
     expect(runCommand('neofetch', makeContext()).lines).toEqual([
@@ -114,7 +124,7 @@ describe('runCommand', () => {
 
   it('lists the desktop with ls', () => {
     expect(texts('ls')).toEqual([
-      'projects/  experience/  about.txt  terminal  contact  achievements.txt  cv.pdf  now.json',
+      'projects/  experience/  about.txt  terminal  contact  achievements.txt  cv.pdf  now.json  system.info',
     ])
   })
 
@@ -282,6 +292,7 @@ describe('complete', () => {
         'achievements.txt',
         'cv.pdf',
         'now.json',
+        'system.info',
       ],
     })
   })
@@ -434,15 +445,15 @@ describe('now, contact and cv', () => {
   it('prints now.json with now and with cat', () => {
     const lines = texts('now')
 
-    expect(lines).toHaveLength(4)
+    expect(lines).toHaveLength(3)
     expect(lines[0]).toMatch(/^studying {3,}\S/)
-    expect(lines[3]).toMatch(/^looking for {3}\S/)
+    expect(lines[2]).toMatch(/^learning {3,}\S/)
     expect(texts('cat now.json')).toEqual(lines)
     expect(texts('cat now')).toEqual(lines)
   })
 
   it('keeps only the line asked for through a pipe', () => {
-    expect(texts('now | grep looking')).toEqual([texts('now')[3]])
+    expect(texts('now | grep learning')).toEqual([texts('now')[2]])
   })
 
   it('prints the address and every link of contact', () => {

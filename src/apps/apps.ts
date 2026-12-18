@@ -22,6 +22,7 @@ export const desktopApps: readonly DesktopApp[] = [
   { id: 'achievements.txt', label: 'achievements.txt', glyph: '[]' },
   { id: 'cv.pdf', label: 'cv.pdf', glyph: '[]', onDesktop: false },
   { id: 'now.json', label: 'now.json', glyph: '[]', onDesktop: false },
+  { id: 'system.info', label: 'system.info', glyph: '[]', onDesktop: false },
 ]
 
 /** The apps with an icon on the desktop, in the order of the icon grid. */

@@ -14,6 +14,7 @@ const icons = [
 const files = [
   ['now', "now — what I'm doing"],
   ['cv.pdf', 'cv.pdf'],
+  ['system.info', 'system.info'],
 ] as const
 
 async function desktop(page: Page) {
@@ -72,7 +73,7 @@ test('now, contact and cv answer in the terminal', async ({ page }) => {
 
   await input.fill('now')
   await input.press('Enter')
-  await expect(terminal.getByText(/^looking for {3}/)).toBeVisible()
+  await expect(terminal.getByText(/^learning {3,}/)).toBeVisible()
 
   await input.fill('contact | grep github')
   await input.press('Enter')
@@ -96,7 +97,7 @@ test('now opens from the start menu, the cv with the C key', async ({
     .getByRole('button', { name: 'now.json' })
     .click()
   const now = page.getByRole('dialog', { name: "now — what I'm doing" })
-  await expect(now.getByText('looking for')).toBeVisible()
+  await expect(now.getByText('learning')).toBeVisible()
 
   await page.getByRole('main', { name: 'desktop' }).click({
     position: { x: 5, y: 5 },

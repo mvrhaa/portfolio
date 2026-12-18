@@ -5,7 +5,7 @@ import { desktopIcons, resolveApp, windowTitle } from './apps'
 import { Now } from './Now'
 
 describe('Now', () => {
-  it('shows a row for every part of now.json', () => {
+  it('shows a row for every part of now.json there is', () => {
     render(<Now />)
 
     const list = screen.getByLabelText('what I am doing now')
@@ -14,11 +14,10 @@ describe('Now', () => {
       'studying',
       'working on',
       'learning',
-      'looking for',
+      ...(now.lookingFor ? ['looking for'] : []),
     ])
     expect(screen.getByText(now.studying)).toBeInTheDocument()
     expect(screen.getByText(now.learning.join(' · '))).toBeInTheDocument()
-    expect(screen.getByText(now.lookingFor)).toBeInTheDocument()
   })
 
   it('opens by name but has no desktop icon', () => {

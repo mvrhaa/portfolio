@@ -29,6 +29,11 @@ export type Page = {
  * 404.html: what the server sends for an address the site does not have.
  * Not in the sitemap.
  */
+/** Where security.txt sends reports: the address on the contact window. */
+export function securityContact(): string {
+  return strings.contact.email
+}
+
 export function notFoundPage(): Page {
   return {
     path: '/404',

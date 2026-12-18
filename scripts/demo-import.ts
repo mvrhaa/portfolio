@@ -1,5 +1,14 @@
-import { access, cp, readdir, readFile, rm, stat } from 'node:fs/promises'
+import {
+  access,
+  cp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { withDemoPolicy } from './csp'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -53,6 +62,7 @@ export async function importDemo(
   const directory = join(demosDirectory, slug)
   await rm(directory, { recursive: true, force: true })
   await cp(dist, directory, { recursive: true })
+  await addPolicy(directory)
   return { directory, files: await countFiles(directory) }
 }
 
@@ -62,6 +72,19 @@ async function exists(path: string) {
     return true
   } catch {
     return false
+  }
+}
+
+/** Every page of the demo gets the demo's Content Security Policy. */
+async function addPolicy(directory: string) {
+  const entries = await readdir(directory, {
+    withFileTypes: true,
+    recursive: true,
+  })
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.html?$/i.test(entry.name)) continue
+    const path = join(entry.parentPath, entry.name)
+    await writeFile(path, withDemoPolicy(await readFile(path, 'utf8')))
   }
 }
 
