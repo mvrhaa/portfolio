@@ -60,6 +60,68 @@ src/
 
 Every project has its own address, `/p/<slug>`, that opens the desktop with its card in front.
 
+## Add a project in 5 minutes
+
+A new project is one pull request that touches only `content/` (and `public/demos/` for a demo), never `src/`. Its card, its `/p/<slug>` page, the `/list` entry, the sitemap and the terminal's `ls projects` all come from the folder.
+
+1. **Start the folder** from the template:
+
+   ```sh
+   npm run new:project -- minibank
+   ```
+
+   This copies `templates/project/` to `content/projects/minibank/` with the slug and the year filled in.
+
+2. **Fill in `project.json`** and replace `cover.webp` (shown on the card, about 16:9):
+
+   ```json
+   {
+     "slug": "minibank",
+     "title": "minibank",
+     "year": 2026,
+     "tags": ["java", "backend"],
+     "role": "Design and code",
+     "stack": ["Java 17", "Spring Boot", "PostgreSQL"],
+     "summary": "One or two sentences: what it does and why it is interesting.",
+     "links": { "repo": "https://github.com/mvrhaa/minibank" },
+     "cover": "cover.webp",
+     "case": "case.md",
+     "demo": { "type": "none" },
+     "status": "published",
+     "order": 5
+   }
+   ```
+
+   `status` is `in-progress`, `published` or `archived`. `order` sets the place in the list, lowest first. `links` takes `live` and `repo`, both http(s) only. Write the story of the project in `case.md`.
+
+3. **Statistics** (optional): point the script at the project's repository. It keeps only times and line counts, so a private repository is fine.
+
+   ```sh
+   npm run stats -- minibank ../minibank
+   ```
+
+4. **Demo** (optional): for a frontend, build it with relative paths and import the build; for the other kinds (a terminal recording, a video, screenshots, a component) see [DEMOS.md](DEMOS.md).
+
+   ```sh
+   (cd ../some-frontend && npx vite build --base=./)
+   npm run demo:import -- some-frontend ../some-frontend/dist
+   ```
+
+   Then set `"demo"` in `project.json` to the kind you chose.
+
+5. **Check and open the PR**:
+
+   ```sh
+   npm run validate-content   # every project.json and stats.json against the schema
+   npm run dev                # look at the card, the statistics and the demo
+   git switch -c content/minibank
+   git add content public/demos
+   git commit -m "add minibank"
+   git push -u origin content/minibank
+   ```
+
+   CI checks the content, builds the site, runs the end-to-end tests on a desktop and a phone and scores it with Lighthouse. A green PR is ready to merge: nothing has to be tested by hand.
+
 ## Statistics
 
 A project with a `stats.json` in its folder gets a `[ statistics ]` button on its card, and `stats <slug>` in the terminal opens the same window. It draws the project's git history as points, one for every two or three changed lines, white for added and red for removed, in four views: clock, timeline, modules and lanes. `←` `→` and `1`–`4` switch them.
