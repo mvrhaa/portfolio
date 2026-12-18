@@ -102,6 +102,8 @@ export const strings = {
   demo: {
     /** after the slug in the title bar: project-1 — demo */
     titleSuffix: '— demo',
+    /** the button on the project card */
+    open: 'run demo',
     loading: 'starting the demo…',
     unavailable: 'demo unavailable',
     /** why, under demo unavailable */

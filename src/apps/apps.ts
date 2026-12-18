@@ -1,3 +1,4 @@
+import { demoSlug } from '@/demos/openDemo'
 import { statsSlug } from '@/stats/openStats'
 import { strings } from '@/strings'
 import { projectSlug } from './openProject'
@@ -29,6 +30,7 @@ export function windowTitle(
     return `${projectSlug(props)} ${strings.project.titleSuffix}`
   }
   if (app === 'stats') return `${statsSlug(props)} ${strings.stats.titleSuffix}`
+  if (app === 'demo') return `${demoSlug(props)} ${strings.demo.titleSuffix}`
   return app
 }
 

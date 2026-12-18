@@ -1,11 +1,9 @@
-import { TASKBAR_HEIGHT } from '@/wm/geometry'
+import { besideLayout } from '@/wm/besideLayout'
 import {
   useWindowStore,
   windowLayouts,
   type WindowLayout,
 } from '@/wm/windowStore'
-
-const GAP = 16
 
 /** The project a statistics window shows, from its props. */
 export function statsSlug(props?: Record<string, unknown>): string {
@@ -26,29 +24,7 @@ export function statsLayout(
   viewportWidth: number,
   viewportHeight: number,
 ): WindowLayout {
-  const deskBottom = viewportHeight - TASKBAR_HEIGHT
-  const width = Math.min(windowLayouts.stats.width, viewportWidth)
-  const height = Math.min(windowLayouts.stats.height, deskBottom)
-
-  if (!card) {
-    return {
-      width,
-      height,
-      x: Math.round((viewportWidth - width) / 2),
-      y: Math.max(0, Math.round((deskBottom - height) / 2)),
-    }
-  }
-
-  const left = card.x - GAP - width
-  const right = card.x + card.width + GAP
-  const x =
-    left >= 0
-      ? left
-      : right + width <= viewportWidth
-        ? right
-        : Math.max(0, viewportWidth - width)
-  const y = Math.max(0, Math.min(card.y, deskBottom - height))
-  return { width, height, x, y }
+  return besideLayout(card, windowLayouts.stats, viewportWidth, viewportHeight)
 }
 
 /**

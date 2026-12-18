@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { hasStats } from '@/content/stats'
+import { openDemo } from '@/demos/openDemo'
 import { openStats } from '@/stats/openStats'
 import { strings } from '@/strings'
 import { Button, ExternalButton } from '@/ui/Button'
@@ -76,6 +77,7 @@ export function ProjectCase({
 
   const assets = createProjectAssets(project)
   const withStats = hasStats(slug)
+  const withDemo = project.demo.type !== 'none'
   const { live, repo } = project.links
   const facts = [
     [text.facts.role, project.role],
@@ -111,7 +113,7 @@ export function ProjectCase({
           </div>
         ))}
       </dl>
-      {(assets.case || full || withStats || live || repo) && (
+      {(assets.case || full || withStats || withDemo || live || repo) && (
         <div className={styles.actions}>
           {(assets.case || full) && (
             <Button variant="primary" onClick={() => showFullCase(slug, !full)}>
@@ -122,6 +124,9 @@ export function ProjectCase({
             <Button onClick={() => openStats(slug)}>
               {strings.stats.open}
             </Button>
+          )}
+          {withDemo && (
+            <Button onClick={() => openDemo(slug)}>{strings.demo.open}</Button>
           )}
           {live && <ExternalButton href={live}>{text.live}</ExternalButton>}
           {repo && <ExternalButton href={repo}>{text.repo}</ExternalButton>}
