@@ -1,7 +1,7 @@
 import { projects } from '@/content/registry'
 import { about, experience, now } from '@/content/texts'
-import { routePath } from '@/router/route'
 import { strings } from '@/strings'
+import { ProjectArticle } from './ProjectArticle'
 import styles from './ListPage.module.css'
 
 /**
@@ -56,45 +56,7 @@ export function ListPage() {
           <ol className={styles.projects}>
             {projects.map((project) => (
               <li key={project.slug}>
-                <article className={styles.project}>
-                  <h3>
-                    <a
-                      href={routePath({ name: 'project', slug: project.slug })}
-                    >
-                      {project.title}
-                    </a>
-                  </h3>
-                  <p className={styles.dim}>
-                    {[
-                      project.year,
-                      project.status === 'in-progress' && text.inProgress,
-                      ...project.tags,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  <p>{project.summary}</p>
-                  <dl className={styles.facts}>
-                    <dt>{strings.project.facts.role}</dt>
-                    <dd>{project.role}</dd>
-                    <dt>{strings.project.facts.stack}</dt>
-                    <dd>{project.stack.join(', ')}</dd>
-                  </dl>
-                  {(project.links.live || project.links.repo) && (
-                    <p className={styles.links}>
-                      {project.links.live && (
-                        <a href={project.links.live} rel="noopener noreferrer">
-                          {strings.project.live}
-                        </a>
-                      )}
-                      {project.links.repo && (
-                        <a href={project.links.repo} rel="noopener noreferrer">
-                          {strings.project.repo}
-                        </a>
-                      )}
-                    </p>
-                  )}
-                </article>
+                <ProjectArticle project={project} />
               </li>
             ))}
           </ol>

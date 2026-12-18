@@ -149,6 +149,8 @@ export const strings = {
     inProgress: 'in progress',
     /** the first thing Tab reaches on the desktop */
     skipLink: 'skip to the plain list',
+    /** under a project on its own page, without JavaScript */
+    allProjects: '← all projects',
   },
   /** the cv.pdf window and the C key */
   cv: {

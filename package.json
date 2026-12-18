@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "npm run validate-content",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender",
+    "prerender": "vite build --ssr src/prerender.tsx --outDir node_modules/.prerender --emptyOutDir --logLevel warn && tsx scripts/prerender.ts",
     "preview": "vite preview",
     "lint": "eslint .",
     "new:project": "tsx scripts/new-project.ts",
