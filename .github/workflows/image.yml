@@ -93,6 +93,20 @@ jobs:
           path: trivy.sarif
           retention-days: 30
 
+      # the same end-to-end tests as on the build, against the container
+      # running locked down the way it runs anywhere
+      - name: End-to-end tests against the image
+        env:
+          E2E_BASE_URL: http://localhost:8080
+        run: |
+          docker run -d --name site -p 8080:8080 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges murha-me:scan
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Container log
+        if: failure()
+        run: docker logs site
+
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
