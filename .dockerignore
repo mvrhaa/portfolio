@@ -1,0 +1,18 @@
+# only what the build needs goes to the builder
+.git
+.github
+node_modules
+dist
+dist-ssr
+test-results
+playwright-report
+blob-report
+.lighthouseci
+*.log
+*.local
+.vscode
+.idea
+.DS_Store
+Dockerfile
+.dockerignore
+compose.yaml
