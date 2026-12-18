@@ -65,6 +65,10 @@ A project with a `stats.json` in its folder gets a `[ statistics ]` button on it
 
 `npm run stats -- <slug> <path/to/repo>` writes the file from `git log --numstat`. It keeps only times and line counts, no commit messages, authors or emails, so a private repository can be shown too. Lock files, build output and generated files are left out.
 
+## Demos
+
+A project with a demo gets a `[ run demo ]` button on its card that runs it in a window of its own: a static build in a sandboxed iframe, a recorded terminal session, a video, screenshots or a small React component. [DEMOS.md](DEMOS.md) shows how to prepare each one.
+
 ## CI
 
 GitHub Actions runs lint, format check, typecheck, unit tests, content validation, build and the end-to-end tests on every push to `main` and on every pull request. The Playwright report is attached to every run as the `playwright-report` artifact.
