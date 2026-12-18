@@ -445,15 +445,15 @@ describe('now, contact and cv', () => {
   it('prints now.json with now and with cat', () => {
     const lines = texts('now')
 
-    expect(lines).toHaveLength(4)
+    expect(lines).toHaveLength(3)
     expect(lines[0]).toMatch(/^studying {3,}\S/)
-    expect(lines[3]).toMatch(/^looking for {3}\S/)
+    expect(lines[2]).toMatch(/^learning {3,}\S/)
     expect(texts('cat now.json')).toEqual(lines)
     expect(texts('cat now')).toEqual(lines)
   })
 
   it('keeps only the line asked for through a pipe', () => {
-    expect(texts('now | grep looking')).toEqual([texts('now')[3]])
+    expect(texts('now | grep learning')).toEqual([texts('now')[2]])
   })
 
   it('prints the address and every link of contact', () => {
