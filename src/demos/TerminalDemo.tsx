@@ -5,7 +5,7 @@ import { Button } from '@/ui/Button'
 import { parseCast, screenAt, type Cast } from './cast'
 import { DemoUnavailable } from './DemoHost'
 import type { DemoProps } from './types'
-import { demoUrl } from './useDemoFile'
+import { demoUrl } from './demoUrl'
 import styles from './TerminalDemo.module.css'
 
 type Loaded =

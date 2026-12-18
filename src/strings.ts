@@ -129,6 +129,18 @@ export const strings = {
     prevPicture: 'previous picture',
     nextPicture: 'next picture',
   },
+  /** the cv.pdf window and the C key */
+  cv: {
+    title: 'cv.pdf',
+    loading: 'opening cv.pdf…',
+    download: 'download',
+    downloadLabel: 'download cv.pdf',
+    newTab: 'open in a new tab',
+    /** what the downloaded file is called */
+    fileName: 'ruslan-murha-cv.pdf',
+    missing: 'cv.pdf is not on this server yet',
+    askInstead: 'write to me and I will send it: see contact',
+  },
   /** the experience/ window: work and education, newest first */
   experience: {
     label: 'experience, newest first',

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { createProjectAssets } from '@/content/assets'
 import { findProject, projects } from '@/content/registry'
 import { hasStats } from '@/content/stats'
+import { isTyping } from '@/lib/isTyping'
 import { openDemo } from '@/demos/openDemo'
 import { openStats } from '@/stats/openStats'
 import { strings } from '@/strings'
@@ -151,14 +152,5 @@ export function ProjectCase({
         </nav>
       )}
     </div>
-  )
-}
-
-/** Arrows typed into a field move the caret there, not the card. */
-function isTyping(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   )
 }

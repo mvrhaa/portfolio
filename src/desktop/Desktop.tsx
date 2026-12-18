@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { desktopApps, desktopIcons, windowTitle } from '@/apps/apps'
+import { isTyping } from '@/lib/isTyping'
 import { useHistorySync } from '@/router/useHistorySync'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
@@ -66,6 +67,20 @@ export function Desktop() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeWindowId, closeWindow])
+
+  // C opens the CV from anywhere on the desktop, unless it is typed in a field
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat) return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key.toLowerCase() !== 'c' || isTyping(event.target)) return
+      event.preventDefault()
+      openWindow('cv.pdf')
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [openWindow])
 
   function handleIconKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,

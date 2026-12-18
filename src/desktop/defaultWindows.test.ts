@@ -15,7 +15,7 @@ describe('defaultWindows', () => {
         app: 'achievements.txt',
         layout: { x: 809, y: 88, width: 429, height: 343 },
       },
-      { app: 'projects', layout: { x: 27, y: 351, width: 748, height: 494 } },
+      { app: 'projects', layout: { x: 27, y: 463, width: 748, height: 382 } },
       {
         app: 'terminal',
         layout: { x: 909, y: 431, width: 760, height: 480 },

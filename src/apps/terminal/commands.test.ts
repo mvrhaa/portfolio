@@ -112,7 +112,7 @@ describe('runCommand', () => {
 
   it('lists the desktop with ls', () => {
     expect(texts('ls')).toEqual([
-      'projects/  experience/  about.txt  terminal  contact  achievements.txt  now.json',
+      'projects/  experience/  about.txt  terminal  contact  achievements.txt  cv.pdf  now.json',
     ])
   })
 
@@ -273,6 +273,7 @@ describe('complete', () => {
         'terminal',
         'contact',
         'achievements.txt',
+        'cv.pdf',
         'now.json',
       ],
     })

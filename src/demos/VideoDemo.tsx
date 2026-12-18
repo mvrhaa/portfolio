@@ -3,7 +3,7 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { DemoUnavailable } from './DemoHost'
 import type { DemoProps } from './types'
-import { demoUrl } from './useDemoFile'
+import { demoUrl } from './demoUrl'
 import styles from './VideoDemo.module.css'
 
 /**
