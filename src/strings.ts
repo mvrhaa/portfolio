@@ -132,6 +132,20 @@ export const strings = {
     prevPicture: 'previous picture',
     nextPicture: 'next picture',
   },
+  /** /list: the whole site as one plain page */
+  list: {
+    navLabel: 'sections',
+    desktop: 'desktop version',
+    backToDesktop: '← back to the desktop version',
+    about: 'about',
+    now: 'now',
+    projects: 'projects',
+    experience: 'experience',
+    achievements: 'achievements',
+    contact: 'contact',
+    cv: 'cv.pdf',
+    inProgress: 'in progress',
+  },
   /** the cv.pdf window and the C key */
   cv: {
     title: 'cv.pdf',

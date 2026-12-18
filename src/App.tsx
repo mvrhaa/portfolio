@@ -2,13 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { BootScreen } from '@/boot/BootScreen'
 import { getStorage, markBooted, shouldShowBoot } from '@/boot/bootOnce'
 import { Desktop } from '@/desktop/Desktop'
+import { ListPage } from '@/list/ListPage'
 import { parseRoute } from '@/router/route'
 
-type Screen = 'boot' | 'desktop'
+type Screen = 'boot' | 'desktop' | 'list'
 
 function firstScreen(): Screen {
   const { pathname, search } = window.location
-  const linked = parseRoute(pathname).name === 'project'
+  const route = parseRoute(pathname)
+  // the list is for reading: no boot screen in front of it
+  if (route.name === 'list') return 'list'
+  const linked = route.name === 'project'
   return shouldShowBoot(search, getStorage(), linked) ? 'boot' : 'desktop'
 }
 
@@ -20,6 +24,7 @@ function App() {
     if (screen === 'boot') markBooted(getStorage())
   }, [screen])
 
+  if (screen === 'list') return <ListPage />
   if (screen === 'boot') {
     return <BootScreen onExit={openDesktop} />
   }

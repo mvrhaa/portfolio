@@ -215,6 +215,7 @@
   padding: var(--space-3) var(--space-4);
   color: var(--fg);
   text-align: left;
+  text-decoration: none;
 }
 
 .startMenuItem:hover,

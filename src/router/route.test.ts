@@ -14,7 +14,7 @@ describe('parseRoute', () => {
   })
 
   it('reads every other address as the desktop', () => {
-    for (const path of ['/', '', '/p', '/p/', '/p/a/b', '/list', '/x/p/a']) {
+    for (const path of ['/', '', '/p', '/p/', '/p/a/b', '/lists', '/x/p/a']) {
       expect(parseRoute(path)).toEqual({ name: 'desktop' })
     }
   })
@@ -25,6 +25,14 @@ describe('parseRoute', () => {
       name: 'project',
       slug: '%E0%A4%A',
     })
+  })
+})
+
+describe('the list', () => {
+  it('reads /list and writes it back', () => {
+    expect(parseRoute('/list')).toEqual({ name: 'list' })
+    expect(parseRoute('/list/')).toEqual({ name: 'list' })
+    expect(routePath({ name: 'list' })).toBe('/list')
   })
 })
 
