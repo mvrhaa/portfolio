@@ -129,6 +129,17 @@ export const strings = {
     prevPicture: 'previous picture',
     nextPicture: 'next picture',
   },
+  /** the now.json window: what is going on right now */
+  now: {
+    title: "now — what I'm doing",
+    label: 'what I am doing now',
+    rows: {
+      studying: 'studying',
+      workingOn: 'working on',
+      learning: 'learning',
+      lookingFor: 'looking for',
+    },
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',

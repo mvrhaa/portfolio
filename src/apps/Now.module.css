@@ -1,0 +1,30 @@
+.now {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+/* a name column, then the value: like the rows of a key-value file */
+.row {
+  display: grid;
+  grid-template-columns: 12ch 1fr;
+  gap: var(--space-3);
+}
+
+.row dd {
+  margin: 0;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+/* looking for: the row a recruiter came for */
+.accent {
+  justify-self: start;
+  padding: 0 var(--space-1);
+  background: var(--accent);
+  color: var(--on-accent);
+}

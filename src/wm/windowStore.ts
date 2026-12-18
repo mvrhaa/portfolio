@@ -37,6 +37,7 @@ export const windowLayouts: Record<string, WindowLayout> = {
   contact: { width: 520, height: 96, x: 356, y: 124 },
   gmail: { width: 360, height: 96, x: 396, y: 228 },
   'achievements.txt': { width: 560, height: 340, x: 316, y: 96 },
+  'now.json': { width: 560, height: 236, x: 344, y: 120 },
 }
 
 export type WindowPlacement = {
