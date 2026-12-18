@@ -113,6 +113,8 @@ export const strings = {
     },
     /** the iframe a web demo runs in, for screen readers */
     frameTitle: 'live demo of',
+    /** the video of a project that cannot run in a browser */
+    videoLabel: 'recording of',
   },
   achievements: {
     label: 'achievements',
