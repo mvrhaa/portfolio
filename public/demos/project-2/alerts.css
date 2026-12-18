@@ -1,0 +1,45 @@
+.banner {
+  margin: 0;
+  color: #8a8780;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+}
+
+button[aria-pressed='true'] {
+  background: #ece9e2;
+  color: #0a0a0a;
+}
+
+ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid #5a5a5a;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 5ch 7ch 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+li[data-done] {
+  color: #8a8780;
+  text-decoration: line-through;
+}
+
+.high {
+  color: #c8362c;
+}
+
+.dim {
+  color: #8a8780;
+}

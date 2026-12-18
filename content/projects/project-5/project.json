@@ -9,7 +9,12 @@
   "links": {},
   "cover": "cover.webp",
   "demo": {
-    "type": "none"
+    "type": "gallery",
+    "images": [
+      { "file": "01.webp", "caption": "events per hour over one day" },
+      { "file": "02.webp", "caption": "the model against the baseline" },
+      { "file": "03.webp", "caption": "the report, sorted by impact" }
+    ]
   },
   "status": "published",
   "order": 5

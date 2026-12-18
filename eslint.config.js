@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['dist'],
+    // demos are other projects' builds, linted in their own repositories
+    ignores: ['dist', 'public/demos'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -8,6 +8,7 @@ import { Projects } from '@/apps/Projects'
 import { isFullCase, projectSlug } from '@/apps/openProject'
 import { windowTitle } from '@/apps/apps'
 import { Terminal } from '@/apps/terminal/Terminal'
+import { demoSlug } from '@/demos/openDemo'
 import { statsSlug, statsView } from '@/stats/openStats'
 import { WindowChrome } from '@/ui/WindowChrome'
 import { EDGES } from './geometry'
@@ -19,6 +20,8 @@ import styles from './Window.module.css'
 
 // the statistics and their drawing code load only when they are opened
 const StatisticsWindow = lazy(() => import('@/stats/StatisticsWindow'))
+// so do the demos, and only the player for the kind of demo that runs
+const DemoWindow = lazy(() => import('@/demos/DemoWindow'))
 
 type WindowProps = {
   window: DesktopWindow
@@ -135,6 +138,13 @@ function AppContent({ window, active }: WindowProps) {
           view={statsView(window.props)}
           active={active}
         />
+      </Suspense>
+    )
+  }
+  if (window.app === 'demo') {
+    return (
+      <Suspense fallback={null}>
+        <DemoWindow slug={demoSlug(window.props)} active={active} />
       </Suspense>
     )
   }

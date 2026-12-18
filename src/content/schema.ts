@@ -1,34 +1,65 @@
 import { z } from 'zod'
 
+/**
+ * A file of the demo, inside public/demos/<slug>/: a plain relative path,
+ * never an address on another site or a way out of the folder.
+ */
+const demoFile = z
+  .string()
+  .regex(
+    /^(?![./])(?!.*\.\.)(?!.*\/\/)[\w./-]+$/,
+    'must be a file in public/demos/<slug>/, like index.html',
+  )
+
+/** A picture in content/projects/<slug>/gallery/, by its file name. */
+const galleryFile = z
+  .string()
+  .regex(
+    /^[\w-][\w.-]*\.(webp|png|jpe?g)$/,
+    'must be a .webp, .png or .jpg file in gallery/',
+  )
+
+/** A gallery picture: its file, or its file and what it shows. */
+const galleryImage = z.union([
+  galleryFile,
+  z.object({ file: galleryFile, caption: z.string().min(1).optional() }),
+])
+
+export type GalleryImage = z.infer<typeof galleryImage>
+
 const demoSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('none'),
   }),
   z.object({
     type: z.literal('iframe'),
-    src: z.string().min(1),
+    src: demoFile,
   }),
   z.object({
     type: z.literal('video'),
-    src: z.string().min(1),
-    poster: z.string().min(1).optional(),
+    src: demoFile,
+    poster: demoFile.optional(),
   }),
   z.object({
     type: z.literal('terminal'),
-    src: z.string().min(1),
+    src: demoFile,
   }),
   z.object({
     type: z.literal('gallery'),
-    images: z.array(z.string().min(1)).min(1),
+    images: z.array(galleryImage).min(1),
   }),
   z.object({
     type: z.literal('component'),
-    entry: z.string().min(1),
+    /** src/demos/components/<entry>.tsx */
+    entry: z
+      .string()
+      .regex(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        'must name a file in src/demos/components/',
+      ),
   }),
-  z.object({
-    type: z.literal('fixtures'),
-    data: z.string().min(1),
-  }),
+  // a frontend that needs an API is an iframe demo whose build reads JSON
+  // fixtures instead: public/demos/project-2 is the example, DEMOS.md how
 ])
 
 export const projectSchema = z.object({

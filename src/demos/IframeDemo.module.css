@@ -1,0 +1,11 @@
+.frame {
+  flex: 1;
+  width: 100%;
+  min-height: 12rem;
+  border: 1px solid var(--decor);
+  background: var(--bg);
+}
+
+.dim {
+  color: var(--dim);
+}

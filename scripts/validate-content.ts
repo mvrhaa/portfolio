@@ -1,8 +1,24 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
-import { projectSchema, statsSchema, textSchemas } from '../src/content/schema'
+import {
+  projectSchema,
+  statsSchema,
+  textSchemas,
+  type Project,
+} from '../src/content/schema'
 
-export async function validateContent(projectsDirectory: string) {
+/** Where the files of demos are, to check that every demo has its own. */
+export type DemoDirectories = {
+  /** public/demos: a folder per project */
+  demos: string
+  /** src/demos/components: the component demos */
+  components: string
+}
+
+export async function validateContent(
+  projectsDirectory: string,
+  demoDirectories?: DemoDirectories,
+) {
   const entries = await readdir(projectsDirectory, { withFileTypes: true })
   const projectDirectories = entries
     .filter((entry) => entry.isDirectory())
@@ -68,6 +84,16 @@ export async function validateContent(projectsDirectory: string) {
     )
     if (statsError) errors.push(`${directory.name}/stats.json: ${statsError}`)
 
+    if (demoDirectories) {
+      for (const missing of await missingDemoFiles(
+        result.data,
+        projectDirectory,
+        demoDirectories,
+      )) {
+        errors.push(`${directory.name}/project.json: demo ${missing}`)
+      }
+    }
+
     if (slugs.has(result.data.slug)) {
       errors.push(
         `${directory.name}/project.json: duplicate slug "${result.data.slug}"`,
@@ -99,6 +125,49 @@ async function validateStats(path: string): Promise<string | undefined> {
   return result.error.issues
     .map((issue) => `${issue.path.join('.') || 'stats'}: ${issue.message}`)
     .join('; ')
+}
+
+/**
+ * The files a demo needs that are not there: its build, video or recording
+ * in public/demos/<slug>/, its pictures in gallery/, or its component.
+ */
+async function missingDemoFiles(
+  project: Project,
+  projectDirectory: string,
+  directories: DemoDirectories,
+): Promise<string[]> {
+  const { demo, slug } = project
+  const wanted: [string, string][] = []
+  const inDemos = (file: string): [string, string] => [
+    `public/demos/${slug}/${file}`,
+    resolve(directories.demos, slug, file),
+  ]
+
+  if (demo.type === 'iframe' || demo.type === 'terminal') {
+    wanted.push(inDemos(demo.src))
+  } else if (demo.type === 'video') {
+    wanted.push(inDemos(demo.src))
+    if (demo.poster) wanted.push(inDemos(demo.poster))
+  } else if (demo.type === 'gallery') {
+    for (const image of demo.images) {
+      const file = typeof image === 'string' ? image : image.file
+      wanted.push([
+        `gallery/${file}`,
+        resolve(projectDirectory, 'gallery', file),
+      ])
+    }
+  } else if (demo.type === 'component') {
+    wanted.push([
+      `src/demos/components/${demo.entry}.tsx`,
+      resolve(directories.components, `${demo.entry}.tsx`),
+    ])
+  }
+
+  const missing: string[] = []
+  for (const [name, path] of wanted) {
+    if (!(await fileExists(path))) missing.push(`${name} is missing`)
+  }
+  return missing
 }
 
 async function fileExists(path: string) {
@@ -148,7 +217,10 @@ if (
   resolve(process.argv[1]) === resolve('scripts/validate-content.ts')
 ) {
   try {
-    const count = await validateContent(resolve('content/projects'))
+    const count = await validateContent(resolve('content/projects'), {
+      demos: resolve('public/demos'),
+      components: resolve('src/demos/components'),
+    })
     const texts = await validateTexts(resolve('content'))
     console.log(
       `Validated ${count} project${count === 1 ? '' : 's'} and ${texts} text files.`,

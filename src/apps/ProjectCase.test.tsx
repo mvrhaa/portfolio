@@ -280,6 +280,32 @@ describe('ProjectCase', () => {
     ).toBeInTheDocument()
   })
 
+  it('offers run demo only for a project with a demo', () => {
+    const { rerender } = render(<ProjectCase slug="murha-me" />)
+    expect(
+      screen.queryByRole('button', { name: 'run demo' }),
+    ).not.toBeInTheDocument()
+
+    rerender(<ProjectCase slug="project-6" />)
+    fireEvent.click(screen.getByRole('button', { name: 'run demo' }))
+
+    expect(useWindowStore.getState().windows).toEqual([
+      expect.objectContaining({ app: 'demo', props: { slug: 'project-6' } }),
+    ])
+  })
+
+  it('runs the demo in a window titled after the project', async () => {
+    window.history.replaceState(null, '', '/p/project-6')
+    render(<Desktop />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'run demo' }))
+
+    const demo = screen.getByRole('region', { name: 'project-6 — demo' })
+    expect(
+      await within(demo).findByLabelText('try a password'),
+    ).toBeInTheDocument()
+  })
+
   it('leaves focus where it is when it is already inside the card', () => {
     openProject('project-2')
     const { rerender } = render(<ProjectCase slug="project-2" />)

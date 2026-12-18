@@ -98,6 +98,37 @@ export const strings = {
       lanes: { label: 'lanes', caption: 'file types over time' },
     },
   },
+  /** the demo window: a project running inside the site */
+  demo: {
+    /** after the slug in the title bar: project-1 — demo */
+    titleSuffix: '— demo',
+    /** the button on the project card */
+    open: 'run demo',
+    loading: 'starting the demo…',
+    unavailable: 'demo unavailable',
+    /** why, under demo unavailable */
+    reasons: {
+      none: 'this project has no live demo',
+      unknown: 'this kind of demo cannot run here',
+      crashed: 'the demo stopped with an error',
+      missing: 'its files are not on this server',
+      broken: 'the recording could not be read',
+    },
+    /** the iframe a web demo runs in, for screen readers */
+    frameTitle: 'live demo of',
+    /** the video of a project that cannot run in a browser */
+    videoLabel: 'recording of',
+    /** a recorded terminal session */
+    castLabel: 'recorded terminal session',
+    play: 'play',
+    pause: 'pause',
+    replay: 'replay',
+    /** a gallery picture without a caption: screenshot 2 */
+    screenshot: 'screenshot',
+    galleryPager: 'pictures',
+    prevPicture: 'previous picture',
+    nextPicture: 'next picture',
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',

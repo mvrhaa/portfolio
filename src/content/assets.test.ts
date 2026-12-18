@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createProjectAssets } from './assets'
+import { createProjectAssets, galleryImages } from './assets'
 import type { Project } from './schema'
 
 const project: Project = {
@@ -48,5 +48,24 @@ describe('project assets', () => {
       gallery: [],
       case: undefined,
     })
+  })
+})
+
+describe('galleryImages', () => {
+  it('finds the pictures of one project by file name', () => {
+    expect(
+      galleryImages('project-2', {
+        '/content/projects/project-2/gallery/01.webp': '/assets/01.webp',
+        '/content/projects/project-2/gallery/chart.png': '/assets/chart.png',
+        '/content/projects/project-22/gallery/01.webp': '/assets/x.webp',
+      }),
+    ).toEqual({
+      '01.webp': '/assets/01.webp',
+      'chart.png': '/assets/chart.png',
+    })
+  })
+
+  it('is empty for a project without a gallery', () => {
+    expect(galleryImages('project-9', {})).toEqual({})
   })
 })

@@ -9,7 +9,9 @@
   "links": {},
   "cover": "cover.webp",
   "demo": {
-    "type": "none"
+    "type": "video",
+    "src": "demo.webm",
+    "poster": "poster.webp"
   },
   "status": "published",
   "order": 4

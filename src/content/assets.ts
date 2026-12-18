@@ -47,3 +47,16 @@ export function createProjectAssets(
     case: cases[`${basePath}/case.md`],
   }
 }
+
+/** The pictures in a project's gallery/ folder, by file name. */
+export function galleryImages(
+  slug: string,
+  gallery: Record<string, string> = galleryModules,
+): Record<string, AssetUrl> {
+  const folder = `/content/projects/${slug}/gallery/`
+  return Object.fromEntries(
+    Object.entries(gallery)
+      .filter(([path]) => path.startsWith(folder))
+      .map(([path, url]) => [path.slice(folder.length), url]),
+  )
+}

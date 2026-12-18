@@ -203,3 +203,73 @@ describe('validateTexts', () => {
     await expect(validateTexts(root)).rejects.toThrow('experience.json')
   })
 })
+
+describe('validateContent with demos', () => {
+  let root: string
+
+  afterEach(async () => {
+    await Promise.all(
+      tempDirectories
+        .splice(0)
+        .map((directory) => rm(directory, { recursive: true, force: true })),
+    )
+  })
+
+  async function setup(demo: unknown) {
+    root = await createProjectDirectory('project-one', {
+      ...validProject,
+      demo,
+    })
+    const directories = {
+      demos: join(root, '..', `${root.split('/').at(-1)}-demos`),
+      components: join(root, '..', `${root.split('/').at(-1)}-components`),
+    }
+    tempDirectories.push(directories.demos, directories.components)
+    await mkdir(join(directories.demos, 'project-one'), { recursive: true })
+    await mkdir(directories.components, { recursive: true })
+    return directories
+  }
+
+  it('accepts a demo whose files are there', async () => {
+    const directories = await setup({
+      type: 'video',
+      src: 'demo.webm',
+      poster: 'poster.webp',
+    })
+    await writeFile(join(directories.demos, 'project-one', 'demo.webm'), '')
+    await writeFile(join(directories.demos, 'project-one', 'poster.webp'), '')
+
+    await expect(validateContent(root, directories)).resolves.toBe(1)
+  })
+
+  it('names every file a demo is missing', async () => {
+    const directories = await setup({ type: 'iframe', src: 'index.html' })
+
+    await expect(validateContent(root, directories)).rejects.toThrow(
+      'project-one/project.json: demo public/demos/project-one/index.html is missing',
+    )
+  })
+
+  it('looks for gallery pictures next to the project', async () => {
+    const directories = await setup({
+      type: 'gallery',
+      images: ['01.webp', { file: '02.webp', caption: 'two' }],
+    })
+    await mkdir(join(root, 'project-one', 'gallery'))
+    await writeFile(join(root, 'project-one', 'gallery', '01.webp'), '')
+
+    await expect(validateContent(root, directories)).rejects.toThrow(
+      /demo gallery\/02\.webp is missing$/,
+    )
+  })
+
+  it('looks for a component demo in the components folder', async () => {
+    const directories = await setup({ type: 'component', entry: 'widget' })
+
+    await expect(validateContent(root, directories)).rejects.toThrow(
+      /src\/demos\/components\/widget\.tsx is missing/,
+    )
+    await writeFile(join(directories.components, 'widget.tsx'), '')
+    await expect(validateContent(root, directories)).resolves.toBe(1)
+  })
+})
