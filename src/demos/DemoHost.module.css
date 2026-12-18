@@ -1,0 +1,23 @@
+/* a demo takes the whole window body */
+.host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.unavailable {
+  display: grid;
+  height: 100%;
+  min-height: 8rem;
+  place-content: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  text-align: center;
+}

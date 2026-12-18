@@ -98,6 +98,19 @@ export const strings = {
       lanes: { label: 'lanes', caption: 'file types over time' },
     },
   },
+  /** the demo window: a project running inside the site */
+  demo: {
+    /** after the slug in the title bar: project-1 — demo */
+    titleSuffix: '— demo',
+    loading: 'starting the demo…',
+    unavailable: 'demo unavailable',
+    /** why, under demo unavailable */
+    reasons: {
+      none: 'this project has no live demo',
+      unknown: 'this kind of demo cannot run here',
+      crashed: 'the demo stopped with an error',
+    },
+  },
   achievements: {
     label: 'achievements',
     inProgress: '[in progress]',

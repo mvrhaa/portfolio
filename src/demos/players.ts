@@ -1,0 +1,4 @@
+import type { Players } from './types'
+
+// every player is its own chunk: a visit that runs no demo loads none
+export const players: Players = {}
