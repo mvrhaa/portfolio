@@ -169,6 +169,12 @@ export function Terminal({ windowId, active }: TerminalProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // nothing to complete, or Shift held: Tab moves on like anywhere else,
+    // so the keyboard is never stuck in the terminal
+    const leaving =
+      event.key === 'Tab' && (event.shiftKey || !introDone || value === '')
+    if (leaving) return
+
     if (!introDone) {
       // any key skips the typing
       if (MODIFIER_KEYS.has(event.key)) return

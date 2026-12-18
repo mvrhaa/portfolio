@@ -154,6 +154,19 @@ describe('Terminal', () => {
     expect(input()).toHaveValue('kill terminal ')
   })
 
+  it('lets Tab leave when there is nothing to complete', () => {
+    renderReady()
+
+    // fireEvent returns false when the handler stopped the browser's default
+    expect(fireEvent.keyDown(input(), { key: 'Tab' })).toBe(true)
+
+    fireEvent.change(input(), { target: { value: 'c' } })
+    expect(fireEvent.keyDown(input(), { key: 'Tab', shiftKey: true })).toBe(
+      true,
+    )
+    expect(fireEvent.keyDown(input(), { key: 'Tab' })).toBe(false)
+  })
+
   it('clears the screen', () => {
     renderReady()
 
