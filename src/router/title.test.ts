@@ -3,8 +3,8 @@ import { routeTitle } from './title'
 
 describe('routeTitle', () => {
   it('names the tab after the open project', () => {
-    expect(routeTitle({ name: 'project', slug: 'project-2' })).toBe(
-      'Project 2 — Ruslan Murha · murha.me',
+    expect(routeTitle({ name: 'project', slug: 'minibank' })).toBe(
+      'minibank — Ruslan Murha · murha.me',
     )
   })
 

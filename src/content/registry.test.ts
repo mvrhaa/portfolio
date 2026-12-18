@@ -4,15 +4,15 @@ import { createProjectRegistry } from './createRegistry'
 import { findProject, projects } from './registry'
 
 const project = {
-  slug: 'project-2',
-  title: 'Project 2',
+  slug: 'minibank',
+  title: 'minibank',
   year: 2026,
   tags: ['Web'],
   role: 'Full-stack developer',
   stack: ['React', 'TypeScript'],
   summary: 'A representative project.',
   links: {},
-  cover: '/content/projects/project-2/cover.webp',
+  cover: '/content/projects/minibank/cover.webp',
   demo: { type: 'none' },
   status: 'published',
   order: 2,
@@ -32,7 +32,7 @@ describe('project registry', () => {
   it('rejects duplicate slugs', () => {
     expect(() =>
       createProjectRegistry([project, { ...project, title: 'Duplicate' }]),
-    ).toThrow('Duplicate project slug: project-2')
+    ).toThrow('Duplicate project slug: minibank')
   })
 
   it('rejects an unknown demo type, naming the field', () => {
@@ -69,7 +69,7 @@ describe('content/projects', () => {
   })
 
   it('finds a project by its slug', () => {
-    expect(findProject('project-2')?.title).toBe('Project 2')
+    expect(findProject('minibank')?.title).toBe('minibank')
     expect(findProject('nope')).toBeUndefined()
   })
 

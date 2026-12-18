@@ -1,0 +1,19 @@
+{
+  "slug": "phantasm",
+  "title": "phantasm",
+  "year": 2026,
+  "tags": ["ai", "agents", "security"],
+  "role": "Design and code",
+  "stack": ["Python", "FastAPI", "WebSocket", "pydantic", "SQLite", "httpx"],
+  "summary": "A local agent runtime for a macOS AI companion: it runs the agent loop, tools behind approvals, memory and background agents, and clients only render what it streams.",
+  "links": {
+    "repo": "https://github.com/mvrhaa/phantasm"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "none"
+  },
+  "status": "published",
+  "order": 3
+}

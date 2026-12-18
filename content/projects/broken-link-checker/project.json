@@ -1,0 +1,19 @@
+{
+  "slug": "broken-link-checker",
+  "title": "broken link checker",
+  "year": 2026,
+  "tags": ["java", "cli", "crawler"],
+  "role": "Design and code",
+  "stack": ["Java 17", "java.net.http", "jsoup", "Maven", "JUnit 5"],
+  "summary": "A multithreaded crawler that walks a site to a chosen depth, checks every link it finds and writes the broken ones to a CSV report.",
+  "links": {
+    "repo": "https://github.com/mvrhaa/brokenlinkchecker"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "none"
+  },
+  "status": "published",
+  "order": 6
+}
