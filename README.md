@@ -48,7 +48,8 @@ The first `npm run test:e2e` needs a browser: `npx playwright install chromium`.
 content/      projects and texts as data
 templates/    the folder new:project copies
 scripts/      build and content scripts
-deploy/       server and nginx configs
+deploy/       Pages and domain setup, nginx config for the image
+infra/github/ the repository and its settings as Terraform
 e2e/          end-to-end tests (Playwright)
 src/
   boot/       boot screen
