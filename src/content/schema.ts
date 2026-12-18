@@ -50,7 +50,13 @@ const demoSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('component'),
-    entry: z.string().min(1),
+    /** src/demos/components/<entry>.tsx */
+    entry: z
+      .string()
+      .regex(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        'must name a file in src/demos/components/',
+      ),
   }),
   z.object({
     type: z.literal('fixtures'),

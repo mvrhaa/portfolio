@@ -7,4 +7,5 @@ export const players: Players = {
   video: lazy(() => import('./VideoDemo')),
   terminal: lazy(() => import('./TerminalDemo')),
   gallery: lazy(() => import('./GalleryDemo')),
+  component: lazy(() => import('./ComponentDemo')),
 }

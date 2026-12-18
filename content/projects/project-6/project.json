@@ -9,7 +9,8 @@
   "links": {},
   "cover": "cover.webp",
   "demo": {
-    "type": "none"
+    "type": "component",
+    "entry": "password-strength"
   },
   "status": "in-progress",
   "order": 6
