@@ -54,6 +54,29 @@ describe('importDemo', () => {
     ).toBe('console.log(1)')
   })
 
+  it('writes the demo policy into every page it copies', async () => {
+    const dist = await build(
+      '<!doctype html><html><head><title>demo</title></head><body></body></html>',
+      { 'about.html': '<p>no head</p>', 'assets/index.js': '' },
+    )
+
+    const { directory } = await importDemo('project-1', dist, options)
+
+    const index = await readFile(join(directory, 'index.html'), 'utf8')
+    expect(index).toMatch(
+      /<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self'/,
+    )
+    expect(index.indexOf('Content-Security-Policy')).toBeLessThan(
+      index.indexOf('<title>'),
+    )
+    expect(await readFile(join(directory, 'about.html'), 'utf8')).toMatch(
+      /^<meta http-equiv="Content-Security-Policy"/,
+    )
+    expect(await readFile(join(directory, 'assets', 'index.js'), 'utf8')).toBe(
+      '',
+    )
+  })
+
   it('replaces the demo that was there before', async () => {
     const old = join(options.demosDirectory, 'project-1')
     await mkdir(old, { recursive: true })
