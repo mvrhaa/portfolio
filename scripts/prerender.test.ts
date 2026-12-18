@@ -1,6 +1,13 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fillPage, pageFile, robots, sitemap, type Page } from './prerender'
+import {
+  fillPage,
+  pageFile,
+  robots,
+  securityTxt,
+  sitemap,
+  type Page,
+} from './prerender'
 
 const template = `<!doctype html>
 <html lang="en">
@@ -83,6 +90,26 @@ describe('sitemap and robots', () => {
   it('lets everything be read and points at the sitemap', () => {
     expect(robots('https://murha.me')).toBe(
       'User-agent: *\nAllow: /\n\nSitemap: https://murha.me/sitemap.xml\n',
+    )
+  })
+})
+
+describe('security.txt', () => {
+  it('says where to write, in the format of RFC 9116, for a year', () => {
+    const text = securityTxt(
+      'https://murha.me',
+      'me@example.com',
+      new Date('2026-12-18T19:00:00Z'),
+    )
+
+    expect(text).toBe(
+      [
+        'Contact: mailto:me@example.com',
+        'Expires: 2027-12-18T00:00:00.000Z',
+        'Preferred-Languages: en, pl, ru',
+        'Canonical: https://murha.me/.well-known/security.txt',
+        '',
+      ].join('\n'),
     )
   })
 })

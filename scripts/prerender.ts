@@ -91,14 +91,37 @@ export function robots(siteUrl: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
 }
 
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000
+
+/**
+ * /.well-known/security.txt (RFC 9116): where to report a security problem
+ * with the site. It must expire within a year; every deploy writes it anew.
+ */
+export function securityTxt(
+  siteUrl: string,
+  email: string,
+  now = new Date(),
+): string {
+  const expires = new Date(now.getTime() + YEAR_MS)
+  expires.setUTCHours(0, 0, 0, 0)
+  return [
+    `Contact: mailto:${email}`,
+    `Expires: ${expires.toISOString()}`,
+    'Preferred-Languages: en, pl, ru',
+    `Canonical: ${siteUrl}/.well-known/security.txt`,
+    '',
+  ].join('\n')
+}
+
 /**
  * Writes every page into dist/ from the built index.html, then 404.html,
- * sitemap.xml and robots.txt.
+ * sitemap.xml, robots.txt and, given an address to write to, security.txt.
  */
 export async function prerender(
   distDirectory: string,
   pages: Page[],
   notFound?: Page,
+  securityContact?: string,
 ) {
   const template = await readFile(join(distDirectory, 'index.html'), 'utf8')
   for (const page of pages) {
@@ -115,6 +138,14 @@ export async function prerender(
   const siteUrl = new URL(pages[0].url).origin
   await writeFile(join(distDirectory, 'sitemap.xml'), sitemap(pages))
   await writeFile(join(distDirectory, 'robots.txt'), robots(siteUrl))
+  if (securityContact) {
+    const wellKnown = join(distDirectory, '.well-known')
+    await mkdir(wellKnown, { recursive: true })
+    await writeFile(
+      join(wellKnown, 'security.txt'),
+      securityTxt(siteUrl, securityContact),
+    )
+  }
   return pages.length
 }
 
@@ -125,12 +156,21 @@ if (
   try {
     // built by vite build --ssr in npm run build, just before this
     const entry = resolve('node_modules/.prerender/prerender.js')
-    const { pages, notFoundPage } = (await import(
+    const { pages, notFoundPage, securityContact } = (await import(
       pathToFileURL(entry).href
-    )) as { pages: () => Page[]; notFoundPage: () => Page }
-    const count = await prerender(resolve('dist'), pages(), notFoundPage())
+    )) as {
+      pages: () => Page[]
+      notFoundPage: () => Page
+      securityContact: () => string
+    }
+    const count = await prerender(
+      resolve('dist'),
+      pages(),
+      notFoundPage(),
+      securityContact(),
+    )
     console.log(
-      `Prerendered ${count} pages, 404.html, sitemap.xml and robots.txt into dist/.`,
+      `Prerendered ${count} pages, 404.html, sitemap.xml, robots.txt and security.txt into dist/.`,
     )
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
