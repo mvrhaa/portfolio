@@ -46,6 +46,24 @@ dig +short www.murha.me      # mvrhaa.github.io. and the same four
 
 So nobody else can point a Pages site at murha.me if it is ever unlinked from this repository: **your GitHub profile → Settings → Pages → Add a domain**, `murha.me`. GitHub shows a TXT record (`_github-pages-challenge-mvrhaa`); add it in Advanced DNS and press **Verify**.
 
+## 5. DNSSEC
+
+Signs the domain's DNS answers, so a resolver on the way cannot hand out a forged address for murha.me. At Namecheap: **Domain List → murha.me → Manage → Advanced DNS → DNSSEC**: on. It works with Namecheap's own name servers (BasicDNS), which murha.me uses. A few hours later:
+
+```sh
+dig +short DS murha.me       # a DS record
+dig +dnssec murha.me | grep -c RRSIG   # signed answers
+```
+
 ## Rollback
 
 **Actions → deploy → Run workflow**, with the full SHA of a commit on `main`. That commit is built and published in place of the current site, in about two minutes. The next push to `main` publishes `main` again, so a rollback that should last is a revert commit.
+
+## Checks of the live site
+
+`.github/workflows/live.yml` runs `npm run check-live` after every deploy and every Monday: https and both redirects, at least two weeks left on the certificate, the Content Security Policy in the page, `security.txt` not expired, the CAA record, DNSSEC, and every address in the sitemap. A failed run is an email from GitHub. `npm run check-live` works from any machine.
+
+Outside scanners to run by hand after a big change:
+
+- [SSL Labs](https://www.ssllabs.com/ssltest/analyze.html?d=murha.me): the TLS that GitHub Pages serves, A expected.
+- [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=murha.me) and [securityheaders.com](https://securityheaders.com/?q=murha.me): they read HTTP headers, which Pages does not let a site set. The policy is in a `<meta>` tag instead, which browsers enforce the same way but these scanners do not count, so their grade stays low by design.

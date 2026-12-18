@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
+    "check-live": "tsx scripts/check-live.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

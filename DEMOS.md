@@ -38,9 +38,10 @@ Every player loads only when its demo runs, so a visit that runs no demo loads n
 
 The iframe has `sandbox="allow-scripts"` and no `allow-same-origin`. The demo's scripts run, but in an origin of its own: it cannot read this site's `localStorage` or cookies, or reach into the page around it. It also means:
 
-- every request it makes, its own scripts and JSON included, is a cross-origin request. The server answers `/demos/` with `Access-Control-Allow-Origin: *` (nginx in production, `scripts/demos-server.ts` in `npm run dev` and `npm run preview`), so the files of the demo load. Requests to other sites need CORS from those sites;
+- every request it makes, its own scripts and JSON included, is a cross-origin request. The server answers `/demos/` with `Access-Control-Allow-Origin: *` (GitHub Pages does for every file, `scripts/demos-server.ts` in `npm run dev` and `npm run preview`), so the files of the demo load;
 - it has no storage that lasts: `localStorage` throws. Keep state in memory;
-- `<script type="module">`, which Vite builds use, works because of that header too.
+- `<script type="module">`, which Vite builds use, works because of that header too;
+- it reaches nothing outside its own folder. `demo:import` writes a Content Security Policy into every page it copies (`DEMO_CSP_DIRECTIVES` in `scripts/csp.ts`): the demo's own scripts and styles run, inline ones too, but nothing loads from other sites and nothing is sent to them. A demo that needs data gets it from JSON fixtures, below.
 
 Before the demo is shown, the window asks whether its `index.html` is there; a missing demo says `demo unavailable` instead of a blank or a 404 page.
 
