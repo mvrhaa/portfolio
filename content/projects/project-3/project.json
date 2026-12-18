@@ -9,7 +9,8 @@
   "links": {},
   "cover": "cover.webp",
   "demo": {
-    "type": "none"
+    "type": "terminal",
+    "src": "demo.cast"
   },
   "status": "published",
   "order": 3

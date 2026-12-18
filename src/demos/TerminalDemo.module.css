@@ -1,0 +1,50 @@
+.player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+/* the recording, in the look of the terminal window */
+.output {
+  flex: 1;
+  min-height: 8rem;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--decor);
+  background: var(--bg);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+/* an empty line still takes its height */
+.line {
+  min-height: calc(1em * var(--leading));
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
