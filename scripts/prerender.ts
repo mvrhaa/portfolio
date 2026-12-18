@@ -72,6 +72,25 @@ export function pageFile(distDirectory: string, path: string): string {
   return join(distDirectory, path, 'index.html')
 }
 
+/** sitemap.xml: every page the site has, for search engines. */
+export function sitemap(pages: Page[]): string {
+  const urls = pages
+    .map((page) => `  <url><loc>${escapeText(page.url)}</loc></url>`)
+    .join('\n')
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    urls,
+    '</urlset>',
+    '',
+  ].join('\n')
+}
+
+/** robots.txt: everything may be read, and where the sitemap is. */
+export function robots(siteUrl: string): string {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+}
+
 /** Writes every page into dist/ from the built index.html. */
 export async function prerender(distDirectory: string, pages: Page[]) {
   const template = await readFile(join(distDirectory, 'index.html'), 'utf8')
@@ -80,6 +99,9 @@ export async function prerender(distDirectory: string, pages: Page[]) {
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, fillPage(template, page))
   }
+  const siteUrl = new URL(pages[0].url).origin
+  await writeFile(join(distDirectory, 'sitemap.xml'), sitemap(pages))
+  await writeFile(join(distDirectory, 'robots.txt'), robots(siteUrl))
   return pages.length
 }
 
@@ -94,7 +116,9 @@ if (
       pages: () => Page[]
     }
     const count = await prerender(resolve('dist'), pages())
-    console.log(`Prerendered ${count} pages into dist/.`)
+    console.log(
+      `Prerendered ${count} pages, sitemap.xml and robots.txt into dist/.`,
+    )
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
     process.exitCode = 1

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fillPage, pageFile, type Page } from './prerender'
+import { fillPage, pageFile, robots, sitemap, type Page } from './prerender'
 
 const template = `<!doctype html>
 <html lang="en">
@@ -64,6 +64,25 @@ describe('pageFile', () => {
     expect(pageFile('dist', '/list')).toBe(join('dist', 'list', 'index.html'))
     expect(pageFile('dist', '/p/project-2')).toBe(
       join('dist', 'p', 'project-2', 'index.html'),
+    )
+  })
+})
+
+describe('sitemap and robots', () => {
+  it('lists the address of every page', () => {
+    const xml = sitemap([
+      { ...page, url: 'https://murha.me/' },
+      { ...page, url: 'https://murha.me/p/a&b' },
+    ])
+
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/)
+    expect(xml).toContain('<url><loc>https://murha.me/</loc></url>')
+    expect(xml).toContain('<url><loc>https://murha.me/p/a&amp;b</loc></url>')
+  })
+
+  it('lets everything be read and points at the sitemap', () => {
+    expect(robots('https://murha.me')).toBe(
+      'User-agent: *\nAllow: /\n\nSitemap: https://murha.me/sitemap.xml\n',
     )
   })
 })
