@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>project-2 · demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./alerts.css" />
+  </head>
+  <body>
+    <header>
+      <span>$ alerts --watch</span>
+      <span id="summary">loading…</span>
+    </header>
+    <p class="banner">demo data: JSON fixtures, no API behind this page</p>
+    <nav>
+      <button type="button" data-filter="all" aria-pressed="true">[all]</button>
+      <button type="button" data-filter="high" aria-pressed="false">[high]</button>
+    </nav>
+    <ul id="alerts" aria-live="polite"></ul>
+    <!-- classic scripts: the sandbox gives this page an origin of its own -->
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

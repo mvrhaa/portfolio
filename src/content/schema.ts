@@ -58,10 +58,8 @@ const demoSchema = z.discriminatedUnion('type', [
         'must name a file in src/demos/components/',
       ),
   }),
-  z.object({
-    type: z.literal('fixtures'),
-    data: z.string().min(1),
-  }),
+  // a frontend that needs an API is an iframe demo whose build reads JSON
+  // fixtures instead: public/demos/project-2 is the example, DEMOS.md how
 ])
 
 export const projectSchema = z.object({
