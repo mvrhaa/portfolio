@@ -114,3 +114,11 @@
   left: -5px;
   cursor: nesw-resize;
 }
+
+/* a phone: the window is a sheet over everything but the taskbar */
+.sheet {
+  inset: 0 0 var(--taskbar-height, 40px);
+  width: auto;
+  height: auto;
+  filter: none;
+}

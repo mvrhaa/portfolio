@@ -235,3 +235,20 @@
     transform: translateY(0);
   }
 }
+
+/* a phone: the taskbar scrolls sideways through the open sheets */
+@media (max-width: 767px) {
+  .openWindows {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .taskButton {
+    min-width: 96px;
+  }
+
+  /* sheets have no layout to reset */
+  .resetLayout {
+    display: none;
+  }
+}

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { desktopApps, desktopIcons, windowTitle } from '@/apps/apps'
 import { isTyping } from '@/lib/isTyping'
+import { NARROW } from '@/lib/useMediaQuery'
 import { goTo } from '@/router/goTo'
 import { routePath } from '@/router/route'
 import { useHistorySync } from '@/router/useHistorySync'
@@ -39,7 +40,11 @@ export function Desktop() {
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   useEffect(() => {
-    seedWindows(defaultWindows(window.innerWidth, window.innerHeight))
+    // a phone starts on the icons: windows there are sheets over everything
+    const narrow = window.matchMedia?.(NARROW).matches ?? false
+    seedWindows(
+      narrow ? [] : defaultWindows(window.innerWidth, window.innerHeight),
+    )
   }, [seedWindows])
   // after the seeding, so a link to a project opens its card on top
   useHistorySync()

@@ -22,6 +22,8 @@ type WindowChromeProps = {
   onControl?: ControlHandler
   /** pointer handlers that let the whole title bar drag the window */
   dragHandlers?: DragHandlers
+  /** a back button before the title, as on a phone */
+  onBack?: () => void
   children: ReactNode
 }
 
@@ -32,6 +34,7 @@ export function WindowChrome({
   bodyClassName,
   onControl,
   dragHandlers,
+  onBack,
   children,
 }: WindowChromeProps) {
   const titleId = useId()
@@ -44,6 +47,11 @@ export function WindowChrome({
         data-draggable={dragHandlers ? 'true' : undefined}
         {...dragHandlers}
       >
+        {onBack && (
+          <button type="button" className={styles.back} onClick={onBack}>
+            <span aria-hidden="true">←</span> back
+          </button>
+        )}
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>

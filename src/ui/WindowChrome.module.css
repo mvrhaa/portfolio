@@ -69,3 +69,19 @@
   user-select: text;
   cursor: auto;
 }
+
+/* on a phone, before the title: closes the sheet */
+.back {
+  flex: none;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: var(--leading);
+}
+
+.back:hover,
+.back:focus-visible {
+  background: var(--bg);
+  color: var(--fg);
+  outline: none;
+}
