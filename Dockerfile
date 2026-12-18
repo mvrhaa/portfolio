@@ -36,11 +36,13 @@ COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 8080
 
-# the entrypoint's helper scripts rewrite config at start; this image's
-# config is final, and the container runs with a read-only file system
+# fixes from Alpine that came out after the base image was built: the
+# scan in CI fails on any HIGH or CRITICAL one that has a fix.
+# The entrypoint's helper scripts rewrite config at start; this image's
+# config is final, and the container runs with a read-only file system.
 ENV NGINX_ENTRYPOINT_QUIET_LOGS=1
 USER root
-RUN rm -f /docker-entrypoint.d/*.sh
+RUN apk upgrade --no-cache && rm -f /docker-entrypoint.d/*.sh
 USER 101
 
 # busybox wget is in the base image: no extra tools for the check
