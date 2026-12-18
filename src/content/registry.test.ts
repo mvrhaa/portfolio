@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createProjectAssets } from './assets'
-import { createProjectRegistry, findProject, projects } from './registry'
+import { createProjectRegistry } from './createRegistry'
+import { findProject, projects } from './registry'
 
 const project = {
   slug: 'project-2',

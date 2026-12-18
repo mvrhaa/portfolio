@@ -1,4 +1,4 @@
-import { statsSchema, type Stats } from './schema'
+import type { Stats } from './schema'
 
 type StatsModules = Record<string, () => Promise<unknown>>
 
@@ -26,5 +26,10 @@ export async function loadStats(
 ): Promise<Stats | undefined> {
   const load = modules[pathOf(slug)]
   if (!load) return undefined
-  return statsSchema.parse(await load())
+  // the schema, and zod with it, loads with the first statistics opened
+  const [{ statsSchema }, record] = await Promise.all([
+    import('./schema'),
+    load(),
+  ])
+  return statsSchema.parse(record)
 }

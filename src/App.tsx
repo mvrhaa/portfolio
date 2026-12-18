@@ -1,12 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BootScreen } from '@/boot/BootScreen'
 import { getStorage, markBooted, shouldShowBoot } from '@/boot/bootOnce'
-import { Desktop } from '@/desktop/Desktop'
 import { ListPage } from '@/list/ListPage'
 import { NotFound } from '@/notfound/NotFound'
 import { isKnownPath, parseRoute } from '@/router/route'
 import { routeTitle } from '@/router/title'
 import { strings } from '@/strings'
+
+// the desktop, its windows and the terminal are a chunk of their own: the
+// boot screen, the list and the 404 page show without them
+const loadDesktop = () => import('@/desktop/Desktop')
+const Desktop = lazy(() =>
+  loadDesktop().then((module) => ({ default: module.Desktop })),
+)
 
 type Screen = 'boot' | 'desktop' | 'list' | 'notFound'
 
@@ -25,7 +31,11 @@ function App() {
   const openDesktop = useCallback(() => setScreen('desktop'), [])
 
   useEffect(() => {
-    if (screen === 'boot') markBooted(getStorage())
+    if (screen === 'boot') {
+      markBooted(getStorage())
+      // while the boot plays, so the desktop is there when it ends
+      void loadDesktop()
+    }
     // the desktop names the tab after what is open, see useHistorySync
     if (screen === 'list') document.title = routeTitle({ name: 'list' })
     if (screen === 'notFound') document.title = strings.notFound.pageTitle
@@ -39,7 +49,11 @@ function App() {
     return <BootScreen onExit={openDesktop} />
   }
 
-  return <Desktop />
+  return (
+    <Suspense fallback={null}>
+      <Desktop />
+    </Suspense>
+  )
 }
 
 export default App
