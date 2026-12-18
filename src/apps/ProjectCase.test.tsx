@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { projects } from '@/content/registry'
+import { hasStats } from '@/content/stats'
 import { Desktop } from '@/desktop/Desktop'
 import { useWindowStore } from '@/wm/windowStore'
 import { neighbourSlug, openProject } from './openProject'
@@ -44,29 +45,29 @@ describe('ProjectCase', () => {
   })
 
   it('shows the cover, title and summary of the project', () => {
-    render(<ProjectCase slug="project-2" />)
+    render(<ProjectCase slug="minibank" />)
 
     expect(
-      screen.getByRole('heading', { name: 'Project 2' }),
+      screen.getByRole('heading', { name: 'minibank' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/^Description project 2/)).toBeInTheDocument()
+    expect(screen.getByText(/^A banking REST API/)).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'cover of Project 2' }),
+      screen.getByRole('img', { name: 'cover of minibank' }),
     ).toHaveAttribute(
       'src',
-      expect.stringContaining('/content/projects/project-2/cover.webp'),
+      expect.stringContaining('/content/projects/minibank/cover.webp'),
     )
   })
 
   it('lists the role, the stack and the year', () => {
-    render(<ProjectCase slug="project-2" />)
+    render(<ProjectCase slug="broken-link-checker" />)
 
     const facts = screen
       .getAllByRole('term')
       .map((term) => [term.textContent, term.nextSibling?.textContent])
     expect(facts).toEqual([
-      ['role', 'Role in project'],
-      ['stack', 'Tool 1 · Tool 2'],
+      ['role', 'Design and code'],
+      ['stack', 'Java 17 · java.net.http · jsoup · Maven · JUnit 5'],
       ['year', '2026'],
     ])
   })
@@ -84,18 +85,16 @@ describe('ProjectCase', () => {
   })
 
   it('opens in its own window titled after the project', () => {
-    window.history.replaceState(null, '', '/p/project-3')
+    window.history.replaceState(null, '', '/p/curvelq')
     render(<Desktop />)
 
     expect(
-      screen.getByRole('dialog', { name: 'project-3 — case' }),
+      screen.getByRole('dialog', { name: 'curvelq — case' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'project-3 — case' }),
+      screen.getByRole('button', { name: 'curvelq — case' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Project 3' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'curvelq' })).toBeInTheDocument()
   })
 
   it('flips to the next and the previous project with its buttons', () => {
@@ -126,26 +125,26 @@ describe('ProjectCase', () => {
   })
 
   it('leaves the arrows alone behind another window or in a field', () => {
-    openProject('project-2')
-    const { rerender } = render(<ProjectCase slug="project-2" />)
+    openProject('minibank')
+    const { rerender } = render(<ProjectCase slug="minibank" />)
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(cardSlug()).toBe('project-2')
+    expect(cardSlug()).toBe('minibank')
 
     rerender(
       <>
-        <ProjectCase slug="project-2" active />
+        <ProjectCase slug="minibank" active />
         <input aria-label="field" />
       </>,
     )
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'field' }), {
       key: 'ArrowRight',
     })
-    expect(cardSlug()).toBe('project-2')
+    expect(cardSlug()).toBe('minibank')
   })
 
   it('opens the full case from case.md in a maximized window', async () => {
-    window.history.replaceState(null, '', '/p/project-2')
+    window.history.replaceState(null, '', '/p/minibank')
     render(<Desktop />)
 
     fireEvent.click(screen.getByRole('button', { name: 'open full case' }))
@@ -153,11 +152,11 @@ describe('ProjectCase', () => {
     expect(
       await screen.findByRole('heading', { level: 4, name: 'Problem' }),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('Project 2')).toHaveLength(1)
+    expect(screen.getAllByText('minibank')).toHaveLength(1)
     expect(card()).toEqual(
       expect.objectContaining({
         maximized: true,
-        props: { slug: 'project-2', full: true },
+        props: { slug: 'minibank', full: true },
       }),
     )
 
@@ -168,17 +167,9 @@ describe('ProjectCase', () => {
     expect(card()).toEqual(
       expect.objectContaining({
         maximized: false,
-        props: { slug: 'project-2' },
+        props: { slug: 'minibank' },
       }),
     )
-  })
-
-  it('offers no full case for a project without case.md', () => {
-    render(<ProjectCase slug="project-1" />)
-
-    expect(
-      screen.queryByRole('button', { name: 'open full case' }),
-    ).not.toBeInTheDocument()
   })
 
   it('stays in the full case while flipping through projects', () => {
@@ -200,11 +191,11 @@ describe('ProjectCase', () => {
   })
 
   it('links to the live project and its repo in a new tab', () => {
-    render(<ProjectCase slug="project-2" />)
+    render(<ProjectCase slug="murha-me" />)
 
     for (const [name, href] of [
-      ['live', 'https://example.com/'],
-      ['repo', 'https://example.com/repo'],
+      ['live', 'https://murha.me/'],
+      ['repo', 'https://github.com/mvrhaa/portfolio'],
     ]) {
       const link = screen.getByRole('link', { name })
       expect(link).toHaveAttribute('href', href)
@@ -213,18 +204,19 @@ describe('ProjectCase', () => {
     }
   })
 
-  it('shows no live or repo link the project does not have', () => {
-    render(<ProjectCase slug="project-6" />)
+  it('shows no live link for a project that has none', () => {
+    render(<ProjectCase slug="minibank" />)
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'live' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'repo' })).toBeInTheDocument()
   })
 
   it('marks a project in progress next to its title', () => {
-    const { unmount } = render(<ProjectCase slug="project-6" />)
+    const { unmount } = render(<ProjectCase slug="murha-me" />)
     expect(screen.getByText('in progress')).toBeInTheDocument()
     unmount()
 
-    render(<ProjectCase slug="project-2" />)
+    render(<ProjectCase slug="minibank" />)
     expect(screen.queryByText('in progress')).not.toBeInTheDocument()
   })
 
@@ -248,11 +240,15 @@ describe('ProjectCase', () => {
   })
 
   it('offers statistics only for a project with a stats.json', () => {
-    const { rerender } = render(<ProjectCase slug="project-2" />)
-    expect(
-      screen.queryByRole('button', { name: 'statistics' }),
-    ).not.toBeInTheDocument()
+    for (const project of projects) {
+      const { unmount } = render(<ProjectCase slug={project.slug} />)
+      expect(
+        screen.queryByRole('button', { name: 'statistics' }) !== null,
+      ).toBe(hasStats(project.slug))
+      unmount()
+    }
 
+    const { rerender } = render(<ProjectCase slug="minibank" />)
     rerender(<ProjectCase slug="murha-me" />)
     fireEvent.click(screen.getByRole('button', { name: 'statistics' }))
 
@@ -284,33 +280,33 @@ describe('ProjectCase', () => {
       screen.queryByRole('button', { name: 'run demo' }),
     ).not.toBeInTheDocument()
 
-    rerender(<ProjectCase slug="project-6" />)
+    rerender(<ProjectCase slug="lod-qaoa" />)
     fireEvent.click(screen.getByRole('button', { name: 'run demo' }))
 
     expect(useWindowStore.getState().windows).toEqual([
-      expect.objectContaining({ app: 'demo', props: { slug: 'project-6' } }),
+      expect.objectContaining({ app: 'demo', props: { slug: 'lod-qaoa' } }),
     ])
   })
 
   it('runs the demo in a window titled after the project', async () => {
-    window.history.replaceState(null, '', '/p/project-6')
+    window.history.replaceState(null, '', '/p/lod-qaoa')
     render(<Desktop />)
 
     fireEvent.click(screen.getByRole('button', { name: 'run demo' }))
 
-    const demo = screen.getByRole('dialog', { name: 'project-6 — demo' })
+    const demo = screen.getByRole('dialog', { name: 'lod-qaoa — demo' })
     expect(
-      await within(demo).findByLabelText('try a password'),
+      await within(demo).findByLabelText('recording of lod-qaoa'),
     ).toBeInTheDocument()
   })
 
   it('leaves focus where it is when it is already inside the card', () => {
-    openProject('project-2')
-    const { rerender } = render(<ProjectCase slug="project-2" />)
+    openProject('minibank')
+    const { rerender } = render(<ProjectCase slug="minibank" />)
     const next = screen.getByRole('button', { name: 'next project' })
     next.focus()
 
-    rerender(<ProjectCase slug="project-2" active />)
+    rerender(<ProjectCase slug="minibank" active />)
 
     expect(next).toHaveFocus()
   })

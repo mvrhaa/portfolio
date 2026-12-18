@@ -18,8 +18,10 @@ describe('DemoWindow', () => {
   })
 
   it('starts the demo of the project', async () => {
-    render(<DemoWindow slug="project-6" active />)
+    render(<DemoWindow slug="lod-qaoa" active />)
 
-    expect(await screen.findByLabelText('try a password')).toBeInTheDocument()
+    expect(
+      await screen.findByLabelText('recording of lod-qaoa'),
+    ).toBeInTheDocument()
   })
 })

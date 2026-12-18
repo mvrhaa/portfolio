@@ -12,11 +12,11 @@ describe('pages', () => {
   })
 
   it('gives every page its own title, description and address', () => {
-    const page = pages().find((entry) => entry.path === '/p/project-2')!
+    const page = pages().find((entry) => entry.path === '/p/minibank')!
 
-    expect(page.title).toBe('Project 2 — Ruslan Murha · murha.me')
-    expect(page.description).toMatch(/^Description project 2/)
-    expect(page.url).toBe('https://murha.me/p/project-2')
+    expect(page.title).toBe('minibank — Ruslan Murha · murha.me')
+    expect(page.description).toMatch(/^A banking REST API/)
+    expect(page.url).toBe('https://murha.me/p/minibank')
   })
 
   it('builds the list as it is, the rest for when JavaScript is off', () => {

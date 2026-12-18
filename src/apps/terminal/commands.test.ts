@@ -308,14 +308,14 @@ describe('complete', () => {
       value: 'open projects/',
       options: projects.map((project) => `projects/${project.slug}/`),
     })
-    expect(complete('open projects/pro')).toEqual({
-      value: 'open projects/project-',
+    expect(complete('open projects/m')).toEqual({
+      value: 'open projects/m',
       options: projects
-        .filter((project) => project.slug.startsWith('project-'))
+        .filter((project) => project.slug.startsWith('m'))
         .map((project) => `projects/${project.slug}/`),
     })
-    expect(complete('open projects/project-2')).toEqual({
-      value: 'open projects/project-2/',
+    expect(complete('open projects/minibank')).toEqual({
+      value: 'open projects/minibank/',
       options: [],
     })
   })
@@ -338,13 +338,13 @@ describe('projects in the terminal', () => {
   it('opens a project card by its folder name', () => {
     const context = makeContext()
 
-    runCommand('open project-2 project-3/ projects/project-4', context)
+    runCommand('open minibank curvelq/ projects/phantasm', context)
 
     expect(context.openProject).toHaveBeenCalledTimes(3)
     expect(vi.mocked(context.openProject).mock.calls).toEqual([
-      ['project-2'],
-      ['project-3'],
-      ['project-4'],
+      ['minibank'],
+      ['curvelq'],
+      ['phantasm'],
     ])
     expect(context.openApp).not.toHaveBeenCalled()
   })
@@ -363,14 +363,14 @@ describe('projects in the terminal', () => {
     expect(texts('ls murha-me')).toEqual([
       'project.json  cover.webp  case.md  stats.json',
     ])
-    expect(texts('ls projects/project-1/')).toEqual([
-      'project.json  cover.webp',
+    expect(texts('ls projects/osint-recon/')).toEqual([
+      'project.json  cover.webp  case.md  gallery/  stats.json',
     ])
   })
 
   it('treats a project as a folder in cat', () => {
-    expect(texts('cat project-2')).toEqual([
-      "cat: project-2/: is a directory, try 'open'",
+    expect(texts('cat minibank')).toEqual([
+      "cat: minibank/: is a directory, try 'open'",
     ])
   })
 })
@@ -398,9 +398,6 @@ describe('stats', () => {
     ])
     expect(texts('stats nope', context)).toEqual([
       'stats: nope: no such file, see ls',
-    ])
-    expect(texts('stats project-2', context)).toEqual([
-      'stats: project-2: no stats.json, see ls project-2',
     ])
     expect(texts('stats murha-me --view pie', context)).toEqual([
       'stats: --view: no such view, try clock, timeline, modules, lanes',

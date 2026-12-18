@@ -165,12 +165,12 @@ describe('Terminal', () => {
   it('opens a project card by its folder name', () => {
     renderReady()
 
-    type('open project-3')
+    type('open curvelq')
 
     expect(
       useWindowStore
         .getState()
         .windows.find((window) => window.app === 'project'),
-    ).toEqual(expect.objectContaining({ props: { slug: 'project-3' } }))
+    ).toEqual(expect.objectContaining({ props: { slug: 'curvelq' } }))
   })
 })
