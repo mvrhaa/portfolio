@@ -12,7 +12,8 @@
   },
   "cover": "cover.webp",
   "demo": {
-    "type": "none"
+    "type": "iframe",
+    "src": "index.html"
   },
   "status": "published",
   "order": 1

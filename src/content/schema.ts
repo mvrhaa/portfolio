@@ -1,21 +1,32 @@
 import { z } from 'zod'
 
+/**
+ * A file of the demo, inside public/demos/<slug>/: a plain relative path,
+ * never an address on another site or a way out of the folder.
+ */
+const demoFile = z
+  .string()
+  .regex(
+    /^(?![./])(?!.*\.\.)(?!.*\/\/)[\w./-]+$/,
+    'must be a file in public/demos/<slug>/, like index.html',
+  )
+
 const demoSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('none'),
   }),
   z.object({
     type: z.literal('iframe'),
-    src: z.string().min(1),
+    src: demoFile,
   }),
   z.object({
     type: z.literal('video'),
-    src: z.string().min(1),
-    poster: z.string().min(1).optional(),
+    src: demoFile,
+    poster: demoFile.optional(),
   }),
   z.object({
     type: z.literal('terminal'),
-    src: z.string().min(1),
+    src: demoFile,
   }),
   z.object({
     type: z.literal('gallery'),

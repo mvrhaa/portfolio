@@ -109,7 +109,10 @@ export const strings = {
       none: 'this project has no live demo',
       unknown: 'this kind of demo cannot run here',
       crashed: 'the demo stopped with an error',
+      missing: 'its files are not on this server',
     },
+    /** the iframe a web demo runs in, for screen readers */
+    frameTitle: 'live demo of',
   },
   achievements: {
     label: 'achievements',

@@ -1,0 +1,61 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #0a0a0a;
+  color: #ece9e2;
+  font: 13px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace;
+}
+
+header,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+footer {
+  justify-content: flex-start;
+}
+
+canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid #5a5a5a;
+  cursor: crosshair;
+}
+
+button {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: #ece9e2;
+  color: #0a0a0a;
+  outline: none;
+}
+
+.hint,
+#generation {
+  color: #8a8780;
+}

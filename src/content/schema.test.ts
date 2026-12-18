@@ -16,7 +16,7 @@ const validProject = {
   cover: '/content/projects/project-2/cover.webp',
   demo: {
     type: 'iframe',
-    src: '/demos/project-2/',
+    src: 'index.html',
   },
   status: 'published',
   order: 2,
@@ -63,6 +63,24 @@ describe('projectSchema', () => {
         demo: { type: 'flash', src: '/demos/project-2/' },
       }),
     ).toThrow()
+  })
+
+  it('takes a demo file inside the demo folder only', () => {
+    const withSrc = (src: string) =>
+      projectSchema.safeParse({
+        ...validProject,
+        demo: { type: 'iframe', src },
+      }).success
+
+    expect(withSrc('index.html')).toBe(true)
+    expect(withSrc('build/index.html')).toBe(true)
+    expect(withSrc('/demos/project-2/index.html')).toBe(false)
+    expect(withSrc('../project-3/index.html')).toBe(false)
+    expect(withSrc('a/../../b.html')).toBe(false)
+    expect(withSrc('https://example.com/')).toBe(false)
+    expect(withSrc('javascript:alert(1)')).toBe(false)
+    expect(withSrc('a//b.html')).toBe(false)
+    expect(withSrc('')).toBe(false)
   })
 
   it('rejects a project without a cover', () => {
