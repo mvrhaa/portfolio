@@ -6,7 +6,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { desktopApps, windowTitle } from '@/apps/apps'
+import { desktopApps, desktopIcons, windowTitle } from '@/apps/apps'
+import { isTyping } from '@/lib/isTyping'
 import { useHistorySync } from '@/router/useHistorySync'
 import { useWindowStore } from '@/wm/windowStore'
 import { Window } from '@/wm/Window'
@@ -67,12 +68,26 @@ export function Desktop() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeWindowId, closeWindow])
 
+  // C opens the CV from anywhere on the desktop, unless it is typed in a field
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat) return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key.toLowerCase() !== 'c' || isTyping(event.target)) return
+      event.preventDefault()
+      openWindow('cv.pdf')
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [openWindow])
+
   function handleIconKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
     if (event.key === 'Enter') {
-      openWindow(desktopApps[index].id)
+      openWindow(desktopIcons[index].id)
       return
     }
 
@@ -83,7 +98,7 @@ export function Desktop() {
       nextIndex = index % 2 === 1 ? index : index + 1
     if (event.key === 'ArrowUp') nextIndex = Math.max(0, index - 2)
     if (event.key === 'ArrowDown')
-      nextIndex = Math.min(desktopApps.length - 1, index + 2)
+      nextIndex = Math.min(desktopIcons.length - 1, index + 2)
 
     if (nextIndex === index) return
     event.preventDefault()
@@ -135,7 +150,7 @@ export function Desktop() {
       top: box.top + (origin?.top ?? 0),
     }
     setSelected(
-      desktopApps
+      desktopIcons
         .filter((_app, index) => {
           const icon = iconRefs.current[index]?.getBoundingClientRect()
           return icon ? overlaps(screenBox, icon) : false
@@ -174,7 +189,7 @@ export function Desktop() {
         className={styles.icons}
         aria-label="Desktop applications"
       >
-        {desktopApps.map((app, index) => (
+        {desktopIcons.map((app, index) => (
           <button
             key={app.id}
             ref={(element) => {

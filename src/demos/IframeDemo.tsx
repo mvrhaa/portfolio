@@ -1,7 +1,8 @@
+import { useFileState } from '@/lib/useFileState'
 import { strings } from '@/strings'
 import { DemoUnavailable } from './DemoHost'
+import { demoUrl } from './demoUrl'
 import type { DemoProps } from './types'
-import { demoUrl, useDemoFile } from './useDemoFile'
 import styles from './IframeDemo.module.css'
 
 /**
@@ -12,7 +13,7 @@ import styles from './IframeDemo.module.css'
 export default function IframeDemo({ slug, demo }: DemoProps<'iframe'>) {
   const text = strings.demo
   const src = demoUrl(slug, demo.src)
-  const file = useDemoFile(src)
+  const file = useFileState(src)
 
   if (file === 'checking') return <p className={styles.dim}>{text.loading}</p>
   if (file === 'missing')

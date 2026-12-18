@@ -1,0 +1,89 @@
+.timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  list-style: none;
+}
+
+/* the period, a mark on the rail, then what it was */
+.entry {
+  display: grid;
+  grid-template-columns: 14ch 1rem 1fr;
+  gap: var(--space-3);
+}
+
+.period {
+  padding-top: var(--space-1);
+  color: var(--dim);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+/* the rail runs through every mark down to the last entry */
+.mark {
+  position: relative;
+}
+
+.mark::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--decor);
+  content: '';
+}
+
+.entry:first-child .mark::before {
+  top: 0.6rem;
+}
+
+.entry:last-child .mark::before {
+  bottom: auto;
+  height: 0.6rem;
+}
+
+.mark::after {
+  position: absolute;
+  top: 0.35rem;
+  left: calc(50% - 0.3rem);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--fg);
+  background: var(--surface);
+  content: '';
+}
+
+/* the newest entry, the one going on now, is filled in */
+.entry:first-child .mark::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-5);
+}
+
+.entry:last-child .body {
+  padding-bottom: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.place {
+  color: var(--dim);
+}
