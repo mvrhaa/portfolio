@@ -69,3 +69,30 @@ describe('BootScreen with reduced motion', () => {
     )
   })
 })
+
+describe('BootScreen on a touch screen', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'matchMedia')
+  })
+
+  it('asks for a tap, and a tap anywhere boots', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(pointer: coarse)',
+        addEventListener() {},
+        removeEventListener() {},
+      }),
+    })
+    const onExit = vi.fn()
+    render(<BootScreen onExit={onExit} />)
+
+    expect(screen.getByText('Tap to boot')).toBeInTheDocument()
+    expect(screen.queryByText(/press any key/i)).toBeNull()
+
+    // the first tap finishes the boot, the next one opens the desktop
+    fireEvent.click(screen.getByRole('main'))
+    fireEvent.click(screen.getByRole('main'))
+    expect(onExit).toHaveBeenCalled()
+  })
+})

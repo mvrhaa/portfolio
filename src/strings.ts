@@ -18,6 +18,8 @@ export const strings = {
     progressLabel: 'boot progress',
     playsOnce: 'plays once, next visits open straight to projects',
     pressAnyKey: 'Press any key to boot',
+    /** on a touch screen, where there are no keys */
+    tapToBoot: 'Tap to boot',
     log: [
       { label: 'profile', status: 'OK' },
       { label: 'role: DevSecOps, CS student at PJATK', status: 'OK' },

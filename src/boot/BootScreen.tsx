@@ -1,4 +1,5 @@
 import { useCallback, useEffect, type CSSProperties } from 'react'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { strings } from '@/strings'
 import { AsciiArt } from './AsciiArt'
@@ -24,6 +25,8 @@ const emblemSize = {
   '--rows': EMBLEM_ROWS,
 } as CSSProperties
 
+const COARSE_POINTER = '(pointer: coarse)'
+
 const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab'])
 
 type BootScreenProps = {
@@ -32,6 +35,8 @@ type BootScreenProps = {
 
 export function BootScreen({ onExit }: BootScreenProps) {
   const reducedMotion = usePrefersReducedMotion()
+  // a phone has no keys to press: a tap anywhere boots it
+  const touch = useMediaQuery(COARSE_POINTER)
   const { state, dispatch } = useBootSequence(steps, reducedMotion)
   const logShown = Math.max(0, state.step - 1)
 
@@ -96,7 +101,7 @@ export function BootScreen({ onExit }: BootScreenProps) {
         </header>
         <BootLog entries={log} shown={logShown} />
         <button type="button" className={styles.prompt}>
-          {strings.boot.pressAnyKey}
+          {touch ? strings.boot.tapToBoot : strings.boot.pressAnyKey}
           <span className={styles.cursor} aria-hidden="true" />
         </button>
       </div>
