@@ -64,7 +64,9 @@ function page(route: Route): Page {
     path,
     title: routeTitle(route),
     description: project ? project.summary : SITE_DESCRIPTION,
-    url: `${SITE_URL}${path === '/' ? '/' : path}`,
+    // GitHub Pages serves a folder's page at the address with a slash and
+    // moves the one without it there: the canonical address is the final one
+    url: `${SITE_URL}${path === '/' ? '/' : `${path}/`}`,
     body: body(route),
   }
 }
