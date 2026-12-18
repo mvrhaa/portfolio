@@ -27,6 +27,9 @@ LABEL org.opencontainers.image.title="murha.me" \
       org.opencontainers.image.source="https://github.com/mvrhaa/portfolio" \
       org.opencontainers.image.licenses="UNLICENSED"
 
+# the site's own server config and headers, the same files as in deploy/
+COPY deploy/nginx/container.conf /etc/nginx/conf.d/default.conf
+COPY deploy/nginx/snippets/ /etc/nginx/snippets/
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 8080

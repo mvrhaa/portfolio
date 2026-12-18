@@ -15,4 +15,3 @@ blob-report
 .DS_Store
 Dockerfile
 .dockerignore
-compose.yaml
