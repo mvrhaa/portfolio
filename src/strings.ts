@@ -199,7 +199,7 @@ export const strings = {
     imageName: 'ghcr.io/mvrhaa/portfolio',
     imageNote: 'signed with cosign · SBOM attested · Trivy clean',
     checks:
-      'lint · types · unit tests · end-to-end on desktop and phone · Semgrep · Gitleaks',
+      'lint · types · unit tests · end-to-end on desktop and phone · CodeQL · Semgrep · Gitleaks',
     lighthouseNote: 'at least, on a phone, or the build fails',
     scans: [
       {
@@ -210,6 +210,11 @@ export const strings = {
         label: 'Observatory',
         href: 'https://developer.mozilla.org/en-US/observatory/analyze?host=murha.me',
       },
+      {
+        label: 'Scorecard',
+        href: 'https://scorecard.dev/viewer/?uri=github.com/mvrhaa/portfolio',
+      },
+      { label: 'source', href: 'https://github.com/mvrhaa/portfolio' },
       { label: 'security.txt', href: '/.well-known/security.txt' },
     ],
   },
