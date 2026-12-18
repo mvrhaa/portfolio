@@ -3,7 +3,7 @@
   "title": "lod-qaoa",
   "year": 2026,
   "tags": ["quantum", "optimization", "team"],
-  "role": "Team of five, most commits: QUBO to Ising, QAOA circuits and runs, LOD meshes, demo app",
+  "role": "Team of five, most commits",
   "stack": ["Python", "Qiskit", "Qiskit Aer", "NumPy", "Streamlit", "three.js"],
   "summary": "Which level of detail to draw for each 3D model under a triangle budget, as a QUBO solved with QAOA. Winner of the Quantum Optimization track, IBM Qiskit Fall Fest 2026.",
   "links": {
