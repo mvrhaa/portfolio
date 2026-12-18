@@ -310,8 +310,8 @@ function manual(command: Command): TerminalLine[] {
 const PROJECTS_DIR = desktopApps.find((app) => app.id === 'projects')!.label
 
 /**
- * A project by its folder, the way a shell would take it: project-2,
- * project-2/ or projects/project-2. Read from content/projects, so a new
+ * A project by its folder, the way a shell would take it: minibank,
+ * minibank/ or projects/minibank. Read from content/projects, so a new
  * project works here without touching the terminal.
  */
 function resolveProject(name: string): string | undefined {

@@ -61,7 +61,7 @@ export const strings = {
   },
   /** the project card, one project at a time */
   project: {
-    /** after the slug in the title bar: project-2 — case */
+    /** after the slug in the title bar: minibank — case */
     titleSuffix: '— case',
     cover: 'cover of',
     facts: { role: 'role', stack: 'stack', year: 'year' },
@@ -105,7 +105,7 @@ export const strings = {
   },
   /** the demo window: a project running inside the site */
   demo: {
-    /** after the slug in the title bar: project-1 — demo */
+    /** after the slug in the title bar: lod-qaoa — demo */
     titleSuffix: '— demo',
     /** the button on the project card */
     open: 'run demo',
@@ -259,7 +259,7 @@ export const strings = {
     notText: "is not a text file, try 'open'",
     noSuchWindow: 'no such window, see ps',
     missingProject: 'missing project, e.g.',
-    /** after the slug: project-2: no stats.json, see ls project-2 */
+    /** after the slug: minibank: no stats.json, see ls minibank */
     noStats: 'no stats.json, see ls',
     noSuchView: 'no such view, try',
     missingTarget: 'missing pid or name, e.g.',
@@ -322,10 +322,10 @@ export const strings = {
         summary: 'open one or more windows',
         details: [
           'Takes names from ls, as many as you like. The extension and the slash can be left out: open about is open about.txt.',
-          'A project opens by its folder from ls projects: open project-2, or Tab through projects/.',
+          'A project opens by its folder from ls projects: open minibank, or Tab through projects/.',
           'A window that is already open comes to the front instead of opening twice.',
         ],
-        examples: ['open about.txt', 'open projects contact', 'open project-2'],
+        examples: ['open about.txt', 'open projects contact', 'open minibank'],
       },
       cat: {
         usage: 'cat <file…>',

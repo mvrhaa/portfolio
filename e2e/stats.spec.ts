@@ -62,12 +62,18 @@ test('statistics open from the terminal in the view asked for', async ({
   )
 })
 
-test('a project without stats.json has no statistics button', async ({
+test('a project from its own repository has statistics too', async ({
   page,
 }) => {
-  await page.goto('/p/project-2')
+  await page.goto('/p/minibank')
 
-  const card = page.getByRole('dialog', { name: 'project-2 — case' })
-  await expect(card.getByRole('heading', { name: 'Project 2' })).toBeVisible()
-  await expect(card.getByRole('button', { name: 'statistics' })).toHaveCount(0)
+  await page
+    .getByRole('dialog', { name: 'minibank — case' })
+    .getByRole('button', { name: 'statistics' })
+    .click()
+  await expect(
+    page
+      .getByRole('dialog', { name: 'minibank — statistics' })
+      .getByText(/^\d+ commits · /),
+  ).toBeVisible()
 })
