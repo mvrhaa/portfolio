@@ -115,9 +115,12 @@ export const strings = {
         title: 'IBM SkillsBuild, Cybersecurity Fundamentals',
         href: 'https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
       },
-      { title: 'Red Hat Academy, Linux Fundamentals', inProgress: true },
-      { title: 'AWS Academy, Cloud Architecting', inProgress: true },
-    ],
+      {
+        title: 'Red Hat Academy, Linux Fundamentals',
+        href: 'https://www.credly.com/badges/90508b1b-481d-4329-9330-f6867c31f199/public_url',
+      },
+      { title: 'AWS Academy, Cloud Architecting' },
+    ] as { title: string; href?: string; inProgress?: boolean }[],
   },
   contact: {
     email: 'murha.rrr@gmail.com',
