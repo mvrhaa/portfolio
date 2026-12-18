@@ -149,3 +149,21 @@ Every push to `main` is published to https://murha.me by GitHub Pages in about t
 **Rollback**: Actions → _deploy_ → _Run workflow_, with the full SHA of a commit on `main`. That commit is built and published instead. Only commits on `main` are accepted, and only `main` may deploy at all.
 
 How Pages, the environment and the DNS at Namecheap are set up once is in [deploy/github-pages.md](deploy/github-pages.md).
+
+## Container
+
+The production site also ships as a container image: Node builds it, and the image that runs holds only nginx, the built files and the same headers and policy as the site. It runs as an unprivileged user, on port 8080, with a read-only file system and no Linux capabilities.
+
+```sh
+docker compose up --build        # http://localhost:8080
+```
+
+or without compose:
+
+```sh
+docker build -t murha-me .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges murha-me
+```
+
+`deploy/nginx/` holds the server config the image uses; `scripts/csp.test.ts` keeps its Content Security Policy the same as the one in the pages.

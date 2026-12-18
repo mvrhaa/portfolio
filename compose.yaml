@@ -1,0 +1,19 @@
+# The production image on your own machine:
+#   docker compose up --build      http://localhost:8080
+# Locked down the way it should run anywhere: a read-only file system,
+# no Linux capabilities, no way to gain privileges.
+
+services:
+  site:
+    build: .
+    image: murha-me:local
+    ports:
+      - '127.0.0.1:8080:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
