@@ -121,6 +121,11 @@ export const strings = {
     play: 'play',
     pause: 'pause',
     replay: 'replay',
+    /** a gallery picture without a caption: screenshot 2 */
+    screenshot: 'screenshot',
+    galleryPager: 'pictures',
+    prevPicture: 'previous picture',
+    nextPicture: 'next picture',
   },
   achievements: {
     label: 'achievements',

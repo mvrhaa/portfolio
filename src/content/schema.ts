@@ -11,6 +11,22 @@ const demoFile = z
     'must be a file in public/demos/<slug>/, like index.html',
   )
 
+/** A picture in content/projects/<slug>/gallery/, by its file name. */
+const galleryFile = z
+  .string()
+  .regex(
+    /^[\w-][\w.-]*\.(webp|png|jpe?g)$/,
+    'must be a .webp, .png or .jpg file in gallery/',
+  )
+
+/** A gallery picture: its file, or its file and what it shows. */
+const galleryImage = z.union([
+  galleryFile,
+  z.object({ file: galleryFile, caption: z.string().min(1).optional() }),
+])
+
+export type GalleryImage = z.infer<typeof galleryImage>
+
 const demoSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('none'),
@@ -30,7 +46,7 @@ const demoSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('gallery'),
-    images: z.array(z.string().min(1)).min(1),
+    images: z.array(galleryImage).min(1),
   }),
   z.object({
     type: z.literal('component'),

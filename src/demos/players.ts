@@ -6,4 +6,5 @@ export const players: Players = {
   iframe: lazy(() => import('./IframeDemo')),
   video: lazy(() => import('./VideoDemo')),
   terminal: lazy(() => import('./TerminalDemo')),
+  gallery: lazy(() => import('./GalleryDemo')),
 }
