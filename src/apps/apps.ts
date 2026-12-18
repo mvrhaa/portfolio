@@ -20,7 +20,7 @@ export const desktopApps: readonly DesktopApp[] = [
   { id: 'terminal', label: 'terminal', glyph: '>_' },
   { id: 'contact', label: 'contact', glyph: '[]' },
   { id: 'achievements.txt', label: 'achievements.txt', glyph: '[]' },
-  { id: 'cv.pdf', label: 'cv.pdf', glyph: '[]' },
+  { id: 'cv.pdf', label: 'cv.pdf', glyph: '[]', onDesktop: false },
   { id: 'now.json', label: 'now.json', glyph: '[]', onDesktop: false },
 ]
 

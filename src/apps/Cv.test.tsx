@@ -73,9 +73,9 @@ describe('the C key', () => {
     fireEvent.keyDown(document.body, { key: 'c' })
 
     expect(cvOpen()).toBe(true)
-    expect(
-      screen.getByRole('button', { name: 'Open cv.pdf' }),
-    ).toBeInTheDocument()
+    // in the start menu and the terminal, not on the icon grid, where the
+    // projects window would cover it on a laptop screen
+    expect(screen.queryByRole('button', { name: 'Open cv.pdf' })).toBeNull()
   })
 
   it('types a c in a field instead', () => {

@@ -2,8 +2,8 @@ import { TASKBAR_HEIGHT } from '@/wm/geometry'
 import type { WindowLayout, WindowPlacement } from '@/wm/windowStore'
 
 const GAP = 24
-/** the icon grid takes the top left corner of the desktop: 2 × 4 icons */
-const ICONS = { width: 232, height: 452 }
+/** the icon grid takes the top left corner of the desktop: 2 × 3 icons */
+const ICONS = { width: 232, height: 340 }
 
 /** after the boot the windows open one by one, like apps starting */
 const LAUNCH_ORDER = [
