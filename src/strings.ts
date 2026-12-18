@@ -129,6 +129,15 @@ export const strings = {
     prevPicture: 'previous picture',
     nextPicture: 'next picture',
   },
+  /** the experience/ window: work and education, newest first */
+  experience: {
+    label: 'experience, newest first',
+    kinds: {
+      work: 'work',
+      education: 'education',
+      volunteering: 'volunteering',
+    },
+  },
   /** the now.json window: what is going on right now */
   now: {
     title: "now — what I'm doing",
