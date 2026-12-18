@@ -5,7 +5,9 @@
 # source code. Base images are pinned by digest; dependabot moves them.
 #
 #   docker build -t murha-me .
-#   docker run --rm -p 8080:8080 murha-me      http://localhost:8080
+#   docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
+#     --cap-drop ALL --security-opt no-new-privileges murha-me
+#   http://localhost:8080
 
 FROM docker.io/library/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /app
@@ -33,3 +35,14 @@ COPY deploy/nginx/snippets/ /etc/nginx/snippets/
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 8080
+
+# the entrypoint's helper scripts rewrite config at start; this image's
+# config is final, and the container runs with a read-only file system
+ENV NGINX_ENTRYPOINT_QUIET_LOGS=1
+USER root
+RUN rm -f /docker-entrypoint.d/*.sh
+USER 101
+
+# busybox wget is in the base image: no extra tools for the check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
