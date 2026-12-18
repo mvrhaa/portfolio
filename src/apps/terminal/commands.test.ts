@@ -412,10 +412,12 @@ describe('stats', () => {
   })
 
   it('completes the projects with statistics, then the views', () => {
-    expect(complete('stats m')).toEqual({
+    expect(complete('stats mu')).toEqual({
       value: 'stats murha-me ',
       options: [],
     })
+    // every project with a stats.json is a choice
+    expect(complete('stats m').options).toEqual(['murha-me', 'minibank'])
     expect(complete('stats murha-me --view t')).toEqual({
       value: 'stats murha-me --view timeline ',
       options: [],

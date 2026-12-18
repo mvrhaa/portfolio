@@ -1,0 +1,27 @@
+{
+  "slug": "minibank",
+  "title": "minibank",
+  "year": 2026,
+  "tags": ["java", "backend", "security"],
+  "role": "Design and code",
+  "stack": [
+    "Java 17",
+    "Spring Boot",
+    "Spring Security",
+    "Spring Data JPA",
+    "PostgreSQL",
+    "Flyway",
+    "JUnit 5"
+  ],
+  "summary": "A banking REST API: register, open accounts, deposit, withdraw and transfer. Every user can touch only their own accounts, and every error comes back in one format.",
+  "links": {
+    "repo": "https://github.com/mvrhaa/minibank"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "none"
+  },
+  "status": "published",
+  "order": 5
+}
