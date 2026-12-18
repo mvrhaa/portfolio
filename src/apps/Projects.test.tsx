@@ -171,7 +171,7 @@ describe('Projects', () => {
   it('keeps its own selection when the card closes', () => {
     render(<Projects />)
     act(() => {
-      openProject('project-3')
+      openProject(projects[2].slug)
     })
     fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' })
 
@@ -181,6 +181,7 @@ describe('Projects', () => {
         .windows.find((window) => window.app === 'project')!
       useWindowStore.getState().closeWindow(card.id)
     })
-    expect(selectedRow()).toBe(rowOf('project-4'))
+    // the row after it, whatever content/ holds
+    expect(selectedRow()).toBe(rowOf(projects[3].slug))
   })
 })

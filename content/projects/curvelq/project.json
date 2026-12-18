@@ -1,0 +1,37 @@
+{
+  "slug": "curvelq",
+  "title": "curvelq",
+  "year": 2026,
+  "tags": ["quant", "finance", "data"],
+  "role": "Design and code",
+  "stack": ["Python", "pandas", "NumPy", "SciPy", "matplotlib", "pytest"],
+  "summary": "Which method recovers the euro area yield curve best, and where does each one break? Three methods, eleven years of ECB data and a holdout test.",
+  "links": {
+    "repo": "https://github.com/mvrhaa/curvelq"
+  },
+  "cover": "cover.webp",
+  "case": "case.md",
+  "demo": {
+    "type": "gallery",
+    "images": [
+      {
+        "file": "01.webp",
+        "caption": "the euro area AAA curve on four dates: negative in 2019–2020, inverted in 2023"
+      },
+      {
+        "file": "02.webp",
+        "caption": "linear interpolation against the cubic spline on the same points"
+      },
+      {
+        "file": "03.webp",
+        "caption": "holdout error over time: Nelson-Siegel breaks from mid-2022"
+      },
+      {
+        "file": "04.webp",
+        "caption": "the Nelson-Siegel parameters, fitted for every day"
+      }
+    ]
+  },
+  "status": "published",
+  "order": 4
+}
