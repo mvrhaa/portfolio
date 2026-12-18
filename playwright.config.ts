@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
 const preview = `npm run preview -- --port ${PORT} --strictPort`
+// a site that is already running, such as the container: no server here
+const external = process.env.E2E_BASE_URL
 
 /*
  * End-to-end tests click through the production build, served the way
@@ -14,7 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: external ?? `http://localhost:${PORT}`,
     trace: 'on-first-retry',
   },
   projects: [
@@ -30,11 +32,13 @@ export default defineConfig({
       testMatch: /mobile\.spec\.ts$/,
     },
   ],
-  webServer: {
-    // CI has just built dist/ in the step before; locally it is built here
-    command: process.env.CI ? preview : `npm run build && ${preview}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: external
+    ? undefined
+    : {
+        // CI has just built dist/ in the step before; locally it is built here
+        command: process.env.CI ? preview : `npm run build && ${preview}`,
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 })
