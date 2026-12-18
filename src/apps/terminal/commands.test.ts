@@ -98,15 +98,17 @@ describe('runCommand', () => {
     ])
   })
 
-  it('prints the achievements with their credly links, marking what is still in progress', () => {
+  it('prints the achievements with their credly links', () => {
     expect(texts('cat achievements')).toEqual([
       '- 1st place, Quantum Optimization track, IBM Qiskit Fall Fest 2026',
       '- AWS Academy Graduate, Cloud Foundations',
       '  https://www.credly.com/go/WZQGixyS',
       '- IBM SkillsBuild, Cybersecurity Fundamentals',
       '  https://www.credly.com/badges/309205c8-b747-41ba-9841-b37fa36c0089',
-      '- Red Hat Academy, Linux Fundamentals [in progress]',
-      '- AWS Academy, Cloud Architecting [in progress]',
+      '- Red Hat Academy, Linux Fundamentals',
+      '  https://www.credly.com/badges/90508b1b-481d-4329-9330-f6867c31f199',
+      '- AWS Academy Graduate, Cloud Architecting',
+      '  https://www.credly.com/badges/1bb9fc62-f1d2-4bee-8ee5-e5fd3b99cf92',
     ])
   })
 
