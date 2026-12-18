@@ -17,6 +17,7 @@
     "demo:import": "tsx scripts/demo-import.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.64.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

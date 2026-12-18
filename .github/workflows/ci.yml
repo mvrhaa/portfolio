@@ -41,3 +41,12 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      # Lighthouse on a phone, three runs per page: fails when a score or the
+      # first load's JavaScript goes over the budget in lighthouserc.json
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 14
